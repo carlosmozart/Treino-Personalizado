@@ -426,6 +426,10 @@ export interface Settings {
   deloadWeek?: DateKey;
   /** M25: cor de destaque (botões, seleção). Ausente = azul. */
   accent?: AccentId;
+  /** Y17: presentes do calendário do advento que ficam (ids de PRIZES, em prizes.ts). */
+  prizes?: string[];
+  /** Y17: gorrinho de Natal na sequência do Início (com o presente). Ausente = ligado. */
+  streakHat?: boolean;
   /** Tema da interface. Ausente = acompanha o sistema. */
   theme?: ThemePref;
   /** V1: seta em cada série contra a mesma série da última vez. Ausente = ligada. */
@@ -449,7 +453,7 @@ export type ThemePref = 'system' | 'light' | 'dark';
 /** M46: exercício que não está na biblioteca, criado pela pessoa. */
 export interface CustomExercise { name: string; group: string }
 
-export type AccentId = 'azul' | 'roxo' | 'rosa' | 'laranja' | 'ciano';
+export type AccentId = 'azul' | 'roxo' | 'rosa' | 'laranja' | 'ciano' | 'dourado';
 
 export type LoadSource = 'auto' | 'last' | 'plan';
 

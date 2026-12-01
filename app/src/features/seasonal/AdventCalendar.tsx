@@ -2,8 +2,11 @@
 // que passou espera, e as do futuro ficam fechadas. As abertas ficam guardadas neste aparelho.
 import { useMemo, useState } from 'react';
 import type { DateKey } from '../../domain/dates';
-import { adventDay, adventDoors, canOpenDoor, yearNumbers } from '../../domain/seasonal';
+import { adventDay, adventDoors, canOpenDoor, seasonColors, yearNumbers } from '../../domain/seasonal';
+import { grantPrize, hasPrize, PRIZE_INFO, prizeDoors } from '../../domain/prizes';
 import { useAppStore } from '../../store';
+import { updateSettings } from '../../domain/actions';
+import { rpgLookOf, setRpgLook } from '../../domain/rpg';
 import { Sheet } from '../../ui/Sheet';
 import { Gift } from './natal-art';
 
@@ -17,12 +20,15 @@ const saveOpened = (year: string, doors: number[]) => {
 
 export default function AdventCalendar({ today }: { today: DateKey }) {
   const data = useAppStore(s => s.data);
+  const run = useAppStore(s => s.run);
   const year = today.slice(0, 4);
   const day = adventDay(today)!;
   const [opened, setOpened] = useState(() => readOpened(year));
   const [showAll, setShowAll] = useState(false);
   const [door, setDoor] = useState<number | null>(null);
   const doors = useMemo(() => (data ? adventDoors(yearNumbers(data, Number(year))) : []), [data, year]);
+  // Y17: os sábados trazem um presente que fica
+  const gifts = useMemo(() => prizeDoors(Number(year)), [year]);
   if (!data) return null;
 
   const open = (n: number) => {
@@ -32,10 +38,13 @@ export default function AdventCalendar({ today }: { today: DateKey }) {
       setOpened(next);
       saveOpened(year, next);
     }
+    const gift = gifts.get(n);
+    if (gift) run((d, now) => grantPrize(d, gift, now));
     setDoor(n);
   };
   const toChristmas = 25 - day;
   const content = door ? doors[door - 1] : null;
+  const gift = door ? gifts.get(door) : undefined;
 
   return (
     <section aria-label="Calendário do advento" className="relative overflow-hidden rounded-2xl border border-primary/50 bg-surface p-4">
@@ -58,7 +67,7 @@ export default function AdventCalendar({ today }: { today: DateKey }) {
             const isOpen = opened.includes(n);
             const locked = !canOpenDoor(n, today);
             const missed = !locked && !isOpen && n < day;
-            const label = `Porta ${n}${isOpen ? ', aberta' : locked ? `, abre no dia ${n}` : n === day ? ', hoje' : ', esperando você'}`;
+            const label = `Porta ${n}${gifts.has(n) ? ', com presente' : ''}${isOpen ? ', aberta' : locked ? `, abre no dia ${n}` : n === day ? ', hoje' : ', esperando você'}`;
             return (
               <li key={n}>
                 <button type="button" disabled={locked} onClick={() => open(n)} aria-label={label}
@@ -67,6 +76,7 @@ export default function AdventCalendar({ today }: { today: DateKey }) {
                   } ${n === day ? 'ring-2 ring-[var(--color-warning)]' : ''}`}>
                   {isOpen ? '✓' : n}
                   {missed && <span aria-hidden="true" className="absolute right-1 top-1 size-2 rounded-full bg-white" />}
+                  {gifts.has(n) && <span aria-hidden="true" className="absolute -bottom-1 -right-1 text-xs">🎁</span>}
                 </button>
               </li>
             );
@@ -75,6 +85,23 @@ export default function AdventCalendar({ today }: { today: DateKey }) {
       )}
       <Sheet title={door ? `Porta ${door} · ${content?.kind ?? ''}` : 'Porta'} open={door !== null} onClose={() => setDoor(null)}>
         <div className="space-y-3 px-1 pb-3">
+          {gift && (
+            <div role="status" className="rounded-xl border border-warning/60 bg-surface-2 p-3">
+              <p className="font-bold">🎁 Presente que fica: {PRIZE_INFO[gift].title}</p>
+              <p className="mt-1 text-sm text-muted">{PRIZE_INFO[gift].text}</p>
+              {gift === 'cor-dourada' && data.settings.accent !== 'dourado' && hasPrize(data.settings, gift) && (
+                <button type="button" onClick={() => run((d, now) => updateSettings(d, { accent: 'dourado' }, now))}
+                  className="mt-2 h-10 rounded-xl bg-primary px-3 text-sm font-bold text-white">Usar o Dourado</button>
+              )}
+              {gift === 'cor-dourada' && seasonColors(data.settings, today) && (
+                <p className="mt-2 text-xs text-faint">Enquanto durar o tema de Natal, vale a cor da época. O Dourado aparece quando ele acabar, ou já, se desligar "Cores da época" em Perfil › Aparência.</p>
+              )}
+              {gift === 'gorro-natal' && data.rpg?.enabled && hasPrize(data.settings, gift) && !rpgLookOf(data).santaHat && (
+                <button type="button" onClick={() => run((d, now) => setRpgLook(d, { ...rpgLookOf(d), santaHat: true }, now))}
+                  className="mt-2 h-10 rounded-xl bg-primary px-3 text-sm font-bold text-white">Pôr o gorro no personagem</button>
+              )}
+            </div>
+          )}
           <p className="text-base leading-relaxed">{content?.text}</p>
           <button type="button" onClick={() => setDoor(null)} className="h-12 w-full rounded-xl bg-surface-2 text-base font-bold">Fechar</button>
         </div>

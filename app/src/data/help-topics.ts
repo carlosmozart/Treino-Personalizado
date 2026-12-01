@@ -255,7 +255,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     id: 'aparencia', area: 'perfil', title: 'Tema, cor e tamanho do texto',
     where: 'Perfil › Aparência',
     what: 'Claro, escuro ou do sistema, a cor de destaque, o tamanho do texto e os temas de época.',
-    keywords: 'escuro claro cor fonte letra grande', go: { tab: 'perfil', anchor: 'aparencia' }
+    keywords: 'escuro claro cor fonte letra grande natal halloween dourado presente advento', go: { tab: 'perfil', anchor: 'aparencia' }
   },
   {
     id: 'backup', area: 'perfil', title: 'Backup dos dados',

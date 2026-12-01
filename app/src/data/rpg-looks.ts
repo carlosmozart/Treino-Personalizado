@@ -18,6 +18,8 @@ export interface RpgLook {
   glasses?: boolean | undefined;
   /** Sardas ou cicatriz; ausente = nada. */
   mark?: string | undefined;
+  /** Y17: gorro de Natal (presente do advento) por cima do chapéu da classe. */
+  santaHat?: boolean | undefined;
 }
 
 export interface Swatch { id: string; label: string; hex: string }

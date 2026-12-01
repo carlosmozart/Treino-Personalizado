@@ -13,6 +13,8 @@ import { useUiStore } from '../../store/ui-store';
 import { askRestAlarmPermission } from '../workout/rest-alarm-instance';
 import { HomeNotices } from './HomeNotices';
 import { HelpButton } from '../help/HelpButton';
+import { SantaHat } from '../../ui/SantaHat';
+import { streakHatOn } from '../../domain/prizes';
 import { TourInvite } from '../help/Tour';
 import { IosInstallNotice } from './IosInstallNotice';
 import { WeightLogSheet } from './WeightLogSheet';
@@ -280,7 +282,12 @@ function ProgressSection() {
   return (
     <section aria-label="Progresso" className="rounded-2xl border border-line bg-surface p-4">
       <dl className="grid grid-cols-3 gap-2 text-center">
-        <div><dt className="text-xs font-semibold text-muted">Sequência</dt><dd className="text-2xl font-black tabular-nums">{card.streak}</dd></div>
+        <div><dt className="text-xs font-semibold text-muted">Sequência</dt>
+          <dd className="relative text-2xl font-black tabular-nums">
+            {/* Y17: o gorrinho de Natal, presente do calendário do advento */}
+            {streakHatOn(data.settings) && <SantaHat className="pointer-events-none absolute -top-3 left-1/2 ml-1 h-5 w-6 -rotate-12" />}
+            {card.streak}
+          </dd></div>
         <div><dt className="text-xs font-semibold text-muted">Semana</dt><dd className="text-2xl font-black tabular-nums">{card.weekDone}/{card.weekTarget}</dd></div>
         <div><dt className="text-xs font-semibold text-muted">Treinos</dt><dd className="text-2xl font-black tabular-nums">{card.totalWorkouts}</dd></div>
       </dl>

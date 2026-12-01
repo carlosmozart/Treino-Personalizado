@@ -62,8 +62,15 @@ export function portraitLook(look: RpgLook, sex: RpgSex, classId: string): Portr
     parts[slot] = id;
     for (const zone of [1, 2, 3]) colors[`${slot}.${zone}`] = partColor(id, zone, costume.colors?.[`${slot}.${zone}`]);
   }
+  // Y17: o gorro de Natal é a touca da arte em vermelho, com a barra branca
+  if (look.santaHat) {
+    parts.hat = SANTA_HAT.part;
+    Object.assign(colors, SANTA_HAT.colors);
+  }
   return { body: sex === 'f' ? 'woman' : 'man', parts, colors };
 }
+
+export const SANTA_HAT = { part: 'hat.cap', colors: { 'hat.1': '#c62828', 'hat.2': '#f2f2f2', 'hat.3': '#f2f2f2' } } as const;
 
 // ---------- cor (color.ts) ----------
 

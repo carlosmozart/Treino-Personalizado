@@ -450,7 +450,44 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
 /** "3.0.0-dev" e "3.0.1" contam como a mesma série de novidades da "3.0". */
 export const notesKey = (version: string) => version.replace(/^v/, '').split(/[.-]/).slice(0, 2).join('.');
 
-export function notesToShow(lastSeen: string | undefined, current: string): ReleaseNote | null {
-  if (lastSeen && notesKey(lastSeen) === notesKey(current)) return null;
-  return RELEASE_NOTES.find(n => notesKey(n.version) === notesKey(current)) ?? null;
+/** "3.39.1" → [3, 39, 1]; o sufixo ("-dev") conta como a própria versão. */
+const versionParts = (v: string) => v.replace(/^v/, '').split('-')[0]!.split('.').map(n => Number(n) || 0);
+export function compareVersions(a: string, b: string): number {
+  const x = versionParts(a), y = versionParts(b);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const d = (x[i] ?? 0) - (y[i] ?? 0);
+    if (d) return d;
+  }
+  return 0;
+}
+
+/**
+ * Y16: as novidades que a pessoa ainda não viu, da mais nova para a mais antiga. Quem pulou
+ * versões (da 3.38.0 direto para a 3.39.1) vê as de todas; sem versão anterior, só a atual.
+ */
+export function notesToShow(lastSeen: string | undefined, current: string): ReleaseNote[] | null {
+  if (!lastSeen) {
+    const note = RELEASE_NOTES.find(n => notesKey(n.version) === notesKey(current));
+    return note ? [note] : null;
+  }
+  const list = RELEASE_NOTES.filter(n => compareVersions(n.version, lastSeen) > 0 && compareVersions(n.version, current) <= 0);
+  return list.length ? list : null;
+}
+
+/**
+ * As principais novidades, no máximo `max`: primeiro o item de cima de cada versão (a mais nova
+ * antes), depois o segundo de cada uma, e assim por diante. Volta agrupado por versão.
+ */
+export function topNotes(notes: readonly ReleaseNote[], max = 5): { notes: ReleaseNote[]; hidden: number } {
+  const picked = notes.map(() => 0);
+  let total = 0;
+  for (let round = 0; total < max; round++) {
+    let any = false;
+    notes.forEach((n, i) => {
+      if (total < max && n.items[round] !== undefined) { picked[i]!++; total++; any = true; }
+    });
+    if (!any) break;
+  }
+  const all = notes.reduce((t, n) => t + n.items.length, 0);
+  return { notes: notes.map((n, i) => ({ ...n, items: n.items.slice(0, picked[i]) })).filter(n => n.items.length), hidden: all - total };
 }

@@ -11,12 +11,14 @@ export const ACCENT_KEY = 'tp-accent';
  * M25: cores de destaque. Todas com contraste de pelo menos 4,5:1 com o texto branco dos botões,
  * no claro e no escuro; verde e vermelho ficam de fora (já querem dizer "feito" e "apagar").
  */
-export const ACCENTS: { id: AccentId; label: string; hex: string }[] = [
+export const ACCENTS: { id: AccentId; label: string; hex: string; /** Y17: só para quem ganhou o presente. */ prize?: 'cor-dourada' }[] = [
   { id: 'azul', label: 'Azul', hex: '#2563eb' },
   { id: 'roxo', label: 'Roxo', hex: '#7c3aed' },
   { id: 'rosa', label: 'Rosa', hex: '#db2777' },
   { id: 'laranja', label: 'Laranja', hex: '#c2410c' },
-  { id: 'ciano', label: 'Ciano', hex: '#0e7490' }
+  { id: 'ciano', label: 'Ciano', hex: '#0e7490' },
+  // presente do advento (Y17): o dourado da estrela, 4,9:1 com o texto branco
+  { id: 'dourado', label: 'Dourado', hex: '#a16207', prize: 'cor-dourada' }
 ];
 
 /** Laranja de abóbora do Halloween (o mesmo contraste de 4,5:1 com o texto branco). */

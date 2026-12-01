@@ -16,6 +16,7 @@ import { useAppStore } from '../../store';
 import { NumberField } from '../../ui/NumberField';
 import { DurationWheel } from '../../ui/DurationWheel';
 import { ACCENTS } from '../../ui/theme';
+import { hasPrize } from '../../domain/prizes';
 import { formatClock, plural } from '../../ui/format';
 import { Icon } from '../../ui/Icon';
 import { Card, INPUT } from './profile-ui';
@@ -69,7 +70,7 @@ export function SettingsSection() {
         {/* M25: cor de destaque */}
         <p className="mt-3 text-sm font-semibold text-muted">Cor de destaque</p>
         <div role="radiogroup" aria-label="Cor de destaque" className="mt-1 flex flex-wrap gap-2">
-          {ACCENTS.map(a => {
+          {ACCENTS.filter(a => !a.prize || hasPrize(settings, a.prize)).map(a => {
             const on = (settings.accent ?? 'azul') === a.id;
             return (
               <button key={a.id} type="button" role="radio" aria-checked={on} aria-label={a.label} onClick={() => set({ accent: a.id })}
@@ -86,6 +87,10 @@ export function SettingsSection() {
         )}
         <SeasonalChoice settings={settings} set={set} />
         <Toggle label="Resumo da semana e do mês no Início" checked={settings.recaps ?? true} onChange={v => set({ recaps: v })} />
+        {/* Y17: presente do calendário do advento */}
+        {hasPrize(settings, 'enfeite-sequencia') && (
+          <Toggle label="Gorrinho de Natal na sequência do Início (presente do advento)" checked={settings.streakHat !== false} onChange={v => set({ streakHat: v })} />
+        )}
       </Card>
       <BackupCard />
       <Card title="Conta e nuvem">

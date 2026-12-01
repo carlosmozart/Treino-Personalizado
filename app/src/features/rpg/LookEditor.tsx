@@ -5,6 +5,7 @@ import { RPG_CLASSES, RPG_CLASS_BY_ID } from '../../data/rpg-classes';
 import { BEARDS, EYE_COLORS, FACES, HAIR_COLORS, HAIR_STYLES, MARKS, SKIN_TONES, type RpgLook } from '../../data/rpg-looks';
 import { className, setRpgLook, setRpgSex, type RpgView } from '../../domain/rpg';
 import { useAppStore } from '../../store';
+import { hasPrize } from '../../domain/prizes';
 import { Sheet } from '../../ui/Sheet';
 import { Portrait } from './Portrait';
 import { ChipPicker, SexPicker, SwatchPicker } from './pickers';
@@ -16,6 +17,7 @@ export function LookEditor({ open, onClose, view }: { open: boolean; onClose: ()
   const cls = RPG_CLASS_BY_ID[preview ?? view.current.cls.id] ?? view.current.cls;
   const set = (patch: Partial<RpgLook>) => run((d, n) => setRpgLook(d, { ...look, ...patch }, n));
   const styles = HAIR_STYLES.filter(h => !h.sexes || h.sexes.includes(sex));
+  const santa = useAppStore(s => hasPrize(s.data?.settings, 'gorro-natal'));
 
   return (
     <Sheet title="Aparência do personagem" open={open} onClose={onClose}>
@@ -51,6 +53,14 @@ export function LookEditor({ open, onClose, view }: { open: boolean; onClose: ()
           <input type="checkbox" role="switch" checked={!!look.glasses} onChange={e => set({ glasses: e.target.checked })}
             className="size-6 shrink-0 accent-[var(--color-primary)]" />
         </label>
+        {/* Y17: presente do calendário do advento, vale o ano todo */}
+        {santa && (
+          <label className="flex min-h-12 items-center justify-between gap-3">
+            <span><span className="block font-semibold">Gorro de Natal</span><span className="block text-sm text-muted">Presente do calendário do advento</span></span>
+            <input type="checkbox" role="switch" checked={!!look.santaHat} onChange={e => set({ santaHat: e.target.checked })}
+              className="size-6 shrink-0 accent-[var(--color-primary)]" />
+          </label>
+        )}
         <p className="text-xs text-faint">A roupa muda sozinha com a classe. Arte: OpenWorld (CC0).</p>
         <button type="button" onClick={onClose} className="h-12 w-full rounded-xl bg-primary font-bold text-white">Pronto</button>
       </div>
