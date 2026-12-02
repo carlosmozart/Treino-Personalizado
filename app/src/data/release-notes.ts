@@ -3,6 +3,16 @@ export interface ReleaseNote { version: string; date: string; items: string[] }
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: '3.40.0',
+    date: '2026-12',
+    items: [
+      'Calendário do advento: os sábados trazem um presente que fica para sempre.',
+      'Pulou versões? Agora você vê as novidades de todas.',
+      'Porta 24: um agradecimento com os números do seu ano.',
+      'Natal: neve na borda dos cartões.'
+    ]
+  },
+  {
     version: '3.39.1',
     date: '2026-11',
     items: [

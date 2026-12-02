@@ -6,6 +6,13 @@ Todas as mudanças relevantes do app ficam registradas aqui. Ao lançar uma nova
    atualizar o app instalado
 3. Adicione uma entrada aqui, nesse formato
 
+## [3.40.0] - 2026-12-01
+
+- Novidades de todas as versões puladas: quem atualiza depois de várias versões vê as novidades de cada uma (as principais, até 5, agrupadas por versão). Perfil → Sobre → Novidades mostra as últimas quatro versões inteiras. Corrige também as novidades da 3.39.1, que não apareciam para quem estava na 3.39.0.
+- Calendário do advento com presentes que ficam: as portas de sábado (5, 12 e 19/12) trazem, além do conteúdo do dia, um presente para sempre: a cor de destaque Dourado, o gorro de Natal do personagem do modo RPG e um gorrinho na sequência do Início. Cada um tem a sua chave para ligar e desligar.
+- A porta 24 virou um agradecimento, com os números do seu ano: treinos, toneladas e a maior sequência.
+- Natal: neve na borda de cima dos cartões, em formatos diferentes.
+
 ## [3.39.1] - 2026-11-27
 
 - Trocar exercício no Plano: toque no exercício e use "Trocar exercício" (reservas, o mesmo grupo sem repetir o que já está no dia, ou a busca). Ficam as séries, as repetições, o descanso e o superset; a carga vem da última vez que você fez o novo; o antigo vira reserva, para voltar a ele no treino. Dá para desfazer.
