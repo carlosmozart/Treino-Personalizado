@@ -1,6 +1,6 @@
 // Uma linha de exercício no Plano, recolhida ou aberta para editar. Saiu de PlanScreen.tsx (X13).
 import { useId, useState } from 'react';
-import { type PlanExercise } from '../../domain/model';
+import { type PlanExercise, type SetTechnique } from '../../domain/model';
 import { EXERCISE_LIBRARY } from '../../data/exercise-library';
 import { useAppStore } from '../../store';
 import { Icon } from '../../ui/Icon';
@@ -11,6 +11,7 @@ import { SwipeRow } from '../../ui/SwipeRow';
 import { formatClock, formatNumber } from '../../ui/format';
 import { RestSheet, restLabel } from '../../ui/RestSheet';
 import { StackField } from './StackField';
+import { FINISHER_MAX, finisherSummary } from '../../domain/finisher';
 
 /** Todos os nomes da biblioteca, para a lista de sugestões ao trocar o nome de um exercício. */
 export const ALL_NAMES = [...new Set(Object.values(EXERCISE_LIBRARY).flat())];
@@ -22,7 +23,8 @@ export function summary(ex: PlanExercise, defaultRest: number): string {
   if (ex.mode === 'time') return `${ex.sets} × ${ex.seconds ?? 30} s${rest}`;
   const { min, max } = repRange(ex);
   const warm = `${ex.warmupSets ? ` · ${ex.warmupSets} aquec.` : ''}${ex.stack?.length ? ' · pilha' : ''}`;
-  return `${ex.sets} × ${min === max ? max : `${min}–${max}`}${ex.perSide ? ' por lado' : ''}${ex.weight ? ` · ${formatNumber(ex.weight)} kg` : ''}${warm}${rest}`;
+  const fin = finisherSummary(ex.sets, ex.finisher);
+  return `${fin.straight} × ${min === max ? max : `${min}–${max}`}${ex.perSide ? ' por lado' : ''}${fin.extra}${ex.weight ? ` · ${formatNumber(ex.weight)} kg` : ''}${warm}${rest}`;
 }
 
 export interface RowProps {
@@ -140,6 +142,21 @@ export function ExerciseRow({ ex, open, first, last, swipe, superset, linkedToNe
             <div className="grid grid-cols-3 gap-2">
               {field('Entre os lados (s)', ex.sideRestSeconds ?? 0, n => onChange({ sideRestSeconds: Math.max(0, Math.round(n)) }))}
               <p className="col-span-2 self-end pb-1 text-xs text-faint">Descanso curto entre um lado e o outro; 0 = sem. No treino vira o botão "Trocar de lado".</p>
+            </div>
+          )}
+          {ex.mode === 'reps' && ex.sets > 1 && (
+            // Y12: drop-set ou rest-pause nas últimas séries (contam nas séries de cima)
+            <div className="grid grid-cols-3 gap-2">
+              <label className="col-span-2 text-xs font-semibold text-muted">Técnica nas últimas séries
+                <select value={ex.finisher?.technique ?? ''} aria-label={`Técnica nas últimas séries de ${ex.name}`}
+                  onChange={e => onChange({ finisher: e.target.value ? { technique: e.target.value as SetTechnique, sets: Math.min(ex.finisher?.sets ?? 1, ex.sets - 1) } : undefined })}
+                  className="mt-1 h-11 w-full rounded-xl border border-line bg-surface-2 px-2 text-base text-ink">
+                  <option value="">Nenhuma</option>
+                  <option value="drop">Drop-set</option>
+                  <option value="restpause">Rest-pause</option>
+                </select>
+              </label>
+              {ex.finisher && field('Quantas', ex.finisher.sets, n => onChange({ finisher: { ...ex.finisher!, sets: Math.max(1, Math.min(FINISHER_MAX, ex.sets - 1, Math.round(n))) } }))}
             </div>
           )}
           {ex.mode === 'reps' && <StackField ex={ex} onChange={onChange} />}

@@ -21,11 +21,15 @@ export function addDays(key: DateKey, days: number): DateKey {
   return toDateKey(date);
 }
 
-export type WeekStart = 'seg' | 'dom';
+export type WeekStart = 'seg' | 'dom' | 'sab';
 
-/** Primeiro dia da semana da data: segunda (padrão) ou domingo, conforme o ajuste (M19). */
+/** Quantos dias antes da segunda a semana começa (Y11: sábado é 2 dias antes). */
+const WEEK_OFFSET: Record<WeekStart, number> = { seg: 0, dom: 1, sab: 2 };
+
+/** Primeiro dia da semana da data: segunda (padrão), domingo (M19) ou sábado (Y11), conforme o ajuste. */
 export function weekStartOf(key: DateKey, start: WeekStart = 'seg'): DateKey {
-  return start === 'dom' ? addDays(mondayOf(addDays(key, 1)), -1) : mondayOf(key);
+  const off = WEEK_OFFSET[start] ?? 0;
+  return addDays(mondayOf(addDays(key, off)), -off);
 }
 
 /** Segunda-feira da semana da data (domingo pertence à semana iniciada na segunda anterior). */

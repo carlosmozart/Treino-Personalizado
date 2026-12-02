@@ -393,7 +393,7 @@ function WeeklyVolume() {
           </div>
         ))}
       </div>
-      <p className="mt-1 text-xs text-faint">Semanas de {data.settings.weekStart === 'dom' ? 'domingo a sábado' : 'segunda a domingo'}; semana sem treino aparece como zero.</p>
+      <p className="mt-1 text-xs text-faint">Semanas de {{ seg: 'segunda a domingo', dom: 'domingo a sábado', sab: 'sábado a sexta' }[data.settings.weekStart ?? 'seg']}; semana sem treino aparece como zero.</p>
     </section>
   );
 }

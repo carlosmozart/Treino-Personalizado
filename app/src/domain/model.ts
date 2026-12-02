@@ -115,6 +115,8 @@ export interface PlanExercise {
   alternatives: { name: string; mode: ExerciseMode }[];
   /** Carga travada: o treino abre com esta carga e a progressão não a muda. */
   lockWeight?: true | undefined;
+  /** Y12: as últimas `sets` séries de trabalho são drop-set ou rest-pause (contam em `sets`). */
+  finisher?: { technique: SetTechnique; sets: number } | undefined;
   /** Séries de aquecimento com que o exercício começa (metade da carga, 10 reps). */
   warmupSets?: number | undefined;
   /** T23: os pesos que a pilha da máquina tem (kg, em ordem); a carga anda de pino em pino. */

@@ -16,6 +16,7 @@ import { useAppStore } from '../../store';
 import { NumberField } from '../../ui/NumberField';
 import { DurationWheel } from '../../ui/DurationWheel';
 import { ACCENTS } from '../../ui/theme';
+import type { WeekStart } from '../../domain/dates';
 import { hasPrize } from '../../domain/prizes';
 import { formatClock, plural } from '../../ui/format';
 import { Icon } from '../../ui/Icon';
@@ -42,7 +43,7 @@ export function SettingsSection() {
       <Card title="Treino" help="ajustes-treino">
         <WorkoutSettingsFields />
         <SettingsGroup id="avisos" title="Avisos e semana"
-          summary={`Semana começa ${(settings.weekStart ?? 'seg') === 'dom' ? 'no domingo' : 'na segunda'}${notificationsAvailable() ? ` · lembrete ${settings.trainingReminders ? 'ligado' : 'desligado'}` : ''}`}>
+          summary={`Semana começa ${{ seg: 'na segunda', dom: 'no domingo', sab: 'no sábado' }[settings.weekStart ?? 'seg']}${notificationsAvailable() ? ` · lembrete ${settings.trainingReminders ? 'ligado' : 'desligado'}` : ''}`}>
           <AlarmSettings />
           {notificationsAvailable() && <ReminderToggle on={!!settings.trainingReminders} set={set} />}
           <WeekStartChoice value={settings.weekStart ?? 'seg'} onChange={v => set({ weekStart: v })} />
@@ -435,12 +436,12 @@ function ReportProblemLink() {
 }
 
 /** M19: em que dia a semana começa (faixa do Início, meta da semana, gráficos e deload). */
-function WeekStartChoice({ value, onChange }: { value: 'seg' | 'dom'; onChange: (v: 'seg' | 'dom') => void }) {
+function WeekStartChoice({ value, onChange }: { value: WeekStart; onChange: (v: WeekStart) => void }) {
   return (
     <div className="py-2">
       <p className="text-sm font-semibold text-muted">A semana começa na</p>
-      <div role="radiogroup" aria-label="A semana começa na" className="mt-1 grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1">
-        {([['seg', 'Segunda'], ['dom', 'Domingo']] as const).map(([id, label]) => (
+      <div role="radiogroup" aria-label="A semana começa na" className="mt-1 grid grid-cols-3 gap-1 rounded-xl bg-surface-2 p-1">
+        {([['seg', 'Segunda'], ['dom', 'Domingo'], ['sab', 'Sábado']] as const).map(([id, label]) => (
           <button key={id} type="button" role="radio" aria-checked={value === id} onClick={() => onChange(id)}
             className={`min-h-11 rounded-lg text-sm font-semibold ${value === id ? 'bg-primary text-white' : 'text-muted'}`}>{label}</button>
         ))}

@@ -17,6 +17,7 @@ import { RestSheet, restLabel } from '../../ui/RestSheet';
 import { previousWorkSets, setTrends, TREND_ARROW, trendLabel, type SetTrend } from '../../domain/set-compare';
 import { bestsBefore, recordHint, recordLabel, trophiesFor } from '../../domain/set-records';
 import { swapInPlan } from '../../domain/plan-swap';
+import { finisherPatch, TECHNIQUE_LABEL } from '../../domain/finisher';
 import { normalizeExerciseName } from '../../domain/text';
 import { editPlan, lockPatch, removePlanExercise, repsPatch, setPlanExerciseRest, setsPatch, updateExercise, warmupPatch } from '../../domain/plan-edit';
 import type { PlanExercise, SetTechnique } from '../../domain/model';
@@ -143,6 +144,22 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
         }) }));
       }
     });
+  };
+  /** Y12: marcou drop-set ou rest-pause: pergunta se as últimas séries ficam assim no plano. */
+  const changeTechnique = (setIndex: number, t: SetTechnique) => {
+    const fn = (s: ActiveSession) => toggleTechnique(s, index, setIndex, t);
+    const next = fn(session).exercises[index];
+    update(fn);
+    if (!canSavePlan || !planSlot || !next || next.mode !== 'reps') return;
+    const patch = finisherPatch(planSlot, next.sets);
+    if (!patch) return;
+    const f = patch.finisher;
+    const text = f
+      ? `Fazer ${f.sets === 1 ? 'a última série' : `as ${f.sets} últimas séries`} de ${ex.name} sempre em ${TECHNIQUE_LABEL[f.technique]}?`
+      : `Tirar o ${TECHNIQUE_LABEL[planSlot.finisher!.technique]} de ${ex.name} do plano também?`;
+    // a série de drop-set costuma ser a mais: o número de séries do plano vai junto
+    const work = next.sets.filter(x => x.kind === 'work').length;
+    setAsk({ text, save: () => savePlan(work !== planSlot.sets ? { ...patch, sets: work } : patch) });
   };
   const commitReps = (setIndex: number) => {
     const set = ex.sets[setIndex];
@@ -443,7 +460,7 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
         canTechnique={menuSet !== null && menuSet > 0 && ex.sets[menuSet - 1]?.kind === 'work'}
         effortScale={effortScale}
         onEffort={rpe => { if (menuSet !== null) update(s => setSetEffort(s, index, menuSet, rpe)); }}
-        onTechnique={t => { if (menuSet !== null) update(s => toggleTechnique(s, index, menuSet, t)); }}
+        onTechnique={t => { if (menuSet !== null) changeTechnique(menuSet, t); }}
         onNote={note => { if (menuSet !== null) update(s => setSetNote(s, index, menuSet, note)); }}
         restText={menuSet !== null && ex.mode !== 'cardio' ? restLabel(ex.sets[menuSet]?.rest, setFallback(menuSet)) : null}
         onRest={() => setRestSet(menuSet)} />

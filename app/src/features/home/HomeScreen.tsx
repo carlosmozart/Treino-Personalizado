@@ -1,7 +1,7 @@
 import { Icon } from '../../ui/Icon';
 import { ActivitySheet } from '../progress/ActivitySheet';
 import { activityLabel, durationText } from '../../domain/activities';
-import { lazy, Suspense, useState } from 'react';
+import { Fragment, lazy, Suspense, useState, type ReactNode } from 'react';
 import { RecapCards } from './RecapCards';
 import { WeeklySetsHomeLine } from '../progress/WeeklySetsCard';
 import { YearReviewCard } from '../year-review/YearReview';
@@ -13,6 +13,9 @@ import { useUiStore } from '../../store/ui-store';
 import { askRestAlarmPermission } from '../workout/rest-alarm-instance';
 import { HomeNotices } from './HomeNotices';
 import { HelpButton } from '../help/HelpButton';
+import { homeLayout, type HomeCardId } from '../../domain/home-layout';
+import { CardLayoutSheet, useCardLayout } from '../../ui/CardLayoutSheet';
+import { TodayWorkouts } from './TodayWorkouts';
 import { SantaHat } from '../../ui/SantaHat';
 import { streakHatOn } from '../../domain/prizes';
 import { TourInvite } from '../help/Tour';
@@ -41,6 +44,8 @@ export function HomeScreen() {
   const session = useAppStore(s => s.session);
   // fica fora dos cartões: o painel continua montado quando o plano criado muda o cartão de hoje
   const [chooser, setChooser] = useState<ChooserMode>(null);
+  const [layout, setLayout] = useCardLayout('tp-inicio-cartoes', homeLayout);
+  const [organizing, setOrganizing] = useState(false);
   if (!data) return null;
   const now = new Date();
   const name = data.profile.name.trim().split(/\s+/)[0];
@@ -48,6 +53,19 @@ export function HomeScreen() {
   // sem plano (primeira abertura), montar o plano vem antes de qualquer aviso
   const planFirst = card.kind === 'no-plan';
   const today = <div data-help="hoje"><TodayCard card={card} onChoose={setChooser} /></div>;
+  const cards: Record<HomeCardId, ReactNode> = {
+    semana: <WeekStrip />,
+    hoje: planFirst ? null : today,
+    feitos: <TodayWorkouts />,
+    doses: data.settings.protocolEnabled ? <Suspense fallback={null}><HomeDoses /></Suspense> : null,
+    epoca: <><YearReviewCard /><AdventSlot /><DeloadSuggestionCard /></>,
+    plano: <PlanSection onChoose={setChooser} />,
+    resumos: <RecapCards />,
+    progresso: <ProgressSection />,
+    series: <WeeklySetsHomeLine />,
+    peso: <WeightSection card={weightCard(data)} />,
+    agua: <WaterSection />
+  };
 
   return (
     <div className="space-y-4 pt-6">
@@ -64,18 +82,14 @@ export function HomeScreen() {
       <IosInstallNotice />
       <HomeNotices />
       <TourInvite />
-      <WeekStrip />
-      {!planFirst && today}
-      {data.settings.protocolEnabled && <Suspense fallback={null}><HomeDoses /></Suspense>}
-      <YearReviewCard />
-      <AdventSlot />
-      <DeloadSuggestionCard />
-      <PlanSection onChoose={setChooser} />
-      <RecapCards />
-      <ProgressSection />
-      <WeeklySetsHomeLine />
-      <WeightSection card={weightCard(data)} />
-      <WaterSection />
+      {/* Y5: o resto na ordem que a pessoa escolheu (Organizar o Início, no fim da tela) */}
+      {homeLayout.visible(layout).map(id => <Fragment key={id}>{cards[id]}</Fragment>)}
+      <button type="button" data-help="organizar-inicio" onClick={() => setOrganizing(true)} className="h-11 w-full rounded-xl text-sm font-semibold text-muted">
+        Organizar o Início
+      </button>
+      <CardLayoutSheet open={organizing} title="Organizar o Início" layout={layout} api={homeLayout} onChange={setLayout} onClose={() => setOrganizing(false)}
+        omit={data.settings.protocolEnabled ? [] : ['doses']}
+        intro="Escolha o que aparece no Início e em que ordem. Esconder não apaga nada; vale só neste aparelho. Os avisos continuam no topo." />
       <PlanChooser mode={chooser} setMode={setChooser} />
     </div>
   );

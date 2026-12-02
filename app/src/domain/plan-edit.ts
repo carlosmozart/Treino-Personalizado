@@ -6,6 +6,7 @@ import { MAX_EXERCISES_PER_DAY, type AppData, type Plan, type PlanDay, type Plan
 import { normalizeExerciseName } from './text';
 import { key, tombstone, touch } from './sync';
 import { isCardioName } from '../data/exercise-library';
+import { trailingTechnique } from './finisher';
 import { dayKeyOf } from './model';
 import { fromDateKey } from './dates';
 import type { ActionResult } from './actions';
@@ -69,12 +70,16 @@ export function entryToPlanExercise(e: WorkoutEntry, id: string = newId('ex')): 
   const top = sets.reduce((b, s) => (!b || s.weight > b.weight || (s.weight === b.weight && s.reps > b.reps) ? s : b), sets[0]);
   if (e.mode === 'time') return { ...ex, mode: 'time', sets: Math.max(1, sets.length), reps: 0, seconds: top?.reps ?? 30, weight: top?.weight ?? 0 };
   const warmups = e.sets.filter(s => s.kind === 'warmup').length;
+  // Y12: drop-set e rest-pause do fim viram a técnica do plano, e ficam fora da carga e da faixa
+  const finisher = trailingTechnique(e.sets);
+  const straight = sets.filter(s => !s.technique);
+  const best = straight.reduce((b, s) => (!b || s.weight > b.weight || (s.weight === b.weight && s.reps > b.reps) ? s : b), straight[0]) ?? top;
   // W1: repetições diferentes entre as séries viram a faixa (8, 10, 12 → 8–12)
-  const reps = sets.map(s => s.reps).filter(r => r > 0);
+  const reps = straight.map(s => s.reps).filter(r => r > 0);
   const range = reps.length && Math.min(...reps) !== Math.max(...reps) ? { repMin: Math.min(...reps), repMax: Math.max(...reps) } : {};
   return {
-    ...ex, mode: 'reps', sets: Math.max(1, sets.length), reps: top?.reps ?? 10, weight: top?.weight ?? 0, ...range,
-    ...(e.perSide ? { perSide: true } : {}), ...(warmups ? { warmupSets: Math.min(5, warmups) } : {})
+    ...ex, mode: 'reps', sets: Math.max(1, sets.length), reps: best?.reps ?? 10, weight: best?.weight ?? 0, ...range,
+    ...(e.perSide ? { perSide: true } : {}), ...(warmups ? { warmupSets: Math.min(5, warmups) } : {}), ...(finisher ? { finisher } : {})
   };
 }
 
@@ -165,7 +170,7 @@ export function updateExercise(plan: Plan, dayKey: DayKey, id: string, patch: Pa
       if (e.id !== id) return e;
       const next = { ...e, ...patch };
       // campos opcionais desligados saem do registro (exactOptionalPropertyTypes)
-      for (const k of ['lockWeight', 'warmupSets', 'stack'] as const) if (next[k] === undefined || next[k] === 0) delete next[k];
+      for (const k of ['lockWeight', 'warmupSets', 'stack', 'finisher'] as const) if (next[k] === undefined || next[k] === 0) delete next[k];
       return next;
     })
   }));

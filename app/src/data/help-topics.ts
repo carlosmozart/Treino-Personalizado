@@ -64,6 +64,12 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     keywords: 'hidratação copo litros', go: { tab: 'inicio', anchor: 'agua' }
   },
   {
+    id: 'organizar-inicio', area: 'inicio', title: 'Organizar o Início',
+    where: 'Início › Organizar o Início (no fim da tela)',
+    what: 'Escolha o que aparece no Início e em que ordem: esconda o que não usa (água, peso, plano…) e suba o que mais olha. Esconder não apaga nada. Logo abaixo do treino de hoje, "Feito hoje" lista cada treino já feito no dia; tocar abre o resumo.',
+    keywords: 'esconder ordem cartões personalizar organizar feito hoje', go: { tab: 'inicio', anchor: 'organizar-inicio' }
+  },
+  {
     id: 'deload', area: 'inicio', title: 'Semana de deload',
     where: 'Início › Plano de treino › Marcar esta semana como deload',
     what: 'Uma semana leve para recuperar: cerca de 60% da carga. Esses treinos não contam para a progressão. O app também sugere um deload quando as cargas caem.',
@@ -80,8 +86,8 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'editar-dia', area: 'plano', title: 'Editar os exercícios de um dia',
     where: 'Plano › cartão do dia',
-    what: 'Toque num exercício para mudar séries, repetições, carga e descanso. "Adicionar exercício" no fim do dia busca na biblioteca.',
-    keywords: 'séries repetições carga descanso adicionar', go: { tab: 'plano', anchor: 'dias' }
+    what: 'Toque num exercício para mudar séries, repetições, carga e descanso, e para fazer as últimas séries em drop-set ou rest-pause. "Adicionar exercício" no fim do dia busca na biblioteca.',
+    keywords: 'séries repetições carga descanso adicionar drop rest pause técnica', go: { tab: 'plano', anchor: 'dias' }
   },
   {
     id: 'biblioteca', area: 'plano', title: 'Biblioteca de exercícios',
@@ -248,8 +254,8 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'lembretes', area: 'perfil', title: 'Lembretes e começo da semana',
     where: 'Perfil › Treino › Avisos e semana',
-    what: 'Lembrete nos dias de treino, som e vibração do descanso e se a semana começa no domingo ou na segunda.',
-    keywords: 'notificação lembrete alarme domingo segunda', go: { tab: 'perfil', anchor: 'avisos' }
+    what: 'Lembrete nos dias de treino, som e vibração do descanso e se a semana começa na segunda, no domingo ou no sábado.',
+    keywords: 'notificação lembrete alarme domingo segunda sábado', go: { tab: 'perfil', anchor: 'avisos' }
   },
   {
     id: 'aparencia', area: 'perfil', title: 'Tema, cor e tamanho do texto',

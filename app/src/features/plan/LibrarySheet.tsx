@@ -55,14 +55,15 @@ export function LibrarySheet({ open, onClose, group: initialGroup }: { open: boo
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<string | null>(null);
   const [mine, setMine] = useState(false);
-  const [equipment, setEquipment] = useState<Equipment | null>(null);
+  // Y10: vários equipamentos de uma vez (ex.: halteres e polia)
+  const [equipment, setEquipment] = useState<Equipment[]>([]);
   const [picked, setPicked] = useState<LibraryEntry | null>(null);
   // Y3: vários dias de uma vez (null = um toque por dia, como antes)
   const [days, setDays] = useState<DayKey[] | null>(null);
   const [creating, setCreating] = useState(false);
   const [message, setMessage] = useState('');
   useEffect(() => {
-    if (open && initialGroup) { setGroup(initialGroup); setMine(false); setEquipment(null); setQuery(''); }
+    if (open && initialGroup) { setGroup(initialGroup); setMine(false); setEquipment([]); setQuery(''); }
   }, [open, initialGroup]);
 
   const custom = data?.settings.customExercises;
@@ -108,7 +109,7 @@ export function LibrarySheet({ open, onClose, group: initialGroup }: { open: boo
         </div>
         <div role="group" aria-label="Equipamento" className="-mx-1 mt-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
           {EQUIPMENT.filter(e => e !== 'Outros' || entries.some(x => x.equipment === 'Outros')).map(e => (
-            <button key={e} type="button" aria-pressed={equipment === e} onClick={() => setEquipment(equipment === e ? null : e)} className={chip(equipment === e)}>{e}</button>
+            <button key={e} type="button" aria-pressed={equipment.includes(e)} onClick={() => setEquipment(v => (v.includes(e) ? v.filter(x => x !== e) : [...v, e]))} className={chip(equipment.includes(e))}>{e}</button>
           ))}
         </div>
         <p className="mt-2 text-sm text-muted" aria-live="polite">{list.length === 1 ? '1 exercício' : `${list.length} exercícios`}</p>
@@ -181,7 +182,7 @@ export function LibrarySheet({ open, onClose, group: initialGroup }: { open: boo
         </Sheet>
       )}
 
-      {creating && <CreateExercise open={open} onClose={() => setCreating(false)} onCreated={name => { setCreating(false); setMine(false); setGroup(null); setEquipment(null); setQuery(name); setMessage(`${name} criado.`); }} />}
+      {creating && <CreateExercise open={open} onClose={() => setCreating(false)} onCreated={name => { setCreating(false); setMine(false); setGroup(null); setEquipment([]); setQuery(name); setMessage(`${name} criado.`); }} />}
     </>
   );
 }

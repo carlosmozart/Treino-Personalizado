@@ -268,14 +268,16 @@ export function libraryEntries(custom: readonly CustomExercise[] = []): LibraryE
   return out;
 }
 
-export interface LibraryFilter { query?: string; group?: string | null; equipment?: Equipment | null; mine?: boolean }
+/** Y10: `equipment` aceita vários (halteres e polia): vale o que usa qualquer um deles. */
+export interface LibraryFilter { query?: string; group?: string | null; equipment?: Equipment | readonly Equipment[] | null; mine?: boolean }
 
 /**
  * M46: lista da Biblioteca. Com busca, vale a ordem da busca tolerante (favoritos e já feitos na
  * frente); sem busca, favoritos primeiro e depois a ordem da biblioteca.
  */
 export function filterLibrary(entries: readonly LibraryEntry[], f: LibraryFilter, done?: ReadonlySet<string>, favorites?: ReadonlySet<string>, aliases?: Readonly<Record<string, readonly string[]>>): LibraryEntry[] {
-  const pass = entries.filter(e => (!f.group || e.group === f.group) && (!f.equipment || e.equipment === f.equipment) && (!f.mine || e.custom));
+  const eqs: readonly Equipment[] = Array.isArray(f.equipment) ? f.equipment : f.equipment ? [f.equipment as Equipment] : [];
+  const pass = entries.filter(e => (!f.group || e.group === f.group) && (!eqs.length || eqs.includes(e.equipment)) && (!f.mine || e.custom));
   const q = f.query?.trim() ?? '';
   if (q) {
     const byName = new Map(pass.map(e => [e.name, e]));

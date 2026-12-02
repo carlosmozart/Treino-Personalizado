@@ -12,13 +12,14 @@ import { isDeloadDate, progressionWorkouts } from './deload';
 import { isCompound, warmupConfig, warmupRamp } from './warmup';
 import { snapStack } from './stack';
 import { type SessionSet, type SessionExercise, type ActiveSession } from './session-types';
+import { applyFinisher } from './finisher';
 
 export const round1 = (n: number) => Math.round(n * 10) / 10;
 /** Carga em centésimos (41,25 kg existe com anilhas de 1,25). */
 export const roundKg = (n: number) => Math.round(n * 100) / 100;
 export const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
-export type PlanTarget = Pick<PlanExercise, 'sets' | 'reps' | 'weight' | 'seconds' | 'repMin' | 'repMax' | 'increment' | 'lockWeight' | 'stack'> & { linear?: boolean };
+export type PlanTarget = Pick<PlanExercise, 'sets' | 'reps' | 'weight' | 'seconds' | 'repMin' | 'repMax' | 'increment' | 'lockWeight' | 'stack' | 'finisher'> & { linear?: boolean };
 
 /**
  * Séries iniciais de um exercício, conforme a fonte escolhida (M13):
@@ -38,7 +39,12 @@ export function initialSets(data: AppData, name: string, mode: ExerciseMode, pla
   // faixa de reps: abre no começo (8 de 8–12); o topo é a meta. Linear: as reps fixas do plano
   const planReps = plan && mode === 'reps' ? (plan.linear ? repRange(plan).max : repRange(plan).min) : plan?.reps;
   let reps = mode === 'time' ? (plan?.seconds ?? lastSets[0]?.reps ?? 30) : (planReps || lastSets[0]?.reps || data.settings.newExerciseReps || 10);
-  let weight = lastSets.length ? lastSets[lastSets.length - 1]!.weight : (plan?.weight ?? 0);
+  // a carga de partida é a da última série normal (um drop-set no fim não puxa a carga para baixo)
+  const straight = lastSets.filter(s => !s.technique);
+  const lastStraight = straight[straight.length - 1] ?? lastSets[lastSets.length - 1];
+  let weight = lastStraight ? lastStraight.weight : (plan?.weight ?? 0);
+  // Y12: drop-set ou rest-pause do plano nas últimas séries
+  const finish = (sets: SessionSet[]) => (mode === 'reps' ? applyFinisher(sets, plan?.finisher, lastSets) : sets);
   const source = loadSourceOf(data.settings);
   if (source === 'plan' && plan) {
     weight = plan.weight;
@@ -48,7 +54,7 @@ export function initialSets(data: AppData, name: string, mode: ExerciseMode, pla
   if (plan?.lockWeight) {
     if (plan.weight > 0) weight = plan.weight;
     const sets = Array.from({ length: count }, () => ({ reps, weight, kind: 'work' as const, done: false }));
-    return { sets };
+    return { sets: finish(sets) };
   }
   let progression = mode === 'reps' && plan && source === 'auto' && !isDeloadDate(data, date)
     ? suggestProgression(data.workouts, key, plan, date) ?? undefined
@@ -62,7 +68,7 @@ export function initialSets(data: AppData, name: string, mode: ExerciseMode, pla
       : snapStack(weight, plan.stack, 'near');
     if (progression) progression = { ...progression, weight };
   }
-  const sets = Array.from({ length: count }, () => ({ reps, weight, kind: 'work' as const, done: false }));
+  const sets = finish(Array.from({ length: count }, () => ({ reps, weight, kind: 'work' as const, done: false })));
   return progression?.reason ? { sets, progression } : { sets };
 }
 
