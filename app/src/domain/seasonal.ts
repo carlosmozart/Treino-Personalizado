@@ -130,7 +130,7 @@ export const canOpenDoor = (door: number, today: DateKey) => {
   return d !== null && door >= 1 && door <= d;
 };
 
-export type DoorKind = 'Dica' | 'Curiosidade' | 'Desafio' | 'Piada' | 'Alongamento' | 'Seu ano' | 'Especial';
+export type DoorKind = 'Dica' | 'Curiosidade' | 'Desafio' | 'Piada' | 'Alongamento' | 'Seu ano' | 'Obrigado';
 export interface AdventDoor { kind: DoorKind; text: string }
 
 /** Números do ano para as portas "Seu ano": treinos, toneladas e a maior sequência. */
@@ -184,8 +184,9 @@ export function adventDoors(n: YearNumbers): AdventDoor[] {
     { kind: 'Dica', text: 'Monte agora o plano de janeiro: quem chega na academia com o treino pronto não desiste na segunda semana.' },
     { kind: 'Piada', text: 'As renas fazem cardio o ano inteiro para uma única noite de trabalho. Respeito. 🛷' },
     {
-      kind: 'Especial',
-      text: `Feliz Natal! 🎄 Obrigado por treinar com a gente${n.workouts ? `: foram ${workouts} em ${n.year}` : ' este ano'}. Aproveite a ceia sem culpa, porque o treino continua depois.`
+      // Y18: a última porta é um agradecimento a quem usou e ajudou o app no ano
+      kind: 'Obrigado',
+      text: `Feliz Natal! 🎄 Obrigado por treinar com a gente em ${n.year}. Muita coisa deste app nasceu de quem usa: cada ideia, cada problema relatado e cada amigo convidado deixou ele melhor. Aproveite a ceia sem culpa, porque o treino continua depois.`
     }
   ];
 }

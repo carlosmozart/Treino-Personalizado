@@ -94,7 +94,7 @@ describe('Natal (V5)', () => {
     expect(doors[5]).toEqual({ kind: 'Seu ano', text: 'Você já fez 2 treinos em 2026. Cada um deles conta.' });
     expect(doors[11]!.text).toBe('Em 2026 você levantou 2 toneladas. É o peso de umas 13 renas. 🦌');
     expect(doors[17]!.text).toContain('12 dias');
-    expect(doors[23]!.kind).toBe('Especial');
+    expect(doors[23]!.kind).toBe('Obrigado');
     // sem histórico, as portas do ano convidam a começar
     expect(adventDoors(yearNumbers(sampleData(), 2026))[5]!.text).toContain('primeiro treino');
   });

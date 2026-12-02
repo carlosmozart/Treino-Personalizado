@@ -89,7 +89,7 @@ export function ActiveWorkout({ session }: { session: ActiveSession }) {
   if (session.preview) return <WorkoutPreview session={session} />;
 
   return (
-    <div>
+    <div data-workout="">
       {/* N3: cabeçalho fixo com tempo, séries e o botão de concluir sempre à mão */}
       <header className="safe-top sticky top-0 z-20 -mx-4 border-b border-line bg-page/95 px-4 pb-3 pt-3 backdrop-blur">
         <div className="flex items-center gap-3">

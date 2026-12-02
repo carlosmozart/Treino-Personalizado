@@ -26,7 +26,8 @@ export default function AdventCalendar({ today }: { today: DateKey }) {
   const [opened, setOpened] = useState(() => readOpened(year));
   const [showAll, setShowAll] = useState(false);
   const [door, setDoor] = useState<number | null>(null);
-  const doors = useMemo(() => (data ? adventDoors(yearNumbers(data, Number(year))) : []), [data, year]);
+  const nums = useMemo(() => (data ? yearNumbers(data, Number(year)) : null), [data, year]);
+  const doors = useMemo(() => (nums ? adventDoors(nums) : []), [nums]);
   // Y17: os sábados trazem um presente que fica
   const gifts = useMemo(() => prizeDoors(Number(year)), [year]);
   if (!data) return null;
@@ -102,7 +103,18 @@ export default function AdventCalendar({ today }: { today: DateKey }) {
               )}
             </div>
           )}
+          {/* Y18: a porta 24 é o agradecimento, com o presente aberto e os números do ano */}
+          {door === 24 && (
+            <div className="flex justify-center"><Gift size={72} open /></div>
+          )}
           <p className="text-base leading-relaxed">{content?.text}</p>
+          {door === 24 && nums && nums.workouts > 0 && (
+            <dl aria-label={`Seu ${year}`} className="grid grid-cols-3 gap-2 rounded-xl bg-surface-2 p-3 text-center">
+              <div><dt className="text-xs font-semibold text-muted">Treinos</dt><dd className="text-2xl font-black tabular-nums">{nums.workouts}</dd></div>
+              <div><dt className="text-xs font-semibold text-muted">Toneladas</dt><dd className="text-2xl font-black tabular-nums">{String(nums.tons).replace('.', ',')}</dd></div>
+              <div><dt className="text-xs font-semibold text-muted">Maior sequência</dt><dd className="text-2xl font-black tabular-nums">{nums.longestStreak}</dd></div>
+            </dl>
+          )}
           <button type="button" onClick={() => setDoor(null)} className="h-12 w-full rounded-xl bg-surface-2 text-base font-bold">Fechar</button>
         </div>
       </Sheet>

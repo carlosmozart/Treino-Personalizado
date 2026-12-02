@@ -10,6 +10,7 @@ import { FairyLights, Gift, Holly, Sleigh, Snowman } from './natal-art';
 import { Bubble, TabBarCat, WorkoutCharm } from './seasonal-shared';
 import './halloween.css';
 import './natal.css';
+import './natal-neve.css';
 
 export type NatalMode = 'full' | 'workout' | 'summary';
 
