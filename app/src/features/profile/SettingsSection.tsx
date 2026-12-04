@@ -1,5 +1,5 @@
 import { TEXT_SCALES, textScaleOf } from '../../domain/text-scale';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { updateMeta, updateSettings } from '../../domain/actions';
 import { buildBackup, readBackup } from '../../domain/backup';
 import { historyCsv } from '../../domain/history-csv';
@@ -18,6 +18,8 @@ import { DurationWheel } from '../../ui/DurationWheel';
 import { ACCENTS } from '../../ui/theme';
 import type { WeekStart } from '../../domain/dates';
 import { hasPrize } from '../../domain/prizes';
+import { searchSettings, type SettingEntry } from '../../data/settings-index';
+import { flashFirst } from '../help/help-nav';
 import { formatClock, plural } from '../../ui/format';
 import { Icon } from '../../ui/Icon';
 import { Card, INPUT } from './profile-ui';
@@ -40,6 +42,7 @@ export function SettingsSection() {
 
   return (
     <>
+      <SettingsSearch />
       <Card title="Treino" help="ajustes-treino">
         <WorkoutSettingsFields />
         <SettingsGroup id="avisos" title="Avisos e semana"
@@ -113,6 +116,39 @@ export function SettingsSection() {
 }
 
 const OPEN_KEY = 'tp-ajustes-abertos';
+const OPEN_SETTING_EVENT = 'abrir-ajuste';
+
+/** Y21: busca nos ajustes: acha pelo nome ou por outras palavras e leva até a linha. */
+function SettingsSearch() {
+  const [query, setQuery] = useState('');
+  const hits = searchSettings(query);
+  const go = (e: SettingEntry) => {
+    setQuery('');
+    if (e.group) window.dispatchEvent(new CustomEvent(OPEN_SETTING_EVENT, { detail: e.group }));
+    const key = (e.find ?? e.label).replace(/"/g, '\\"');
+    void flashFirst([`[data-ajuste="${key}"]`, `[aria-label="${key}"]`, ...(e.group ? [`[data-help="${e.group}"]`] : []), ...(e.anchor ? [`[data-help="${e.anchor}"]`] : [])], { exact: 2, exactMs: 600 });
+  };
+  return (
+    <section aria-label="Buscar nos ajustes" data-help="buscar-ajustes" className="mt-4">
+      <input type="search" value={query} onChange={e => setQuery(e.target.value)} aria-label="Buscar nos ajustes"
+        placeholder="Buscar nos ajustes: tela, alarme, backup…" className={`${INPUT} mt-0`} />
+      {query.trim() && (
+        hits.length ? (
+          <ul aria-label="Ajustes encontrados" className="mt-2 divide-y divide-line rounded-2xl border border-line bg-surface">
+            {hits.map(h => (
+              <li key={h.label}>
+                <button type="button" onClick={() => go(h)} className="block min-h-12 w-full px-4 py-2 text-left">
+                  <span className="block font-semibold">{h.label}</span>
+                  <span className="block text-sm text-muted">{h.where}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : <p role="status" className="mt-2 text-sm text-muted">Nenhum ajuste com "{query.trim()}". Tente outra palavra ou veja a Ajuda (o ? no topo).</p>
+      )}
+    </section>
+  );
+}
 const loadOpen = (): string[] => { try { const v: unknown = JSON.parse(localStorage.getItem(OPEN_KEY) ?? '[]'); return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []; } catch { return []; } };
 const saveOpen = (ids: string[]) => { try { localStorage.setItem(OPEN_KEY, JSON.stringify(ids)); } catch { /* sem armazenamento: abre fechado da próxima vez */ } };
 
@@ -122,6 +158,16 @@ const saveOpen = (ids: string[]) => { try { localStorage.setItem(OPEN_KEY, JSON.
  */
 export function SettingsGroup({ id, title, summary, children, startOpen = false }: { id: string; title: string; summary: string; children: React.ReactNode; startOpen?: boolean }) {
   const [open, setOpen] = useState(() => startOpen || loadOpen().includes(id));
+  // Y21: a busca nos ajustes abre o bloco do ajuste escolhido
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      if ((e as CustomEvent<string>).detail !== id) return;
+      setOpen(true);
+      saveOpen([...loadOpen().filter(x => x !== id), id]);
+    };
+    window.addEventListener(OPEN_SETTING_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_SETTING_EVENT, onOpen);
+  }, [id]);
   const toggle = () => {
     const next = !open;
     setOpen(next);
@@ -276,7 +322,7 @@ export function WorkoutSettingsFields({ openFirst = false }: { openFirst?: boole
 
 function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex min-h-12 items-center justify-between gap-3">
+    <label data-ajuste={label} className="flex min-h-12 items-center justify-between gap-3">
       <span className="font-semibold">{label}</span>
       <input type="checkbox" role="switch" checked={checked} onChange={e => onChange(e.target.checked)} className="size-6 shrink-0 accent-[var(--color-primary)]" />
     </label>

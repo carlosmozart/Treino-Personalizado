@@ -28,7 +28,7 @@ export async function shareImage(blob: Blob, fileName: string, title: string): P
     await native.share({ fileName, base64: await base64Of(blob), title });
     return 'shared';
   }
-  const file = new File([blob], fileName, { type: 'image/png' });
+  const file = new File([blob], fileName, { type: blob.type || 'image/png' });
   if (navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file], title }); return 'shared'; }
     catch (e) { if (e instanceof DOMException && e.name === 'AbortError') return 'cancelled'; throw e; }

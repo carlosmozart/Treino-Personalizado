@@ -432,6 +432,8 @@ export interface Settings {
   prizes?: string[];
   /** Y17: gorrinho de Natal na sequência do Início (com o presente). Ausente = ligado. */
   streakHat?: boolean;
+  /** Y20: lembrete de foto de progresso a cada N semanas (0 ou ausente = não lembrar). */
+  photoReminderWeeks?: number;
   /** Tema da interface. Ausente = acompanha o sistema. */
   theme?: ThemePref;
   /** V1: seta em cada série contra a mesma série da última vez. Ausente = ligada. */

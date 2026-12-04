@@ -38,7 +38,7 @@ export function ProfileScreen() {
 
       <RpgCard />
 
-      <Card title="Seus dados">
+      <Card title="Seus dados" help="seus-dados">
         <Field label="Nome">
           <input value={p.name} onChange={e => set({ name: e.target.value })} className={INPUT} />
         </Field>
@@ -77,7 +77,7 @@ export function ProfileScreen() {
         <WeightLogSheet open={weighing} onClose={() => setWeighing(false)} initial={h.weightKg} />
       </Card>
 
-      <Card title="Saúde">
+      <Card title="Saúde" help="saude">
         {h.missing.length > 0 && <p className="text-sm text-warning">Para todos os cálculos, preencha: {h.missing.join(', ')}.</p>}
         <dl className="grid grid-cols-2 gap-3">
           <Stat label="IMC" value={h.bmi ? formatNumber(h.bmi) : '—'}>

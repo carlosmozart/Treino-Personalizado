@@ -45,3 +45,12 @@ export function idbDelete(db: IDBDatabase, store: string, key: IDBValidKey): Pro
     tx.onabort = () => reject(tx.error);
   });
 }
+
+/** Todos os valores de um armazém (na ordem das chaves). */
+export function idbGetAll<T>(db: IDBDatabase, store: string): Promise<T[]> {
+  return new Promise((resolve, reject) => {
+    const request = db.transaction(store, 'readonly').objectStore(store).getAll();
+    request.onsuccess = () => resolve(request.result as T[]);
+    request.onerror = () => reject(request.error);
+  });
+}

@@ -17,6 +17,8 @@ interface UiState {
   help: Tab | null;
   /** Tour guiado: passo atual (null = fora do tour). */
   tourStep: number | null;
+  /** Y20: abrir a galeria de fotos de progresso assim que Metas aparecer (lembrete do Início). */
+  openPhotos: boolean;
 }
 
 const isTab = (t: string): t is Tab => (TABS as readonly string[]).includes(t);
@@ -27,7 +29,8 @@ export const useUiStore = create<UiState>(() => ({
   setTab: tab => backNav.goTab(tab),
   progressView: null,
   help: null,
-  tourStep: null
+  tourStep: null,
+  openPhotos: false
 }));
 
 export const backNav = createBackNavigation(

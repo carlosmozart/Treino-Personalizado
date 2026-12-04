@@ -32,16 +32,38 @@ export function waitForAnchor(anchor: string, timeout = WAIT_MS): Promise<HTMLEl
 
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/**
+ * Y21: destaca o primeiro dos seletores que estiver na tela. Nos primeiros `exactMs`, só os
+ * `exact` primeiros valem (a linha do ajuste aparece um instante depois de o bloco abrir).
+ */
+export function flashFirst(selectors: readonly string[], { exact = selectors.length, exactMs = 0, timeout = WAIT_MS } = {}): Promise<boolean> {
+  return new Promise(resolve => {
+    const start = Date.now();
+    const look = () => {
+      const pool = Date.now() - start < exactMs ? selectors.slice(0, exact) : selectors;
+      const el = pool.map(s => document.querySelector<HTMLElement>(s)).find(Boolean);
+      if (el) { flashElement(el); resolve(true); }
+      else if (Date.now() - start > timeout) resolve(false);
+      else setTimeout(look, 50);
+    };
+    look();
+  });
+}
+
 /** Rola até o elemento e o contorna por alguns segundos. */
 export async function flashAnchor(anchor: string): Promise<boolean> {
   const el = await waitForAnchor(anchor);
   if (!el) return false;
+  flashElement(el);
+  return true;
+}
+
+function flashElement(el: HTMLElement) {
   el.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
   el.classList.remove(FLASH);
   void el.offsetWidth; // reinicia a animação se já estava destacado
   el.classList.add(FLASH);
   setTimeout(() => el.classList.remove(FLASH), FLASH_MS);
-  return true;
 }
 
 /** Vai até a função: troca de aba (e de vista no Progresso) e destaca o lugar. */

@@ -208,6 +208,12 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     keywords: 'meta peso medidas cintura gordura', go: { tab: 'progresso', view: 'goals', anchor: 'progresso-vistas' }
   },
   {
+    id: 'fotos', area: 'progresso', title: 'Fotos de progresso',
+    where: 'Progresso › Metas › Fotos de progresso',
+    what: 'Tire ou escolha fotos do corpo (frente, lado, costas) e compare duas datas lado a lado ou deslizando, com zoom nas duas. As fotos ficam só neste aparelho; para trocar de celular, use "Salvar cópia das fotos". Dá para ligar um lembrete a cada 2, 4 ou 8 semanas.',
+    keywords: 'foto corpo antes depois comparar câmera espelho', go: { tab: 'progresso', view: 'goals', anchor: 'fotos' }
+  },
+  {
     id: 'historico', area: 'progresso', title: 'Histórico dos treinos',
     where: 'Progresso › Histórico',
     what: 'Todos os treinos feitos, por mês. Em cada um: corrigir, mudar a data, reabrir, copiar como texto ou salvar como imagem.',
@@ -244,6 +250,12 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     where: 'Perfil › topo da tela',
     what: 'Seus treinos viram a evolução de um personagem: classes, missões e atributos. Toque no personagem para abrir a ficha. Aparece depois dos primeiros treinos.',
     keywords: 'personagem jogo classe nível', go: { tab: 'perfil', anchor: 'rpg' }
+  },
+  {
+    id: 'buscar-ajustes', area: 'perfil', title: 'Buscar nos ajustes',
+    where: 'Perfil › Buscar nos ajustes (antes do cartão Treino)',
+    what: 'Digite o que procura ("tela", "alarme", "backup") e toque no resultado: o app abre o bloco certo e destaca o ajuste.',
+    keywords: 'procurar configuração opção achar', go: { tab: 'perfil', anchor: 'buscar-ajustes' }
   },
   {
     id: 'ajustes-treino', area: 'perfil', title: 'Ajustes do treino',

@@ -3,6 +3,7 @@ import { weeklyWeights } from '../../domain/home';
 import { weightPace } from '../../domain/weight-pace';
 import { toDateKey } from '../../domain/dates';
 import { MeasurementsCard } from './MeasurementsCard';
+import { PhotosCard } from './photos/PhotosCard';
 import { achievementList, startWeightGoal } from '../../domain/achievements';
 import { logWeight, removeWeighIn } from '../../domain/actions';
 import { SwipeRow } from '../../ui/SwipeRow';
@@ -27,6 +28,7 @@ export function GoalsView() {
       <WeightGoalCard />
       <WeighInsCard />
       <MeasurementsCard />
+      <PhotosCard />
       <section className="rounded-2xl border border-line bg-surface p-4">
         <div className="flex items-baseline justify-between">
           <h2 className="font-bold">Conquistas</h2>
