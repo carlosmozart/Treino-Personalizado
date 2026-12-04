@@ -4,6 +4,8 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import type { DateKey } from '../../domain/dates';
 import { giftAvailable, GIFT_LINES, pickLine, XMAS_CAT_LINES } from '../../domain/seasonal';
 import { useReducedMotion } from '../../hooks/use-reduced-motion';
+import { createShakeDetector } from '../../domain/shake';
+import { useAppStore } from '../../store';
 import type { Tab } from '../../store/ui-store';
 import { WitchCat } from './halloween-art';
 import { FairyLights, Gift, Holly, Sleigh, Snowman } from './natal-art';
@@ -30,6 +32,7 @@ export default function Natal({ mode, tab, today }: { mode: NatalMode; tab: Tab;
       )}
       {mode === 'workout' && <WorkoutCharm testId="natal"><Gift size={26} /></WorkoutCharm>}
       {mode === 'full' && !reduced && <Snowfall />}
+      {mode === 'full' && !reduced && <ShakeGlobe />}
       {mode === 'full' && tab === 'inicio' && <HiddenGift today={today} />}
       {mode === 'full' && <TabBarCat label="Gatinho de gorro" lines={XMAS_CAT_LINES} hat="noel" />}
       {top && (
@@ -45,6 +48,46 @@ export default function Natal({ mode, tab, today }: { mode: NatalMode; tab: Tab;
         </div>
       )}
     </>
+  );
+}
+
+/** Y15: sacudir o celular vira um globo de neve (dá para desligar em Perfil › Aparência). */
+function ShakeGlobe() {
+  const on = useAppStore(s => s.data?.settings.snowGlobe !== false);
+  const [globe, setGlobe] = useState(0);
+  useEffect(() => {
+    if (!on) return undefined;
+    const feed = createShakeDetector();
+    const onMotion = (e: DeviceMotionEvent) => {
+      const a = e.accelerationIncludingGravity;
+      if (a?.x == null || a.y == null || a.z == null) return;
+      if (feed(a.x, a.y, a.z, e.timeStamp || performance.now())) setGlobe(Date.now());
+    };
+    window.addEventListener('devicemotion', onMotion);
+    return () => window.removeEventListener('devicemotion', onMotion);
+  }, [on]);
+  useEffect(() => {
+    if (!globe) return undefined;
+    const t = setTimeout(() => setGlobe(0), 7200);
+    return () => clearTimeout(t);
+  }, [globe]);
+  return globe ? <SnowGlobe key={globe} /> : null;
+}
+
+function SnowGlobe() {
+  const [flakes] = useState(() => Array.from({ length: 130 }, (_, i) => ({
+    left: random(2, 98), top: random(8, 96), size: random(4, 10), dur: random(3.5, 6.5),
+    x0: random(-60, 60), y0: random(-55, -20), x1: random(-90, 90), y1: random(-18, 8), x2: random(-12, 12), key: i
+  })));
+  return (
+    <div aria-hidden="true" data-testid="globo-de-neve" className="nt-globe pointer-events-none fixed inset-0 z-[55] overflow-hidden">
+      <div className="nt-globe-glass absolute inset-0" />
+      {flakes.map(f => (
+        <span key={f.key} className="nt-globe-flake absolute rounded-full"
+          style={{ left: `${f.left}%`, top: `${f.top}%`, width: f.size, height: f.size, animationDuration: `${f.dur}s`,
+            '--gx0': `${f.x0}px`, '--gy0': `${f.y0}vh`, '--gx1': `${f.x1}px`, '--gy1': `${f.y1}vh`, '--gx2': `${f.x2}px` } as CSSProperties} />
+      ))}
+    </div>
   );
 }
 

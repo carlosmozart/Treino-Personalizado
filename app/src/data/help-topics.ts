@@ -273,13 +273,19 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     id: 'aparencia', area: 'perfil', title: 'Tema, cor e tamanho do texto',
     where: 'Perfil › Aparência',
     what: 'Claro, escuro ou do sistema, a cor de destaque, o tamanho do texto e os temas de época.',
-    keywords: 'escuro claro cor fonte letra grande natal halloween dourado presente advento', go: { tab: 'perfil', anchor: 'aparencia' }
+    keywords: 'escuro claro cor fonte letra grande natal halloween dourado presente advento neve globo sacudir', go: { tab: 'perfil', anchor: 'aparencia' }
   },
   {
     id: 'backup', area: 'perfil', title: 'Backup dos dados',
     where: 'Perfil › Dados e backup',
     what: 'Os dados ficam só no aparelho. Faça um backup antes de trocar de celular; dá para pôr senha. No Android há backup automático.',
     keywords: 'salvar exportar importar restaurar celular novo senha', go: { tab: 'perfil', anchor: 'backup' }
+  },
+  {
+    id: 'importar', area: 'perfil', title: 'Trazer o histórico do Strong ou do Hevy',
+    where: 'Perfil › Dados e backup › Importar treinos do Strong ou do Hevy',
+    what: 'Exporte os treinos em CSV no outro app e escolha o arquivo: o app mostra quantos treinos e quais exercícios entram antes de importar. Os nomes viram os da biblioteca, e a progressão de carga continua de onde você parou.',
+    keywords: 'importar strong hevy csv outro app trocar histórico', go: { tab: 'perfil', anchor: 'backup' }
   },
   {
     id: 'atualizar', area: 'perfil', title: 'Atualizações, novidades e problemas',

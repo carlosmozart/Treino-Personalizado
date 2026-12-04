@@ -64,6 +64,7 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
   { label: 'Cores da época (abóbora no Halloween, vermelho no Natal)', where: 'Perfil › Aparência', anchor: 'aparencia', keywords: 'natal halloween cor' },
   { label: 'Também durante o treino (só um enfeite parado)', where: 'Perfil › Aparência', anchor: 'aparencia', keywords: 'enfeite treino época' },
   { label: 'Menos movimento (sem animações nem neve)', where: 'Perfil › Aparência', anchor: 'aparencia', keywords: 'animação neve parado' },
+  { label: 'Sacudir o celular faz nevar (globo de neve, no Natal)', where: 'Perfil › Aparência', anchor: 'aparencia', keywords: 'natal neve sacudir globo' },
   { label: 'Resumo da semana e do mês no Início', where: 'Perfil › Aparência', anchor: 'aparencia', keywords: 'resumo início' },
   { label: 'Gorrinho de Natal na sequência do Início (presente do advento)', where: 'Perfil › Aparência', anchor: 'aparencia', keywords: 'natal gorro presente' },
   // Dados e backup
@@ -72,6 +73,7 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
   { label: 'Proteger o backup com senha', where: 'Perfil › Dados e backup', anchor: 'backup', keywords: 'senha segurança' },
   { label: 'Backup automático', where: 'Perfil › Dados e backup', anchor: 'backup', keywords: 'automático downloads' },
   { label: 'Exportar o histórico em planilha (CSV)', where: 'Perfil › Dados e backup', anchor: 'backup', keywords: 'excel planilha csv' },
+  { label: 'Importar treinos do Strong ou do Hevy', where: 'Perfil › Dados e backup', anchor: 'backup', keywords: 'importar outro app strong hevy csv histórico trocar' },
   // Sobre
   { label: 'Procurar atualização', where: 'Perfil › Sobre', anchor: 'sobre', keywords: 'versão nova atualizar' },
   { label: 'Novidades', where: 'Perfil › Sobre', anchor: 'sobre', keywords: 'versão o que mudou' },

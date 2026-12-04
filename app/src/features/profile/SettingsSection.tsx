@@ -18,6 +18,7 @@ import { DurationWheel } from '../../ui/DurationWheel';
 import { ACCENTS } from '../../ui/theme';
 import type { WeekStart } from '../../domain/dates';
 import { hasPrize } from '../../domain/prizes';
+import { askMotionPermission } from '../../domain/shake';
 import { searchSettings, type SettingEntry } from '../../data/settings-index';
 import { flashFirst } from '../help/help-nav';
 import { formatClock, plural } from '../../ui/format';
@@ -26,6 +27,7 @@ import { Card, INPUT } from './profile-ui';
 import { AlarmSettings } from './AlarmSettings';
 import { UpdateControls } from './UpdateOffer';
 import { WhatsNewButton } from './WhatsNew';
+import { ImportAppButton } from './ImportAppSheet';
 import { CreditsButton } from './Credits';
 import { encryptBackup } from '../../domain/backup-crypto';
 import { ensureNotificationPermission, notificationsAvailable } from '../../platform/notifications';
@@ -427,6 +429,7 @@ function BackupCard() {
       <button type="button" onClick={() => void exportCsv()} className="h-11 w-full rounded-xl text-sm font-semibold text-muted">
         Exportar o histórico em planilha (CSV)
       </button>
+      <ImportAppButton />
       <input ref={fileRef} type="file" accept="application/json,.json" hidden aria-label="Arquivo de backup"
         onChange={async e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) await tryRead(await f.text()); }} />
       {pending?.needsPassword && (
@@ -565,6 +568,9 @@ function SeasonalChoice({ settings, set }: { settings: Settings; set: (patch: Pa
           <Toggle label="Também durante o treino (só um enfeite parado)" checked={settings.seasonalInWorkout ?? true} onChange={v => set({ seasonalInWorkout: v })} />
           {/* W18: sem animações, neve nem enfeites que se mexem, neste aparelho */}
           <Toggle label="Menos movimento (sem animações nem neve)" checked={settings.reduceMotion ?? false} onChange={v => set({ reduceMotion: v })} />
+          {/* Y15: no iPhone, ligar pede a licença do acelerômetro (precisa de um toque) */}
+          <Toggle label="Sacudir o celular faz nevar (globo de neve, no Natal)" checked={settings.snowGlobe !== false}
+            onChange={v => { set({ snowGlobe: v }); if (v) void askMotionPermission(); }} />
         </>
       )}
     </div>

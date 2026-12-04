@@ -25,3 +25,21 @@
 /* boneco de neve balança de leve, espiando */
 .nt-peek { animation: nt-peek 4s ease-in-out infinite alternate; transform-origin: 50% 100%; }
 @keyframes nt-peek { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+
+/* Y15: globo de neve: o celular sacudido levanta a neve, que gira e assenta devagar dentro de um
+   "vidro" (vinheta clara nas bordas). Com "reduzir movimento" o globo nem aparece. */
+.nt-globe { animation: nt-globe-life 7s ease-in forwards; }
+@keyframes nt-globe-life { 0%, 75% { opacity: 1; } to { opacity: 0; } }
+.nt-globe-glass {
+  background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgb(220 235 255 / 0.18) 80%, rgb(220 235 255 / 0.32) 100%);
+  box-shadow: inset 0 0 80px rgb(255 255 255 / 0.12);
+}
+.nt-globe-flake { background: rgb(255 255 255 / 0.92); box-shadow: 0 0 5px rgb(255 255 255 / 0.7); animation: nt-swirl ease-out forwards; }
+:root[data-theme="light"] .nt-globe-flake { background: rgb(120 160 210 / 0.95); box-shadow: 0 0 3px rgb(80 120 180 / 0.5); }
+:root[data-theme="light"] .nt-globe-glass { background: radial-gradient(120% 90% at 50% 45%, transparent 50%, rgb(120 160 210 / 0.18) 78%, rgb(120 160 210 / 0.34) 100%); }
+@keyframes nt-swirl {
+  0% { transform: translate(var(--gx0), var(--gy0)) scale(0.6); opacity: 0; }
+  10% { opacity: 1; }
+  35% { transform: translate(var(--gx1), var(--gy1)) scale(1); }
+  to { transform: translate(var(--gx2), 0) scale(1); opacity: 0.9; }
+}

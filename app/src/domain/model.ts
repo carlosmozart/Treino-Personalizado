@@ -59,7 +59,9 @@ export interface Workout {
   planId?: string;
   dayKey?: DayKey;
   dayName?: string;
-  source: 'app' | 'migrated';
+  /** M24: 'import' veio do Strong ou do Hevy (importedFrom). */
+  source: 'app' | 'migrated' | 'import';
+  importedFrom?: 'strong' | 'hevy';
   entries: WorkoutEntry[];
   /** M32: feito numa semana de deload: fica no histórico, mas não vira base da progressão. */
   deload?: true;
@@ -434,6 +436,8 @@ export interface Settings {
   streakHat?: boolean;
   /** Y20: lembrete de foto de progresso a cada N semanas (0 ou ausente = não lembrar). */
   photoReminderWeeks?: number;
+  /** Y15: sacudir o celular faz nevar (tema de Natal). Ausente = ligado. */
+  snowGlobe?: boolean;
   /** Tema da interface. Ausente = acompanha o sistema. */
   theme?: ThemePref;
   /** V1: seta em cada série contra a mesma série da última vez. Ausente = ligada. */
