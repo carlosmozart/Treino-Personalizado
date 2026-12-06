@@ -22,6 +22,9 @@ describe('busca nos ajustes', () => {
     expect(searchSettings('ESCURO').map(e => e.label)).toContain('Tema');
     expect(searchSettings('vibracao').map(e => e.label)).toContain('Vibrar no fim do descanso');
     expect(searchSettings('celular novo').map(e => e.label)).toEqual(expect.arrayContaining(['Fazer backup', 'Restaurar backup']));
+    // o calendário do advento não é uma chave: a busca leva aos temas de época, que o ligam
+    expect(searchSettings('calendario')[0]!.label).toBe('Temas de época');
+    expect(searchSettings('advento').map(e => e.label)).toContain('Temas de época');
     expect(searchSettings('xyzzy')).toEqual([]);
     expect(searchSettings('   ')).toEqual([]);
   });

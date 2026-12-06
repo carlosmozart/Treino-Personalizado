@@ -26,13 +26,26 @@ const METRICS: Record<Metric, { label: string; unit: string }> = {
   volume: { label: 'Volume', unit: 'kg' }
 };
 
+// O exercício e a medida escolhidos no Progresso ficam guardados: sair da aba e voltar não perde a escolha.
+const CHOICE_KEY = 'tp-evolucao-escolha';
+function savedChoice(): { key?: string; metric?: Metric } {
+  try { return JSON.parse(localStorage.getItem(CHOICE_KEY) ?? '{}') as { key?: string; metric?: Metric }; } catch { return {}; }
+}
+function saveChoice(choice: { key?: string; metric?: Metric | null }) {
+  try { localStorage.setItem(CHOICE_KEY, JSON.stringify({ ...savedChoice(), ...choice })); } catch { /* sem espaço: só não lembra */ }
+}
+
 export function ExerciseProgressCard({ initialKey }: { initialKey?: string }) {
   const workouts = useAppStore(s => s.data?.workouts) ?? NO_WORKOUTS;
   const volumeOpts = useVolumeOptions();
   const profile = useAppStore(s => s.data?.profile);
   const list = exercisesInHistory(workouts);
-  const [key, setKey] = useState(initialKey ?? '');
-  const [metric, setMetric] = useState<Metric | null>(null);
+  // no treino (initialKey) abre no exercício do cartão e não mexe na escolha do Progresso
+  const remember = initialKey === undefined;
+  const [key, setKeyState] = useState(() => initialKey ?? savedChoice().key ?? '');
+  const [metric, setMetricState] = useState<Metric | null>(() => (remember ? savedChoice().metric ?? null : null));
+  const setKey = (k: string) => { setKeyState(k); if (remember) saveChoice({ key: k }); };
+  const setMetric = (m: Metric | null) => { setMetricState(m); if (remember) saveChoice({ metric: m }); };
   const [reps, setReps] = useState(10);
   const selected = list.find(e => e.key === key) ?? list[0];
   if (!selected) return null;

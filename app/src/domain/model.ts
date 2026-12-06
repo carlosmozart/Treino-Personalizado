@@ -546,7 +546,8 @@ export function emptyProfile(): UserProfile {
 export function emptyAppData(): AppData {
   return {
     schemaVersion: SCHEMA_VERSION, profile: emptyProfile(), plans: {}, activePlanId: null, workouts: [],
-    checkins: {}, water: {}, gamification: emptyGamification(), settings: { ...DEFAULT_SETTINGS },
+    // Y9: quem começa agora já vai ao próximo exercício no fim do descanso; quem já usa fica como estava (ausente = não)
+    checkins: {}, water: {}, gamification: emptyGamification(), settings: { ...DEFAULT_SETTINGS, autoNextExercise: true },
     sync: { changed: {}, deleted: {} }, meta: { hintsSeen: {} }
   };
 }

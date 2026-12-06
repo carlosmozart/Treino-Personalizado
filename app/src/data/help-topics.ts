@@ -216,14 +216,14 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'historico', area: 'progresso', title: 'Histórico dos treinos',
     where: 'Progresso › Histórico',
-    what: 'Todos os treinos feitos, por mês. Em cada um: corrigir, mudar a data, reabrir, copiar como texto ou salvar como imagem.',
-    keywords: 'treinos feitos passado corrigir whatsapp imagem', go: { tab: 'progresso', view: 'history', anchor: 'progresso-vistas' }
+    what: 'Todos os treinos feitos, numa lista por mês ou num calendário (cada dia com o treino e o volume). Em cada um: corrigir, mudar a data, reabrir, copiar como texto ou salvar como imagem.',
+    keywords: 'treinos feitos passado corrigir whatsapp imagem calendário mês dia', go: { tab: 'progresso', view: 'history', anchor: 'progresso-vistas' }
   },
   {
     id: 'treino-passado', area: 'progresso', title: 'Registrar um treino passado ou outra atividade',
     where: 'Progresso › Histórico › Registrar treino passado / Registrar atividade',
-    what: 'Para o treino que ficou sem registro, ou uma corrida, futebol, sauna… que entra na semana.',
-    keywords: 'esqueci atividade corrida', go: { tab: 'progresso', view: 'history', anchor: 'progresso-vistas' }
+    what: 'Para o treino que ficou sem registro: pelo plano, marcando as séries, ou digitando um exercício por linha ("Supino reto 3x10 60"). E para uma corrida, futebol, sauna… que entra na semana.',
+    keywords: 'esqueci atividade corrida digitar escrever texto', go: { tab: 'progresso', view: 'history', anchor: 'progresso-vistas' }
   },
   {
     id: 'protocolo', area: 'progresso', title: 'Protocolo: doses, diário e exames',

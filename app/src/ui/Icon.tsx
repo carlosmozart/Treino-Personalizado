@@ -20,6 +20,8 @@ const PATHS = {
   trofeu: 'M8 4h8v5a4 4 0 01-8 0zM8 6H5a3 3 0 003 4m8-4h3a3 3 0 01-3 4M12 13v4m-4 3h8',
   subir: 'M6 15l6-6 6 6',
   descer: 'M6 9l6 6 6-6',
+  esquerda: 'M15 6l-6 6 6 6',
+  direita: 'M9 6l6 6-6 6',
   lixo: 'M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3',
   editar: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
   // três controles deslizantes: ajustes

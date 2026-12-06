@@ -25,6 +25,8 @@ import { GoalsView } from './GoalsView';
 import { EntryEditor } from './EntryEditor';
 import { ExerciseProgressCard } from './ExerciseProgressCard';
 import { PastWorkoutButton } from './PastWorkoutSheet';
+import { HistoryCalendar } from './HistoryCalendar';
+import { toDateKey, type DateKey } from '../../domain/dates';
 import { ActivityButton, ActivityItem } from './ActivitySheet';
 import { activitiesByMonth } from '../../domain/activities';
 import { CopyTextButton } from './CopyTextButton';
@@ -36,6 +38,7 @@ import { ScreenTitle } from '../help/HelpButton';
 
 const MONTH_NAMES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const monthTitle = (ym: string) => `${MONTH_NAMES[Number(ym.slice(5, 7)) - 1]} de ${ym.slice(0, 4)}`;
+const LOOK_KEY = 'tp-historico-vista';
 const WEEKDAYS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 
 const NO_WORKOUTS: Workout[] = [];
@@ -226,6 +229,17 @@ function History() {
   const activities = activitiesByMonth({ ...(allActivities ? { activities: allActivities } : {}) });
   const byMonth = new Map(historyByMonth(workouts).map(g => [g.month, g.workouts]));
   const months = [...new Set([...byMonth.keys(), ...activities.keys()])].sort().reverse();
+  // Y22: lista por mês ou calendário; a escolha fica guardada
+  const [look, setLookState] = useState<'lista' | 'calendario'>(() => (localStorage.getItem(LOOK_KEY) === 'calendario' ? 'calendario' : 'lista'));
+  const setLook = (v: 'lista' | 'calendario') => { setLookState(v); try { localStorage.setItem(LOOK_KEY, v); } catch { /* só não lembra */ } };
+  const [calMonth, setCalMonth] = useState(() => toDateKey(new Date()).slice(0, 7));
+  const [day, setDay] = useState<DateKey | null>(null);
+  const activityList = Object.values(allActivities ?? {});
+  const item = (w: Workout) => (
+    <WorkoutItem key={w.id} w={w} open={open === w.id} onToggle={() => setOpen(open === w.id ? null : w.id)} swipe={swipe}
+      onSwipeDelete={() => removeWithUndo(w)}
+      onDelete={() => { if (confirm(`Apagar o treino de ${shortDate(w.date)}?`)) run((d, now) => deleteWorkout(d, w.id, now)); }} />
+  );
   if (!months.length) {
     return (
       <div className="mt-6 space-y-3">
@@ -243,7 +257,27 @@ function History() {
         <PastWorkoutButton />
         <ActivityButton />
       </div>
-      {months.map(month => {
+      <div role="group" aria-label="Ver o histórico como" className="grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1">
+        {(['lista', 'calendario'] as const).map(v => (
+          <button key={v} type="button" aria-pressed={look === v} onClick={() => setLook(v)}
+            className={`h-10 rounded-lg text-sm font-semibold ${look === v ? 'bg-surface text-ink' : 'text-muted'}`}>
+            {v === 'lista' ? 'Lista' : 'Calendário'}
+          </button>
+        ))}
+      </div>
+      {look === 'calendario' ? (
+        <>
+          <HistoryCalendar workouts={workouts} activities={activityList} month={calMonth} onMonth={setCalMonth} selected={day} onSelect={setDay} />
+          {day ? (
+            <section aria-label={`Treinos de ${shortDate(day)}`} className="space-y-2">
+              {workouts.filter(w => w.date === day).map(item)}
+              {activityList.some(a => a.date === day) && (
+                <ul className="space-y-2">{activityList.filter(a => a.date === day).map(a => <ActivityItem key={a.id} a={a} />)}</ul>
+              )}
+            </section>
+          ) : <p className="text-center text-sm text-muted">Toque num dia marcado para ver o treino.</p>}
+        </>
+      ) : months.map(month => {
         const ws = byMonth.get(month) ?? [];
         const acts = activities.get(month) ?? [];
         return (
@@ -253,11 +287,7 @@ function History() {
             </h2>
             {ws.length > 0 && (
               <ul className="mt-2 space-y-2">
-                {ws.map(w => (
-                  <WorkoutItem key={w.id} w={w} open={open === w.id} onToggle={() => setOpen(open === w.id ? null : w.id)} swipe={swipe}
-                    onSwipeDelete={() => removeWithUndo(w)}
-                    onDelete={() => { if (confirm(`Apagar o treino de ${shortDate(w.date)}?`)) run((d, now) => deleteWorkout(d, w.id, now)); }} />
-                ))}
+                {ws.map(item)}
               </ul>
             )}
             {acts.length > 0 && (

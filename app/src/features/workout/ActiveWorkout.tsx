@@ -10,6 +10,7 @@ import { Icon } from '../../ui/Icon';
 import { SwipeNav } from '../../ui/SwipeNav';
 import { useNow } from '../../hooks/use-now';
 import { useWakeLock } from '../../hooks/use-wake-lock';
+import { IDLE_SCREEN_MS, useIdle } from '../../hooks/use-idle';
 import { useAppStore } from '../../store';
 import { Sheet } from '../../ui/Sheet';
 import { dayTitle, formatClock, formatNumber, plural, shortDate } from '../../ui/format';
@@ -30,8 +31,10 @@ export function ActiveWorkout({ session }: { session: ActiveSession }) {
   const [adding, setAdding] = useState(session.exercises.length === 0);
   const [switching, setSwitching] = useState(false);
   const keepScreenOn = useAppStore(s => s.data?.settings.keepScreenOn ?? true);
-  // X10: pausado ou ainda na prévia, a tela pode apagar
-  useWakeLock(keepScreenOn && !session.pausedAt && !session.preview);
+  // X10: pausado ou ainda na prévia, a tela pode apagar. Y8: e depois de 15 minutos sem mexer (fora do descanso)
+  const resting = useRestStore(s => s.endsAt !== null);
+  const idle = useIdle(IDLE_SCREEN_MS, resting);
+  useWakeLock(keepScreenOn && !session.pausedAt && !session.preview && !idle);
   const progress = sessionProgress(session);
   // T20: o volume do treino até agora, somando as séries marcadas
   const volumeOpts = useVolumeOptions();

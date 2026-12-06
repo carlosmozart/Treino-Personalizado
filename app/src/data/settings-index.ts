@@ -60,7 +60,7 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
   { label: 'Tema', where: 'Perfil › Aparência', anchor: 'aparencia', keywords: 'escuro claro noturno modo' },
   { label: 'Tamanho do texto', where: 'Perfil › Aparência', anchor: 'aparencia', keywords: 'fonte letra grande pequena' },
   { label: 'Cor de destaque', where: 'Perfil › Aparência', anchor: 'aparencia', keywords: 'cor azul roxo rosa laranja dourado' },
-  { label: 'Temas de época', where: 'Perfil › Aparência', anchor: 'aparencia', keywords: 'natal halloween enfeite' },
+  { label: 'Temas de época', where: 'Perfil › Aparência', anchor: 'aparencia', keywords: 'natal halloween enfeite calendário do advento portas presentes' },
   { label: 'Cores da época (abóbora no Halloween, vermelho no Natal)', where: 'Perfil › Aparência', anchor: 'aparencia', keywords: 'natal halloween cor' },
   { label: 'Também durante o treino (só um enfeite parado)', where: 'Perfil › Aparência', anchor: 'aparencia', keywords: 'enfeite treino época' },
   { label: 'Menos movimento (sem animações nem neve)', where: 'Perfil › Aparência', anchor: 'aparencia', keywords: 'animação neve parado' },
