@@ -3,6 +3,18 @@ export interface ReleaseNote { version: string; date: string; items: string[] }
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: '3.41.0',
+    date: '2026-12',
+    items: [
+      'Fotos de progresso: tire, guarde e compare lado a lado.',
+      'Importe seus treinos do Strong ou do Hevy.',
+      'Registrar treino passado digitando: "Supino reto 3x10 60".',
+      'Histórico em calendário: cada dia com o treino e o volume.',
+      'Organize o Início e busque qualquer ajuste no Perfil.',
+      'Drop-set no plano e, no Natal, sacuda o celular para nevar.'
+    ]
+  },
+  {
     version: '3.40.0',
     date: '2026-12',
     items: [

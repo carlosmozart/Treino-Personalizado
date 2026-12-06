@@ -6,6 +6,19 @@ Todas as mudanças relevantes do app ficam registradas aqui. Ao lançar uma nova
    atualizar o app instalado
 3. Adicione uma entrada aqui, nesse formato
 
+## [3.41.0] - 2026-12-06
+
+- Fotos de progresso: em Progresso → Metas, tire uma foto ou escolha da galeria (frente, lado ou costas), veja por data e compare duas lado a lado ou deslizando, com o mesmo zoom nas duas. As fotos ficam só no celular; dá para compartilhar a comparação.
+- Importar do Strong e do Hevy: Perfil → Dados e backup → "Importar treinos do Strong ou do Hevy" lê o CSV exportado por esses apps, mostra uma prévia (quantos treinos, de quando, quais exercícios foram reconhecidos) e traz o histórico com os nomes da nossa biblioteca. Importar o mesmo arquivo de novo não duplica.
+- Registrar treino passado digitando: na aba "Digitando", escreva um exercício por linha ("Supino reto 3x10 60", "Barra fixa 3x8", "Prancha 3x45s", "Esteira 20min 3km"). O app mostra o que entendeu de cada linha antes de salvar e diz o que falta quando não entende. Funciona sem plano.
+- Histórico em calendário: em Progresso → Histórico, escolha Lista ou Calendário. Cada dia mostra o treino e o volume; tocar mostra o treino do dia.
+- Organizar o Início: no fim da tela, escolha quais cartões aparecem e em que ordem. O cartão "Feito hoje" mostra cada treino do dia, e tocar abre o resumo.
+- Busca nos ajustes: o campo no topo do Perfil acha qualquer ajuste pelo nome ou por outras palavras e leva até ele.
+- Drop-set no plano: um exercício pode terminar com drop-set ou rest-pause nas últimas séries, e o treino já abre com elas marcadas.
+- Natal: sacudir o celular faz nevar dentro de um globo de neve (dá para desligar em Perfil → Aparência).
+- A tela pode apagar depois de 15 minutos sem mexer no treino, mesmo com "Manter a tela ligada"; no descanso ela continua acesa.
+- Menores: filtro da Biblioteca com vários equipamentos de uma vez; semana começando no sábado; a evolução do exercício lembra o que você escolheu; para quem começa agora, o treino vai ao próximo exercício quando o descanso da última série acaba.
+
 ## [3.40.0] - 2026-12-01
 
 - Novidades de todas as versões puladas: quem atualiza depois de várias versões vê as novidades de cada uma (as principais, até 5, agrupadas por versão). Perfil → Sobre → Novidades mostra as últimas quatro versões inteiras. Corrige também as novidades da 3.39.1, que não apareciam para quem estava na 3.39.0.
