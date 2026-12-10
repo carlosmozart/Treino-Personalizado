@@ -48,6 +48,8 @@ export interface WorkoutEntry {
   perSide?: true;
   /** T13: acrescentado durante um treino do plano (não estava no dia): o resumo oferece levar ao plano. */
   added?: true;
+  /** Y26: id do exercício do plano de onde veio (mesmo trocado por outro), para o resumo comparar com o plano. */
+  slot?: string;
 }
 
 export interface Workout {
@@ -130,7 +132,12 @@ export interface PlanDay {
   focus: string;
   optional: boolean;
   exercises: PlanExercise[];
+  /** Y28: observação do treino inteiro ("descanso rigoroso"), mostrada no topo do treino; até 1000 letras. */
+  note?: string;
 }
+
+/** Y28: tamanho máximo da observação do treino. */
+export const DAY_NOTE_MAX = 1000;
 
 export const MAX_EXERCISES_PER_DAY = 10;
 
@@ -164,7 +171,8 @@ export interface PlanRotation {
 export type MeasureKey = 'cintura' | 'quadril' | 'peito' | 'braco' | 'coxa' | 'panturrilha' | 'gordura';
 export type Measurements = Partial<Record<MeasureKey, number>>;
 
-export type DayNoteReason = 'doente' | 'viajando' | 'lesao' | 'outro';
+/** S8 e Y32: por que não treinou (ou não vai treinar, num dia que ainda vem). */
+export type DayNoteReason = 'doente' | 'feriado' | 'viajando' | 'lesao' | 'trabalho' | 'outro';
 
 /** W10: atividade ou recuperação fora da musculação. */
 export type ActivityKind = 'corrida' | 'caminhada' | 'bicicleta' | 'futebol' | 'padel' | 'natacao' | 'luta' | 'danca'
@@ -370,6 +378,8 @@ export interface Settings {
   weighBeforeWorkout?: boolean;
   /** M26: exercícios favoritos (nome normalizado): aparecem primeiro na troca e nas buscas. */
   favorites?: string[];
+  /** Y30: exercícios principais da Evolução (nome normalizado, até 8), na ordem em que foram fixados. */
+  keyLifts?: string[];
   /** M46: exercícios criados pela pessoa na Biblioteca, com o grupo muscular. */
   customExercises?: CustomExercise[];
   /** M36: equipamentos que a pessoa tem (filtro da troca de exercício). Ausente ou vazio = todos. */
@@ -459,7 +469,12 @@ export interface Settings {
 export type ThemePref = 'system' | 'light' | 'dark';
 
 /** M46: exercício que não está na biblioteca, criado pela pessoa. */
-export interface CustomExercise { name: string; group: string }
+export interface CustomExercise {
+  name: string;
+  group: string;
+  /** Y31: equipamento herdado do exercício copiado (ausente = pelo nome, como os outros). */
+  equipment?: string;
+}
 
 export type AccentId = 'azul' | 'roxo' | 'rosa' | 'laranja' | 'ciano' | 'dourado';
 

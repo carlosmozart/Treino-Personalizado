@@ -63,16 +63,18 @@ export function sessionProgress(s: ActiveSession): SessionProgress {
 export function sessionToWorkout(s: ActiveSession, now: Date): Workout | null {
   // T13: "Adicionar exercício" num treino do plano (no treino livre tudo é acrescentado)
   const added = (ex: SessionExercise) => !!s.planId && ex.slotId.startsWith(EXTRA_PREFIX);
+  // Y26: de qual exercício do plano veio (no treino livre e nos acrescentados, de nenhum)
+  const slot = (ex: SessionExercise) => (s.planId && ex.slotId && !added(ex) ? { slot: ex.slotId } : {});
   const entries: WorkoutEntry[] = [];
   for (const ex of s.exercises) {
     const note = ex.note.trim();
     if (ex.mode === 'cardio') {
       if (!ex.cardio?.done) continue;
-      entries.push({ key: ex.key, name: ex.name, mode: 'cardio', sets: [], cardio: { minutes: ex.cardio.minutes, ...(ex.cardio.km ? { km: ex.cardio.km } : {}), ...(ex.cardio.level ? { level: ex.cardio.level } : {}) }, ...(note ? { note } : {}) });
+      entries.push({ key: ex.key, name: ex.name, mode: 'cardio', sets: [], cardio: { minutes: ex.cardio.minutes, ...(ex.cardio.km ? { km: ex.cardio.km } : {}), ...(ex.cardio.level ? { level: ex.cardio.level } : {}) }, ...(note ? { note } : {}), ...slot(ex) });
       continue;
     }
     const sets = ex.sets.filter(set => set.done).map(({ reps, weight, kind, failure, technique, rpe, note, at }) => ({ reps, weight, kind, ...(failure ? { failure } : {}), ...(technique ? { technique } : {}), ...(rpe ? { rpe } : {}), ...(note ? { note } : {}), ...(at ? { at } : {}) }));
-    if (sets.length) entries.push({ key: ex.key, name: ex.name, mode: ex.mode, sets, ...(note ? { note } : {}), ...(ex.perSide ? { perSide: true as const } : {}), ...(added(ex) ? { added: true as const } : {}) });
+    if (sets.length) entries.push({ key: ex.key, name: ex.name, mode: ex.mode, sets, ...(note ? { note } : {}), ...(ex.perSide ? { perSide: true as const } : {}), ...(added(ex) ? { added: true as const } : {}), ...slot(ex) });
   }
   if (!entries.length) return null;
   // M15: treino passado usa a duração informada; senão, o relógio do início até agora, sem as pausas (W3)

@@ -3,7 +3,7 @@ import { collapseKey, type CollapsedDays } from './plan-collapse';
 import { useState } from 'react';
 import { type DayKey } from '../../domain/ai-plan';
 import { newId } from '../../domain/ids';
-import { DAY_FULL_NAMES, MAX_EXERCISES_PER_DAY, type Plan, type PlanExercise } from '../../domain/model';
+import { DAY_FULL_NAMES, DAY_NOTE_MAX, MAX_EXERCISES_PER_DAY, type Plan, type PlanExercise } from '../../domain/model';
 import { addAlternative, addExercise, duplicateExercise, insertExercise, clearDay, isPlannedEmpty, moveExercise, newPlanExercise, optionalHint, removeAlternative, removeExercise, setPlanExerciseRest, updateDay, updateExercise } from '../../domain/plan-edit';
 import { useAppStore } from '../../store';
 import { Icon } from '../../ui/Icon';
@@ -85,6 +85,7 @@ export function DayCard({ plan, dayKey, today, edit, rotation, collapsed }: { pl
               : title.replace(new RegExp(`^${DAY_FULL_NAMES[dayKey]}:\\s*`, 'i'), '') || title}
           </h2>
           {!rest && day.focus && <p className="text-sm text-muted">{day.focus}</p>}
+          {!rest && day.note?.trim() && <p className="line-clamp-1 text-sm italic text-muted">✎ {day.note.trim()}</p>}
           {folded && <p className="text-sm text-muted" data-testid="treino-recolhido">{plural(day.exercises.length, 'exercício', 'exercícios')}</p>}
           {waiting && <p className="text-sm text-muted">{rotation ? 'Adicione exercícios para criar este treino.' : 'Ainda sem exercícios.'}</p>}
         </div>
@@ -159,6 +160,12 @@ export function DayCard({ plan, dayKey, today, edit, rotation, collapsed }: { pl
         <label className="mt-3 block text-sm font-semibold text-muted">Foco
           <input value={day.focus} placeholder="Ex.: peito e tríceps" onChange={e => edit(p => updateDay(p, dayKey, { focus: e.target.value }))}
             className="mt-1 h-12 w-full rounded-xl border border-line bg-surface-2 px-3 text-base text-ink" />
+        </label>
+        {/* Y28: observação do treino inteiro, mostrada no topo do treino */}
+        <label className="mt-3 block text-sm font-semibold text-muted">Observação do treino
+          <textarea value={day.note ?? ''} maxLength={DAY_NOTE_MAX} rows={3} placeholder="Ex.: descanso rigoroso; se faltar tempo, tire a última série"
+            onChange={e => edit(p => updateDay(p, dayKey, { note: e.target.value }))}
+            className="mt-1 w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-base text-ink" />
         </label>
         <label className="mt-3 flex min-h-12 items-center gap-3">
           <input type="checkbox" checked={day.optional} className="size-6 accent-[var(--color-primary)]"

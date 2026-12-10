@@ -8,6 +8,7 @@ import { bestE1rm, weightForReps } from '../../domain/strength';
 import { NumberField } from '../../ui/NumberField';
 import { formatNumber } from '../../ui/format';
 import { useAppStore } from '../../store';
+import { MAX_KEY_LIFTS, splitKeyLifts, toggleKeyLift } from '../../domain/key-lifts';
 import { useVolumeOptions } from '../../hooks/use-volume-options';
 import { LineChart } from '../../ui/LineChart';
 import { shortDate } from '../../ui/format';
@@ -47,8 +48,13 @@ export function ExerciseProgressCard({ initialKey }: { initialKey?: string }) {
   const setKey = (k: string) => { setKeyState(k); if (remember) saveChoice({ key: k }); };
   const setMetric = (m: Metric | null) => { setMetricState(m); if (remember) saveChoice({ metric: m }); };
   const [reps, setReps] = useState(10);
-  const selected = list.find(e => e.key === key) ?? list[0];
+  const run = useAppStore(s => s.run);
+  const keyLifts = useAppStore(s => s.data?.settings.keyLifts);
+  // Y30: os principais vêm primeiro e abrem o cartão quando nada foi escolhido ainda
+  const { pinned, rest } = splitKeyLifts(list, keyLifts);
+  const selected = list.find(e => e.key === key) ?? pinned[0] ?? list[0];
   if (!selected) return null;
+  const isPinned = pinned.some(e => e.key === selected.key);
   const points = exerciseProgress(workouts, selected.key);
   const cardio = workouts.some(w => w.entries.some(e => e.key === selected.key && e.mode === 'cardio'));
   // M3: 1RM estimado por sessão (só séries até 12 reps), com a série que o gerou
@@ -81,12 +87,32 @@ export function ExerciseProgressCard({ initialKey }: { initialKey?: string }) {
   return (
     <section className="rounded-2xl border border-line bg-surface p-4">
       <h2 className="font-bold">Evolução por exercício</h2>
+      {remember && pinned.length > 0 && (
+        <div role="group" aria-label="Exercícios principais" className="mt-2 flex gap-1 overflow-x-auto pb-1">
+          {pinned.map(e => (
+            <button key={e.key} type="button" aria-pressed={selected.key === e.key} onClick={() => setKey(e.key)}
+              className={`h-9 shrink-0 rounded-full px-3 text-xs font-semibold ${selected.key === e.key ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`}>{e.name}</button>
+          ))}
+        </div>
+      )}
       <label className="mt-2 block text-sm font-semibold text-muted">Exercício
         <select value={selected.key} onChange={e => setKey(e.target.value)}
           className="mt-1 h-12 w-full rounded-xl border border-line bg-surface-2 px-3 text-base text-ink">
-          {list.map(e => <option key={e.key} value={e.key}>{e.name} ({e.sessions})</option>)}
+          {pinned.length > 0 ? (
+            <>
+              <optgroup label="Principais">{pinned.map(e => <option key={e.key} value={e.key}>{e.name} ({e.sessions})</option>)}</optgroup>
+              <optgroup label="Todos">{rest.map(e => <option key={e.key} value={e.key}>{e.name} ({e.sessions})</option>)}</optgroup>
+            </>
+          ) : list.map(e => <option key={e.key} value={e.key}>{e.name} ({e.sessions})</option>)}
         </select>
       </label>
+      {remember && (
+        <button type="button" aria-pressed={isPinned} disabled={!isPinned && pinned.length >= MAX_KEY_LIFTS}
+          onClick={() => run((d, now) => toggleKeyLift(d, selected.key, now))}
+          className="mt-2 h-10 rounded-xl bg-surface-2 px-3 text-sm font-semibold disabled:opacity-50">
+          {isPinned ? '★ Principal (tocar para soltar)' : pinned.length >= MAX_KEY_LIFTS ? `Já são ${MAX_KEY_LIFTS} principais` : '☆ Fixar como principal'}
+        </button>
+      )}
       {/* V10: nomes duplicados do mesmo exercício */}
       <MergeExerciseButton name={selected.name} onMerged={to => setKey(normalizeExerciseName(to))} />
       {!cardio && available.length > 1 && (

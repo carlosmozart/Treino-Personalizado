@@ -42,8 +42,8 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'semana', area: 'inicio', title: 'Semana e dias sem treino',
     where: 'Início › faixa da semana',
-    what: 'Os dias treinados ficam verdes. Toque num dia que passou sem treino para anotar o motivo (viagem, doença, descanso) ou registrar outra atividade.',
-    keywords: 'sequência motivo falta faltei atividade corrida', go: { tab: 'inicio', anchor: 'semana' }
+    what: 'Os dias treinados ficam verdes. Toque num dia sem treino para registrar falta com o motivo (doente, feriado, viagem, lesão, trabalho): vale para um dia que passou ou que ainda vem, e o dia não quebra a sequência nem toca o lembrete. No cartão de hoje há "Hoje não vou treinar: registrar falta". Também dá para registrar outra atividade.',
+    keywords: 'sequência motivo falta faltei feriado doente atividade corrida', go: { tab: 'inicio', anchor: 'semana' }
   },
   {
     id: 'remarcar', area: 'inicio', title: 'Remarcar o treino do dia',
@@ -86,14 +86,14 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'editar-dia', area: 'plano', title: 'Editar os exercícios de um dia',
     where: 'Plano › cartão do dia',
-    what: 'Toque num exercício para mudar séries, repetições, carga e descanso, e para fazer as últimas séries em drop-set ou rest-pause. "Adicionar exercício" no fim do dia busca na biblioteca.',
-    keywords: 'séries repetições carga descanso adicionar drop rest pause técnica', go: { tab: 'plano', anchor: 'dias' }
+    what: 'Toque num exercício para mudar séries, repetições, carga e descanso, e para fazer as últimas séries em drop-set ou rest-pause. "Adicionar exercício" no fim do dia busca na biblioteca. No lápis do dia fica a "Observação do treino", que aparece no topo quando o treino começa.',
+    keywords: 'séries repetições carga descanso adicionar drop rest pause técnica observação nota', go: { tab: 'plano', anchor: 'dias' }
   },
   {
     id: 'biblioteca', area: 'plano', title: 'Biblioteca de exercícios',
     where: 'Plano › Biblioteca',
-    what: 'Todos os exercícios, com ilustração. Dá para favoritar, criar o seu e adicionar um exercício em vários dias de uma vez ("Em vários dias…").',
-    keywords: 'exercício favorito criar ilustração', go: { tab: 'plano', anchor: 'biblioteca' }
+    what: 'Todos os exercícios, com ilustração. Dá para favoritar, criar o seu, fazer uma cópia sua de um exercício (mesmo grupo e equipamento, outro nome e histórico novo) e adicionar um exercício em vários dias de uma vez ("Em vários dias…").',
+    keywords: 'exercício favorito criar ilustração copiar duplicar cópia', go: { tab: 'plano', anchor: 'biblioteca' }
   },
   {
     id: 'rotacao', area: 'plano', title: 'Dias da semana ou rotação A/B/C',
@@ -190,21 +190,21 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'concluir', area: 'treino', title: 'Concluir ou cancelar o treino',
     where: 'Treino › Concluir (no topo)',
-    what: 'Salva o treino no histórico e mostra o resumo. Para descartar ou trocar de dia, use "Trocar ou cancelar treino", logo abaixo do tempo.',
-    keywords: 'finalizar terminar salvar descartar', go: { tab: 'treino' }
+    what: 'Salva o treino no histórico e mostra o resumo. Se o treino saiu diferente do plano (mais séries, outra carga, um exercício trocado ou que ficou de fora), o resumo lista as diferenças: marque o que deve ficar assim e toque em "Levar ao plano". Para descartar ou trocar de dia, use "Trocar ou cancelar treino", logo abaixo do tempo.',
+    keywords: 'finalizar terminar salvar descartar diferente atualizar plano', go: { tab: 'treino' }
   },
 
   // ---------- Progresso ----------
   {
     id: 'estatisticas', area: 'progresso', title: 'Estatísticas e gráficos',
     where: 'Progresso › Estatísticas',
-    what: 'Volume semanal, séries por grupo muscular, mapa de calor e a evolução de cada exercício. "Organizar esta tela" escolhe o que aparece e em que ordem.',
-    keywords: 'gráfico volume evolução calor', go: { tab: 'progresso', view: 'stats', anchor: 'progresso-vistas' }
+    what: 'Volume semanal, séries por grupo muscular, mapa de calor e a evolução de cada exercício. Fixe até 8 exercícios principais para tê-los como atalho na evolução. "Organizar esta tela" escolhe o que aparece e em que ordem.',
+    keywords: 'gráfico volume evolução calor principais fixar', go: { tab: 'progresso', view: 'stats', anchor: 'progresso-vistas' }
   },
   {
     id: 'metas', area: 'progresso', title: 'Metas, peso e medidas',
     where: 'Progresso › Metas',
-    what: 'Meta de peso com o gráfico das pesagens e as medidas do corpo (cintura, braço, % de gordura…).',
+    what: 'Meta de peso com o gráfico das pesagens e as medidas do corpo (cintura, braço, % de gordura…). As últimas medidas também aparecem num cartão do Início.',
     keywords: 'meta peso medidas cintura gordura', go: { tab: 'progresso', view: 'goals', anchor: 'progresso-vistas' }
   },
   {
@@ -216,7 +216,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'historico', area: 'progresso', title: 'Histórico dos treinos',
     where: 'Progresso › Histórico',
-    what: 'Todos os treinos feitos, numa lista por mês ou num calendário (cada dia com o treino e o volume). Em cada um: corrigir, mudar a data, reabrir, copiar como texto ou salvar como imagem.',
+    what: 'Todos os treinos feitos, numa lista por mês ou num calendário (cada dia com o treino e o volume; num dia sem treino, "Registrar treino neste dia"). Em cada um: corrigir, mudar a data, reabrir, copiar como texto ou salvar como imagem.',
     keywords: 'treinos feitos passado corrigir whatsapp imagem calendário mês dia', go: { tab: 'progresso', view: 'history', anchor: 'progresso-vistas' }
   },
   {

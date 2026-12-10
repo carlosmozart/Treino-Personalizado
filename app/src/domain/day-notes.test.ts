@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { setDayNote } from './actions';
+import { remindersFor } from './reminders';
 import { streakOf } from './rewards';
 import { mergeAppData } from './sync';
 import { sampleData, samplePlan } from './testing';
@@ -15,6 +16,16 @@ describe('nota de dia sem treino (S8)', () => {
     expect(d.dayNotes?.['2026-10-08']).toBeUndefined();
     const trained = { ...sampleData(), checkins: { '2026-10-07': { dayKey: null } } };
     expect(setDayNote(trained, '2026-10-07', { reason: 'outro' }, T).data).toBe(trained);
+  });
+
+  it('Y32: falta registrada com antecedência (feriado) cala o lembrete daquele dia', () => {
+    const plan = { ...samplePlan(), trainingTime: '18:00' };
+    const now = new Date(2026, 9, 9, 8); // sexta de manhã
+    const d = setDayNote(sampleData(), '2026-10-12', { reason: 'feriado', text: 'Nossa Senhora Aparecida' }, now).data;
+    expect(d.dayNotes?.['2026-10-12']).toEqual({ reason: 'feriado', text: 'Nossa Senhora Aparecida' });
+    const dates = (notes: typeof d.dayNotes) => remindersFor(plan, { dayNotes: notes ?? {}, now }).map(r => r.date);
+    expect(dates({})).toContain('2026-10-12');
+    expect(dates(d.dayNotes)).not.toContain('2026-10-12');
   });
 
   it('dia com nota não quebra a sequência', () => {

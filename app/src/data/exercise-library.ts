@@ -252,8 +252,14 @@ export const SWAP_EQUIPMENT: readonly Equipment[] = ['Barra', 'Halteres', 'Polia
  */
 export function fitsEquipment(name: string, available: readonly string[] | undefined, custom?: readonly CustomExercise[]): boolean {
   if (!available?.length) return true;
-  const tag = equipmentTag(name, groupOf(name, custom));
+  const own = custom?.find(c => normalizeExerciseName(c.name) === normalizeExerciseName(name));
+  const tag = customEquipment(own) ?? equipmentTag(name, groupOf(name, custom));
   return tag === 'Outros' || tag === 'Cardio' || available.includes(tag);
+}
+
+/** Y31: o equipamento guardado no exercício próprio (o da cópia), se for um dos conhecidos. */
+function customEquipment(c: CustomExercise | undefined): Equipment | null {
+  return c?.equipment && (EQUIPMENT as readonly string[]).includes(c.equipment) ? (c.equipment as Equipment) : null;
 }
 
 export interface LibraryEntry { name: string; group: string; equipment: Equipment; custom: boolean }
@@ -264,7 +270,7 @@ export function libraryEntries(custom: readonly CustomExercise[] = []): LibraryE
   for (const [group, names] of Object.entries(EXERCISE_LIBRARY)) {
     for (const name of names) out.push({ name, group, equipment: equipmentTag(name, group), custom: false });
   }
-  for (const c of custom) out.push({ name: c.name, group: c.group, equipment: equipmentTag(c.name, c.group), custom: true });
+  for (const c of custom) out.push({ name: c.name, group: c.group, equipment: customEquipment(c) ?? equipmentTag(c.name, c.group), custom: true });
   return out;
 }
 

@@ -417,6 +417,19 @@ Y22	✅ (06/12/2026: Progresso › Histórico com Lista ou Calendário, a escolh
 Y23	Progressão pela reserva: quando a pessoa anota o esforço (RIR/RPE), subir mais a carga se sobrou muita reserva e manter se foi até a falha (ideia do #1661 do openGym)	Baixa
 Y24	✅ (06/12/2026: guarda o exercício e a medida escolhidos no Progresso; no treino abre no exercício do cartão sem mexer nessa escolha) Evolução por exercício lembra a escolha ao sair da aba e voltar (o mesmo problema do #1762 do openGym)	Baixa
 Y25	✅ (06/12/2026: "calendário", "advento", "portas" e "presentes" levam aos Temas de época) Busca nos ajustes acha o calendário do advento	Baixa
+Ideias do openGym 1.4.7 (ramo release-1.4.7, 08/12/2026; só a ideia, nada copiado)
+Y26	✅ (09/12/2026: WorkoutEntry.slot liga a entrada ao exercício do plano; domain/plan-diff.ts compara séries, repetições, tempo, carga travada, troca e o que ficou de fora; o resumo mostra "Diferente do plano" com caixas desmarcadas e "Levar ao plano") Atualizar o plano depois do treino com o que saiu diferente, escolhendo item por item (#1705 do openGym)	Média
+Y27	✅ (09/12/2026: no calendário do Histórico, dia passado sem treino mostra "+ Registrar treino neste dia", que abre o Registrar treino passado já com a data; dias futuros desligados) Calendário: registrar um treino num dia que passou tocando no dia	Baixa
+Y28	✅ (09/12/2026: PlanDay.note, até 1000 caracteres, no lápis do dia; o cartão mostra uma linha, o treino mostra no topo com "Ver tudo"; vai junto no plano compartilhado) Observação do treino no plano (ex.: "descanso rigoroso", "se faltar tempo, tire a última série"), mostrada ao começar	Baixa
+Y29	✅ (09/12/2026: cartão "Medidas" no Início, depois do Peso, com até 4 medidas, minigráfico e a diferença da anterior; some sem medidas; tocar leva às Metas) Medidas do corpo no Início	Baixa
+Y30	✅ (09/12/2026: Settings.keyLifts, até 8; na Evolução por exercício, "Fixar como principal" e atalhos "Exercícios principais", e o seletor separa Principais de Todos) Exercícios principais fixados na evolução	Baixa
+Y31	✅ (09/12/2026: na Biblioteca, "Duplicar" (seu) ou "Fazer uma cópia sua" (da biblioteca) abre o criar já com nome livre ("… 2"), o mesmo grupo e o equipamento do original (CustomExercise.equipment); histórico começa do zero) Duplicar exercício com outro nome	Baixa
+Y32	✅ (09/12/2026, pedido do Carlos: "registrar falta" com motivo (doente, feriado, viajando, lesão, trabalho, outro) também em dias que ainda vêm; "Hoje não vou treinar: registrar falta" no cartão de hoje; a falta não quebra a sequência e cala o lembrete do dia) Registrar falta no treino (feriado, doente), inclusive com antecedência	Média
+Y33	Descanso próprio entre exercícios do superset (além do descanso no fim da rodada) (openGym 1.4.7)	Baixa
+Y34	Séries até a falha marcadas no plano (a última série "até a falha", sem número de repetições fixo) (openGym 1.4.7)	Baixa
+Y35	Imagem para compartilhar com todas as séries do treino, não só o resumo (openGym 1.4.7)	Baixa
+Y36	Carga máxima de treino (TM) do 5/3/1 guardada por exercício, com as porcentagens da semana calculadas dela (openGym 1.4.7)	Baixa
+Y37	Mais de um treino do plano no mesmo dia do calendário (ex.: manhã e tarde) (openGym 1.4.7)	Baixa
 
 Z. Protocolo: hormônios, peptídeos e medicamentos (17 e 18/11/2026)
 Pedido depois de ler o steroidplotter.com. Decisão dos sócios (18/11/2026): a seção fica, como histórico e controle para quem já usa; o app não incentiva o uso nem indica substância, dose ou meia-vida (tudo vem da pessoa).

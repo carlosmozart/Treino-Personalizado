@@ -67,7 +67,7 @@ export function finishWorkout(data: AppData, session: ActiveSession, now: Date):
 export function addCustomExercise(data: AppData, ex: CustomExercise, now: Date, groups: readonly string[], existing: (name: string) => boolean): ActionResult {
   const name = ex.name.trim().replace(/\s+/g, ' ');
   if (!name || !groups.includes(ex.group) || existing(name)) return unchanged(data);
-  const customExercises = [...(data.settings.customExercises ?? []), { name, group: ex.group }];
+  const customExercises = [...(data.settings.customExercises ?? []), { name, group: ex.group, ...(ex.equipment ? { equipment: ex.equipment } : {}) }];
   return updateSettings(data, { customExercises }, now);
 }
 

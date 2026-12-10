@@ -11,27 +11,28 @@ import { Sheet } from '../../ui/Sheet';
 import { dayTitle } from '../../ui/format';
 
 /** M15: registrar um treino de um dia passado (esqueceu de anotar no dia). */
-export function PastWorkoutButton() {
+export function PastWorkoutButton({ date, label = '+ Registrar treino passado' }: { date?: string; label?: string } = {}) {
   const [open, setOpen] = useState(false);
   const running = useAppStore(s => !!s.session);
   return (
     <>
       <button type="button" disabled={running} onClick={() => setOpen(true)}
         className="h-11 w-full rounded-xl bg-surface-2 font-semibold disabled:opacity-50">
-        {running ? 'Termine o treino em andamento para registrar outro' : '+ Registrar treino passado'}
+        {running ? 'Termine o treino em andamento para registrar outro' : label}
       </button>
-      {open && <PastWorkoutSheet onClose={() => setOpen(false)} />}
+      {open && <PastWorkoutSheet onClose={() => setOpen(false)} {...(date ? { initialDate: date } : {})} />}
     </>
   );
 }
 
-function PastWorkoutSheet({ onClose }: { onClose: () => void }) {
+function PastWorkoutSheet({ onClose, initialDate }: { onClose: () => void; initialDate?: string }) {
   const data = useAppStore(s => s.data);
   const setTab = useUiStore(s => s.setTab);
   const today = toDateKey(new Date());
   const plan = data?.activePlanId ? data.plans[data.activePlanId] : undefined;
   const days = plan ? DAY_KEYS.filter(k => plan.days[k].exercises.length > 0) : [];
-  const [date, setDate] = useState(addDays(today, -1));
+  // Y27: aberto pelo dia do calendário, já vem com a data dele
+  const [date, setDate] = useState(initialDate && initialDate <= today ? initialDate : addDays(today, -1));
   const [dayKey, setDayKey] = useState<DayKey | undefined>(days[0]);
   const [time, setTime] = useState('18:00');
   const [minutes, setMinutes] = useState(60);

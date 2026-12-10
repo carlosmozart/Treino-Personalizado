@@ -158,6 +158,7 @@ export function ActiveWorkout({ session }: { session: ActiveSession }) {
           <button type="button" onClick={resume} className="h-11 rounded-xl bg-primary px-4 font-bold text-white">Continuar</button>
         </section>
       )}
+      <DayNote session={session} />
       <LeftoversNotice session={session} />
       <ProgressionNotice session={session} />
       <WeighInNotice session={session} />
@@ -351,5 +352,19 @@ function SetTicks({ session, pct }: { session: ActiveSession; pct: number }) {
         <span key={i} className={`h-full flex-1 rounded-sm ${t.done ? (t.warmup ? 'bg-success/60' : 'bg-success') : t.warmup ? 'bg-warning/30' : 'bg-surface-2'}`} />
       ))}
     </div>
+  );
+}
+
+/** Y28: a observação do treino no plano, no topo; longa, fica em três linhas até tocar em "Ver tudo". */
+function DayNote({ session }: { session: ActiveSession }) {
+  const note = useAppStore(s => s.data?.plans[session.planId]?.days[session.dayKey]?.note?.trim());
+  const [open, setOpen] = useState(false);
+  if (!note) return null;
+  const long = note.length > 140 || note.split('\n').length > 3;
+  return (
+    <section aria-label="Observação do treino" className="mt-3 rounded-2xl border border-line bg-surface p-4 text-sm">
+      <p className={`whitespace-pre-line ${long && !open ? 'line-clamp-3' : ''}`}><span aria-hidden>✎ </span>{note}</p>
+      {long && <button type="button" onClick={() => setOpen(o => !o)} className="mt-1 h-9 font-semibold text-primary">{open ? 'Ver menos' : 'Ver tudo'}</button>}
+    </section>
   );
 }

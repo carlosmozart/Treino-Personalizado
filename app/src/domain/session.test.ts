@@ -51,7 +51,9 @@ test('vai para o histórico só o que foi marcado (O1), com duração', () => {
   expect(w1.entries[0]!.sets).toHaveLength(2);
   expect(w1).toMatchObject({ durationMin: 50, source: 'app', dayKey: 'SEG', planId: 'p1' });
   const w2 = sessionToWorkout(updateCardio(s, 2, { done: true }), at(400))!;
-  expect(w2.entries[1]).toEqual({ key: 'esteira', name: 'Esteira', mode: 'cardio', sets: [], cardio: { minutes: 25, km: 3 } });
+  // Y26: a entrada guarda o exercício do plano de onde veio
+  expect(w2.entries[1]).toEqual({ key: 'esteira', name: 'Esteira', mode: 'cardio', sets: [], cardio: { minutes: 25, km: 3 }, slot: w2.entries[1]!.slot });
+  expect(w2.entries[1]!.slot).toBeTruthy();
   expect(w2.durationMin).toBeUndefined(); // sessão esquecida aberta
 });
 

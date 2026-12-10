@@ -1,4 +1,5 @@
 import { Icon } from '../../ui/Icon';
+import { MeasuresHome } from './MeasuresHome';
 import { ActivitySheet } from '../progress/ActivitySheet';
 import { activityLabel, durationText } from '../../domain/activities';
 import { Fragment, lazy, Suspense, useState, type ReactNode } from 'react';
@@ -64,6 +65,7 @@ export function HomeScreen() {
     progresso: <ProgressSection />,
     series: <WeeklySetsHomeLine />,
     peso: <WeightSection card={weightCard(data)} />,
+    medidas: <MeasuresHome />,
     agua: <WaterSection />
   };
 
@@ -137,8 +139,8 @@ function WeekStrip() {
     <section aria-label="Esta semana" data-help="semana" className="rounded-2xl border border-line bg-surface p-3">
       <ol className="grid grid-cols-7 gap-1 text-center">
         {days.map(d => {
-          // S8: dia passado (ou hoje) sem treino aceita uma nota com o motivo
-          const canNote = !d.trained && !d.future;
+          // S8 e Y32: dia sem treino aceita uma falta com o motivo, também os que ainda vêm (feriado)
+          const canNote = !d.trained;
           const label = `${DAY_FULL_NAMES[d.dayKey]} ${d.dayOfMonth}${d.trained ? ', treinou' : d.note ? `, ${reasonLabel(d.note.reason).toLowerCase()}` : d.planned && !d.future ? ', não treinou' : ''}${d.activities.length ? `, ${d.activities.map(a => activityLabel(a).toLowerCase()).join(' e ')}` : ''}${d.moved === 'out' ? ', treino remarcado' : d.moved === 'in' ? ', treino remarcado para este dia' : ''}${d.today ? ', hoje' : ''}`;
           const body = (
             <>
@@ -154,7 +156,7 @@ function WeekStrip() {
           return (
             <li key={d.date} aria-label={label}>
               {canNote ? (
-                <button type="button" onClick={() => setNoteDay(d)} aria-label={`Anotar o motivo de ${DAY_FULL_NAMES[d.dayKey]} ${d.dayOfMonth}`}
+                <button type="button" onClick={() => setNoteDay(d)} aria-label={`${d.note ? 'Ver a falta' : 'Registrar falta'} em ${DAY_FULL_NAMES[d.dayKey]} ${d.dayOfMonth}`}
                   className={`flex w-full flex-col items-center gap-1 rounded-xl py-2 ${d.today ? 'bg-surface-2' : ''}`}>{body}</button>
               ) : (
                 <div className={`flex flex-col items-center gap-1 rounded-xl py-2 ${d.today ? 'bg-surface-2' : ''}`}>{body}</div>
@@ -177,7 +179,7 @@ function WeekStrip() {
         <Icon name="mais" className="size-4" />Registrar atividade ou recuperação
       </button>
       {activityOpen && <ActivitySheet onClose={() => setActivityOpen(false)} />}
-      <DayNoteSheet date={noteDay?.date ?? null} title={noteDay ? `${DAY_FULL_NAMES[noteDay.dayKey]}, ${noteDay.dayOfMonth}` : ''} onClose={() => setNoteDay(null)} />
+      <DayNoteSheet date={noteDay?.date ?? null} title={noteDay ? `Falta: ${DAY_FULL_NAMES[noteDay.dayKey].toLowerCase()}, ${noteDay.dayOfMonth}` : ''} onClose={() => setNoteDay(null)} />
     </section>
   );
 }
@@ -188,6 +190,8 @@ function TodayCard({ card, onChoose }: { card: ReturnType<typeof todayCard>; onC
   const run = useAppStore(s => s.run);
   const data = useAppStore(s => s.data)!;
   const [moving, setMoving] = useState(false);
+  const [noting, setNoting] = useState(false);
+  const todayNote = data.dayNotes?.[toDateKey(new Date())];
 
   if (card.kind === 'no-plan') {
     return (
@@ -276,7 +280,19 @@ function TodayCard({ card, onChoose }: { card: ReturnType<typeof todayCard>; onC
               Hoje não dá: remarcar para outro dia
             </button>
           )}
+          {/* Y32: falta de hoje (feriado, doente…), à vista no cartão */}
+          {todayNote ? (
+            <p className="mt-1 flex min-h-11 items-center justify-center gap-2 text-sm">
+              <span className="text-info">Falta registrada: {reasonLabel(todayNote.reason).toLowerCase()}{todayNote.text ? ` (${todayNote.text})` : ''}</span>
+              <button type="button" onClick={() => setNoting(true)} className="h-11 px-1 font-semibold text-primary">Mudar</button>
+            </p>
+          ) : (
+            <button type="button" onClick={() => setNoting(true)} className="h-11 w-full rounded-xl text-sm font-semibold text-muted">
+              Hoje não vou treinar: registrar falta
+            </button>
+          )}
           <MoveWorkoutSheet open={moving} title={card.title} onClose={() => setMoving(false)} />
+          <DayNoteSheet date={noting ? toDateKey(new Date()) : null} title="Falta de hoje" onClose={() => setNoting(false)} />
         </>
       )}
       {checkedIn && (

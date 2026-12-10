@@ -274,8 +274,11 @@ function History() {
               {activityList.some(a => a.date === day) && (
                 <ul className="space-y-2">{activityList.filter(a => a.date === day).map(a => <ActivityItem key={a.id} a={a} />)}</ul>
               )}
+              {!workouts.some(w => w.date === day) && !activityList.some(a => a.date === day) && <p className="text-center text-sm text-muted">Nenhum treino em {shortDate(day)}.</p>}
+              {/* Y27: registrar o treino daquele dia, já com a data */}
+              <PastWorkoutButton key={day} date={day} label="+ Registrar treino neste dia" />
             </section>
-          ) : <p className="text-center text-sm text-muted">Toque num dia marcado para ver o treino.</p>}
+          ) : <p className="text-center text-sm text-muted">Toque num dia para ver o treino ou registrar um.</p>}
         </>
       ) : months.map(month => {
         const ws = byMonth.get(month) ?? [];

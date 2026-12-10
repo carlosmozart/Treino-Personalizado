@@ -58,9 +58,10 @@ export function HistoryCalendar({ workouts, activities, month, onMonth, selected
           const metric = vol ? liftedShort(vol) : min ? `${min} min` : '';
           const act = c.activities[0];
           const has = ws.length > 0 || !!act;
+          // Y27: dia passado sem nada também abre, para registrar o treino daquele dia
           const label = [`${day} de ${MONTHS[Number(c.date.slice(5, 7)) - 1]}`, title, metric, ...c.activities.map(activityLabel)].filter(Boolean).join(', ');
           return (
-            <button key={c.date} type="button" disabled={!has} aria-pressed={selected === c.date} aria-label={has ? label : `${label}, sem treino`}
+            <button key={c.date} type="button" disabled={c.future} aria-pressed={selected === c.date} aria-label={has ? label : `${label}, sem treino`}
               onClick={() => onSelect(selected === c.date ? null : c.date)}
               className={`flex min-h-14 min-w-0 flex-col items-center overflow-hidden rounded-lg px-0.5 py-0.5 text-center
                 ${ws.length ? 'bg-primary/15' : act ? 'bg-surface-2' : ''}

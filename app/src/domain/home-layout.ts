@@ -15,6 +15,8 @@ export const HOME_CARDS = [
   { id: 'progresso', label: 'Sequência, semana e treinos' },
   { id: 'series', label: 'Séries da semana' },
   { id: 'peso', label: 'Peso' },
+  // Y29: só aparece com alguma medida registrada
+  { id: 'medidas', label: 'Medidas' },
   { id: 'agua', label: 'Água' }
 ] as const;
 

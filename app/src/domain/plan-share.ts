@@ -63,7 +63,8 @@ export function readPlanFile(text: string, today: DateKey, makeId: (prefix: stri
       return [ex];
     });
     total += exercises.length;
-    days[k] = { name: str(d.name, 80), focus: str(d.focus, 120), optional: d.optional === true, exercises };
+    const note = str(d.note, 1000).trim();
+    days[k] = { name: str(d.name, 80), focus: str(d.focus, 120), optional: d.optional === true, exercises, ...(note ? { note } : {}) };
   }
   if (!total) return { error: 'O plano do arquivo não tem nenhum exercício.' };
   const plan: Plan = {

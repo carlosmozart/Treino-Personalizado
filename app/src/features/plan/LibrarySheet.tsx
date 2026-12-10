@@ -3,7 +3,7 @@ import { EQUIPMENT, MUSCLE_GROUPS, filterLibrary, groupOf, libraryEntries, type 
 import { addCustomExercise, removeCustomExercise, toggleFavorite } from '../../domain/actions';
 import { setAliases } from '../../domain/exercise-merge';
 import { DAY_KEYS, type DayKey } from '../../domain/ai-plan';
-import { DAY_FULL_NAMES, MAX_EXERCISES_PER_DAY, type Plan } from '../../domain/model';
+import { DAY_FULL_NAMES, MAX_EXERCISES_PER_DAY, type CustomExercise, type Plan } from '../../domain/model';
 import { addExercise, editPlan, newPlanExercise } from '../../domain/plan-edit';
 import { rotationLetter, rotationOrder, rotationTitle } from '../../domain/rotation';
 import { normalizeExerciseName } from '../../domain/text';
@@ -61,6 +61,7 @@ export function LibrarySheet({ open, onClose, group: initialGroup }: { open: boo
   // Y3: vários dias de uma vez (null = um toque por dia, como antes)
   const [days, setDays] = useState<DayKey[] | null>(null);
   const [creating, setCreating] = useState(false);
+  const [copying, setCopying] = useState<{ name: string; group: string; equipment: string } | null>(null);
   const [message, setMessage] = useState('');
   useEffect(() => {
     if (open && initialGroup) { setGroup(initialGroup); setMine(false); setEquipment([]); setQuery(''); }
@@ -98,7 +99,7 @@ export function LibrarySheet({ open, onClose, group: initialGroup }: { open: boo
 
   return (
     <>
-      <Sheet title="Biblioteca de exercícios" open={open && !picked && !creating} onClose={close}>
+      <Sheet title="Biblioteca de exercícios" open={open && !picked && !creating && !copying} onClose={close}>
         <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar exercício" aria-label="Buscar na biblioteca" className={INPUT} />
         <div role="group" aria-label="Grupo muscular" className="-mx-1 mt-2 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
           <button type="button" aria-pressed={!group && !mine} onClick={() => { setGroup(null); setMine(false); }} className={chip(!group && !mine)}>Todos</button>
@@ -146,6 +147,10 @@ export function LibrarySheet({ open, onClose, group: initialGroup }: { open: boo
           <SheetAction onClick={() => run((d, now) => toggleFavorite(d, picked.name, now))}>
             <Icon name="trofeu" />{pool.favorites.has(normalizeExerciseName(picked.name)) ? 'Tirar dos favoritos' : 'Favoritar'}
           </SheetAction>
+          {/* Y31: copiar (um seu ou um da biblioteca) com outro nome, mesmo grupo, histórico novo */}
+          <SheetAction onClick={() => { setCopying({ name: copyName(picked.name, custom), group: picked.group, equipment: picked.equipment }); setPicked(null); }}>
+            <Icon name="mais" />{picked.custom ? 'Duplicar' : 'Fazer uma cópia sua'}
+          </SheetAction>
           {picked.custom && (
             <SheetAction tone="danger" onClick={() => {
               if (!confirm(`Apagar “${picked.name}” da biblioteca? Os treinos e planos que já usam o nome continuam iguais.`)) return;
@@ -183,24 +188,33 @@ export function LibrarySheet({ open, onClose, group: initialGroup }: { open: boo
       )}
 
       {creating && <CreateExercise open={open} onClose={() => setCreating(false)} onCreated={name => { setCreating(false); setMine(false); setGroup(null); setEquipment([]); setQuery(name); setMessage(`${name} criado.`); }} />}
+      {copying && <CreateExercise open={open} initial={copying} onClose={() => setCopying(null)} onCreated={name => { setCopying(null); setMine(false); setGroup(null); setEquipment([]); setQuery(name); setMessage(`${name} criado.`); }} />}
     </>
   );
 }
 
-function CreateExercise({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: (name: string) => void }) {
+/** Y31: o nome sugerido para a cópia: "Supino Reto 2", "Supino Reto 3"… o primeiro que estiver livre. */
+export function copyName(name: string, custom?: readonly CustomExercise[]): string {
+  const base = name.trim().replace(/\s+\d+$/, '');
+  for (let i = 2; i < 100; i++) if (groupOf(`${base} ${i}`, custom) === null) return `${base} ${i}`;
+  return `${base} (cópia)`;
+}
+
+function CreateExercise({ open, onClose, onCreated, initial }: { open: boolean; onClose: () => void; onCreated: (name: string) => void; initial?: { name: string; group: string; equipment: string } }) {
   const run = useAppStore(s => s.run);
   const custom = useAppStore(s => s.data?.settings.customExercises);
-  const [name, setName] = useState('');
-  const [group, setGroup] = useState(MUSCLE_GROUPS[0]!);
+  const [name, setName] = useState(initial?.name ?? '');
+  const [group, setGroup] = useState(initial && MUSCLE_GROUPS.includes(initial.group) ? initial.group : MUSCLE_GROUPS[0]!);
   const trimmed = name.trim().replace(/\s+/g, ' ');
   const exists = !!trimmed && groupOf(trimmed, custom) !== null;
   const save = () => {
     if (!trimmed || exists) return;
-    run((d, now) => addCustomExercise(d, { name: trimmed, group }, now, MUSCLE_GROUPS, n => groupOf(n, d.settings.customExercises) !== null));
+    // Y31: a cópia leva o equipamento do original
+    run((d, now) => addCustomExercise(d, { name: trimmed, group, ...(initial ? { equipment: initial.equipment } : {}) }, now, MUSCLE_GROUPS, n => groupOf(n, d.settings.customExercises) !== null));
     onCreated(trimmed);
   };
   return (
-    <Sheet title="Criar exercício" open={open} onClose={onClose}>
+    <Sheet title={initial ? 'Copiar exercício' : 'Criar exercício'} open={open} onClose={onClose}>
       <form className="space-y-3" onSubmit={e => { e.preventDefault(); save(); }}>
         <label className="block text-sm font-semibold text-muted">Nome
           <input autoFocus value={name} onChange={e => setName(e.target.value)} maxLength={80} placeholder="Ex.: Remada no cabo unilateral" className={`${INPUT} mt-1`} />
@@ -211,7 +225,7 @@ function CreateExercise({ open, onClose, onCreated }: { open: boolean; onClose: 
             {MUSCLE_GROUPS.map(g => <option key={g} value={g}>{g}</option>)}
           </select>
         </label>
-        <p className="text-xs text-faint">O exercício entra nas buscas, na troca e nas séries por grupo do Progresso. Ainda sem ilustração.</p>
+        <p className="text-xs text-faint">{initial ? `Mesmo grupo e equipamento (${initial.equipment}) do original, com histórico novo.` : 'O exercício entra nas buscas, na troca e nas séries por grupo do Progresso. Ainda sem ilustração.'}</p>
         <button type="submit" disabled={!trimmed || exists} className="h-12 w-full rounded-xl bg-primary font-bold text-white disabled:opacity-50">Criar</button>
       </form>
     </Sheet>

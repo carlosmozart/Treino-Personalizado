@@ -88,6 +88,6 @@ describe('Y5: Início organizável', () => {
     expect(l.hidden).toEqual([]);
     expect(homeLayout.parse(JSON.stringify({ order: ['agua', 'hoje'], hidden: ['hoje', 'epoca', 'agua'] }))).toMatchObject({ hidden: ['agua'] });
     const moved = homeLayout.move(homeLayout.DEFAULT, 'agua', -1);
-    expect(homeLayout.visible(moved).slice(-2)).toEqual(['agua', 'peso']);
+    expect(homeLayout.visible(moved).slice(-3)).toEqual(['peso', 'agua', 'medidas']); // Y29: água sobe por cima das medidas
   });
 });
