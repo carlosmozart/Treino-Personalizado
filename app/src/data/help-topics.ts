@@ -86,8 +86,8 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'editar-dia', area: 'plano', title: 'Editar os exercícios de um dia',
     where: 'Plano › cartão do dia',
-    what: 'Toque num exercício para mudar séries, repetições, carga e descanso, e para fazer as últimas séries em drop-set ou rest-pause. "Adicionar exercício" no fim do dia busca na biblioteca. No lápis do dia fica a "Observação do treino", que aparece no topo quando o treino começa.',
-    keywords: 'séries repetições carga descanso adicionar drop rest pause técnica observação nota', go: { tab: 'plano', anchor: 'dias' }
+    what: 'Toque num exercício para mudar séries, repetições, carga e descanso, e para fazer as últimas séries em drop-set ou rest-pause ou a última "até a falha". "Adicionar exercício" no fim do dia busca na biblioteca. No lápis do dia fica a "Observação do treino", que aparece no topo quando o treino começa.',
+    keywords: 'séries repetições carga descanso adicionar drop rest pause técnica observação nota falha amrap', go: { tab: 'plano', anchor: 'dias' }
   },
   {
     id: 'biblioteca', area: 'plano', title: 'Biblioteca de exercícios',
@@ -104,8 +104,8 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'progressao', area: 'plano', title: 'Progressão de carga',
     where: 'Plano › Planos › Progressão de carga (e Perfil › Treino › Carga e progressão)',
-    what: 'O treino abre com a carga sugerida pelo histórico e uma linha dizendo o porquê. Prefere repetir a última carga ou a do plano? Mude em Perfil.',
-    keywords: 'aumentar carga sugestão automática dupla linear', go: { tab: 'plano', anchor: 'planos' }
+    what: 'O treino abre com a carga sugerida pelo histórico e uma linha dizendo o porquê. Se você anota o esforço (RIR ou RPE), ele conta: com 3 ou mais repetições de reserva em todas as séries a carga sobe dois degraus, e sem reserva nenhuma (RIR 0) ela fica. Prefere repetir a última carga ou a do plano? Mude em Perfil.',
+    keywords: 'aumentar carga sugestão automática dupla linear rir rpe reserva esforço', go: { tab: 'plano', anchor: 'planos' }
   },
   {
     id: 'trocar', area: 'plano', title: 'Trocar um exercício por outro',
@@ -122,8 +122,8 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'superset', area: 'plano', title: 'Superset',
     where: 'Plano › toque no exercício › Superset com o próximo exercício',
-    what: 'Liga dois exercícios para fazer um atrás do outro; o descanso vem só depois do segundo.',
-    keywords: 'bi-set conjugado', go: { tab: 'plano', anchor: 'dias' }
+    what: 'Liga dois exercícios para fazer um atrás do outro; o descanso vem só depois do segundo. Se quiser respirar entre os dois, escolha uma "Pausa antes do próximo" (15 s a 90 s) no exercício.',
+    keywords: 'bi-set conjugado pausa transição', go: { tab: 'plano', anchor: 'dias' }
   },
   {
     id: 'compartilhar-plano', area: 'plano', title: 'Compartilhar o plano',
@@ -216,7 +216,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'historico', area: 'progresso', title: 'Histórico dos treinos',
     where: 'Progresso › Histórico',
-    what: 'Todos os treinos feitos, numa lista por mês ou num calendário (cada dia com o treino e o volume; num dia sem treino, "Registrar treino neste dia"). Em cada um: corrigir, mudar a data, reabrir, copiar como texto ou salvar como imagem.',
+    what: 'Todos os treinos feitos, numa lista por mês ou num calendário (cada dia com o treino e o volume; num dia sem treino, "Registrar treino neste dia"). Em cada um: corrigir, mudar a data, reabrir, copiar como texto ou salvar como imagem (o resumo ou com todas as séries).',
     keywords: 'treinos feitos passado corrigir whatsapp imagem calendário mês dia', go: { tab: 'progresso', view: 'history', anchor: 'progresso-vistas' }
   },
   {
@@ -260,7 +260,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'ajustes-treino', area: 'perfil', title: 'Ajustes do treino',
     where: 'Perfil › Treino (ou ⚙ durante o treino)',
-    what: 'Descanso, aquecimento automático, carga ao abrir o treino, botões de ajuste de carga, esforço por série (RIR ou RPE), check-in do dia e mais.',
+    what: 'Descanso, aquecimento automático (com a rampa que você escolher), carga ao abrir o treino, botões de ajuste de carga, esforço por série (RIR ou RPE), check-in do dia e mais.',
     keywords: 'configurações opções aquecimento rir rpe', go: { tab: 'perfil', anchor: 'ajustes-treino' }
   },
   {

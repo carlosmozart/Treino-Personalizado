@@ -20,8 +20,8 @@ test('S9: cartão com título, data por extenso, números e recordes do dia', ()
       { label: 'kg de volume', value: '1.233' }
     ],
     lines: [
-      { name: 'Supino Reto', detail: '10/10/9 · 42,5kg', record: 'Recorde' },
-      { name: 'Esteira', detail: '10min', record: null }
+      { name: 'Supino Reto', detail: '10/10/9 · 42,5kg', record: 'Recorde', sets: ['42,5 kg × 10', '42,5 kg × 10', '42,5 kg × 9'] },
+      { name: 'Esteira', detail: '10min', record: null, sets: ['10 min'] }
     ]
   });
 });

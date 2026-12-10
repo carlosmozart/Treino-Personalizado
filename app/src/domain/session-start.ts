@@ -19,7 +19,7 @@ export const round1 = (n: number) => Math.round(n * 10) / 10;
 export const roundKg = (n: number) => Math.round(n * 100) / 100;
 export const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
-export type PlanTarget = Pick<PlanExercise, 'sets' | 'reps' | 'weight' | 'seconds' | 'repMin' | 'repMax' | 'increment' | 'lockWeight' | 'stack' | 'finisher'> & { linear?: boolean };
+export type PlanTarget = Pick<PlanExercise, 'sets' | 'reps' | 'weight' | 'seconds' | 'repMin' | 'repMax' | 'increment' | 'lockWeight' | 'stack' | 'finisher' | 'toFailure'> & { linear?: boolean };
 
 /**
  * Séries iniciais de um exercício, conforme a fonte escolhida (M13):
@@ -28,6 +28,16 @@ export type PlanTarget = Pick<PlanExercise, 'sets' | 'reps' | 'weight' | 'second
  * - 'plan': repetições e carga do plano, como estão escritas.
  * Sem histórico, a carga é a do plano em todos os casos.
  */
+/** Y34: marca a última série de trabalho sem técnica como "até a falha" do plano. */
+export function markToFailure(sets: SessionSet[], on: true | undefined): SessionSet[] {
+  if (!on) return sets;
+  for (let i = sets.length - 1; i >= 0; i--) {
+    const s = sets[i]!;
+    if (s.kind === 'work' && !s.technique) return sets.map((x, j) => (j === i ? { ...x, failure: true, amrap: true } : x));
+  }
+  return sets;
+}
+
 export function initialSets(data: AppData, name: string, mode: ExerciseMode, plan: PlanTarget | null, date: DateKey): { sets: SessionSet[]; progression?: Progression } {
   if (mode === 'cardio') return { sets: [] };
   const key = normalizeExerciseName(name);
@@ -44,7 +54,8 @@ export function initialSets(data: AppData, name: string, mode: ExerciseMode, pla
   const lastStraight = straight[straight.length - 1] ?? lastSets[lastSets.length - 1];
   let weight = lastStraight ? lastStraight.weight : (plan?.weight ?? 0);
   // Y12: drop-set ou rest-pause do plano nas últimas séries
-  const finish = (sets: SessionSet[]) => (mode === 'reps' ? applyFinisher(sets, plan?.finisher, lastSets) : sets);
+  // Y34: a última série normal até a falha, se o plano pedir
+  const finish = (sets: SessionSet[]) => (mode === 'reps' ? markToFailure(applyFinisher(sets, plan?.finisher, lastSets), plan?.toFailure) : sets);
   const source = loadSourceOf(data.settings);
   if (source === 'plan' && plan) {
     weight = plan.weight;
@@ -91,6 +102,7 @@ export function fromPlanExercise(data: AppData, ex: PlanExercise, date: DateKey,
   if (ex.restSeconds !== undefined) out.restSeconds = ex.restSeconds;
   if (ex.tip) out.tip = ex.tip;
   if (ex.superset) out.superset = ex.superset;
+  if (ex.superset && ex.supersetRest) out.supersetRest = ex.supersetRest;
   if (ex.perSide && ex.mode === 'reps') {
     out.perSide = true;
     if (ex.sideRestSeconds) out.sideRestSeconds = ex.sideRestSeconds;
@@ -173,7 +185,7 @@ export const topWork = (sets: readonly SessionSet[]) => Math.max(0, ...sets.filt
  * V8: põe a rampa de aquecimento automático antes das séries de trabalho, quando ligada em Perfil
  * e o exercício é composto, por repetições e com carga.
  */
-export function withAutoWarmup(ex: SessionExercise, settings: Pick<Settings, 'autoWarmup' | 'barWeight' | 'plates' | 'barWeights' | 'exerciseBars'>): SessionExercise {
+export function withAutoWarmup(ex: SessionExercise, settings: Pick<Settings, 'autoWarmup' | 'barWeight' | 'plates' | 'barWeights' | 'exerciseBars' | 'warmupRamp'>): SessionExercise {
   if (!settings.autoWarmup || ex.mode !== 'reps' || ex.perSide || !isCompound(ex.name) || ex.sets.some(x => x.kind === 'warmup')) return ex;
   const config = warmupConfig(ex.name, settings);
   const ramp = warmupRamp(topWork(ex.sets), config);

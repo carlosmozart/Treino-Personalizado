@@ -22,7 +22,9 @@ export function nextSetHint(s: Pick<ActiveSession, 'exercises'>, from: number | 
   const n = s.exercises.length;
   if (!n) return null;
   const at = from !== null && from >= 0 && from < n ? from : 0;
-  const start = supersetBlock(s.exercises, at)?.start ?? at;
+  // no fim da rodada volta ao primeiro do bloco; na pausa do meio (Y33), segue para o parceiro
+  const block = supersetBlock(s.exercises, at);
+  const start = !block ? at : at === block.end ? block.start : at + 1;
   for (let i = 0; i < n; i++) {
     const hint = describe(s.exercises[(start + i) % n]!);
     if (hint) return hint;

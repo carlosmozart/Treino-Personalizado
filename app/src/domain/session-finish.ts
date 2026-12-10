@@ -73,7 +73,7 @@ export function sessionToWorkout(s: ActiveSession, now: Date): Workout | null {
       entries.push({ key: ex.key, name: ex.name, mode: 'cardio', sets: [], cardio: { minutes: ex.cardio.minutes, ...(ex.cardio.km ? { km: ex.cardio.km } : {}), ...(ex.cardio.level ? { level: ex.cardio.level } : {}) }, ...(note ? { note } : {}), ...slot(ex) });
       continue;
     }
-    const sets = ex.sets.filter(set => set.done).map(({ reps, weight, kind, failure, technique, rpe, note, at }) => ({ reps, weight, kind, ...(failure ? { failure } : {}), ...(technique ? { technique } : {}), ...(rpe ? { rpe } : {}), ...(note ? { note } : {}), ...(at ? { at } : {}) }));
+    const sets = ex.sets.filter(set => set.done).map(({ reps, weight, kind, failure, amrap, technique, rpe, note, at }) => ({ reps, weight, kind, ...(failure ? { failure } : {}), ...(failure && amrap ? { amrap } : {}), ...(technique ? { technique } : {}), ...(rpe ? { rpe } : {}), ...(note ? { note } : {}), ...(at ? { at } : {}) }));
     if (sets.length) entries.push({ key: ex.key, name: ex.name, mode: ex.mode, sets, ...(note ? { note } : {}), ...(ex.perSide ? { perSide: true as const } : {}), ...(added(ex) ? { added: true as const } : {}), ...slot(ex) });
   }
   if (!entries.length) return null;
@@ -112,6 +112,19 @@ export function afterSet(s: ActiveSession, index: number): { rest: boolean; next
   const block = supersetBlock(s.exercises, index);
   if (!block || index === block.end) return { rest: true, next: block ? block.start : null };
   return { rest: false, next: index + 1 };
+}
+
+/**
+ * M17 e Y33: o que fazer depois de marcar uma série: quanto descansar e para onde ir. No meio de um
+ * superset, vai ao parceiro, com a pausa curta do exercício (se houver); no fim da rodada, ou fora
+ * de superset, o descanso normal da série.
+ */
+export function restAfterMark(s: ActiveSession, index: number, setIndex: number, settings: Pick<Settings, 'restSeconds' | 'warmupRest'>): { seconds: number; goTo: number | null } {
+  const ex = s.exercises[index];
+  if (!ex) return { seconds: 0, goTo: null };
+  const step = afterSet(s, index);
+  if (!step.rest) return { seconds: ex.supersetRest ?? 0, goTo: step.next };
+  return { seconds: restAfterSet(ex, setIndex, settings), goTo: null };
 }
 
 /** M17: junta o exercício ao próximo (os dois passam a ter a mesma marca) ou separa do bloco. */

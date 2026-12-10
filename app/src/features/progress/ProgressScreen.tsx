@@ -373,6 +373,7 @@ function WorkoutItem({ w, open, onToggle, onDelete, swipe, onSwipeDelete }: { w:
             <ReopenButton w={w} />
             <RepeatButton w={w} />
             <ShareImageButton w={w} />
+            <ShareImageButton w={w} detailed />
             <CopyTextButton w={w} />
             <WorkoutMoreActions w={w} />
             <button type="button" onClick={onDelete} className="flex h-11 items-center gap-2 rounded-xl px-2 font-semibold text-danger">

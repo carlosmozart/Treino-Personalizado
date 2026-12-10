@@ -3,7 +3,7 @@
 // uma série por tempo acaba, a próxima começa sozinha (Perfil → Treino desliga).
 import { useEffect } from 'react';
 import { create } from 'zustand';
-import { afterSet, restAfterSet, toggleSet, updateSet, type ActiveSession } from '../../domain/session';
+import { restAfterMark, toggleSet, updateSet, type ActiveSession } from '../../domain/session';
 import { useNow } from '../../hooks/use-now';
 import { useAppStore } from '../../store';
 import { formatClock } from '../../ui/format';
@@ -82,9 +82,8 @@ export function HoldBar({ session }: { session: ActiveSession }) {
     });
     if (settings) restAlert({ sound: settings.restSound, vibrate: settings.restVibrate });
     // o descanso depois da série, como ao marcar à mão (num superset, não descansa no meio da rodada)
-    const e = session.exercises[ex];
-    if (!e || !settings?.restAutoStart || !afterSet(session, ex).rest) return;
-    const rest = restAfterSet(e, set, settings);
+    if (!settings?.restAutoStart) return;
+    const rest = restAfterMark(session, ex, set, settings).seconds;
     if (rest > 0) useRestStore.getState().start(rest, undefined, ex);
   };
 

@@ -9,8 +9,11 @@ import { workoutCardBlob } from './workout-card-image';
 
 export const APP_NAME = 'Treino Personalizado';
 
-/** S9: o treino como imagem (cartão com números, exercícios e recordes) para mandar ou postar. */
-export function ShareImageButton({ w, primary = false }: { w: Workout; primary?: boolean }) {
+/**
+ * S9: o treino como imagem (cartão com números, exercícios e recordes) para mandar ou postar.
+ * Y35: `detailed` faz a imagem com todas as séries de cada exercício.
+ */
+export function ShareImageButton({ w, primary = false, detailed = false }: { w: Workout; primary?: boolean; detailed?: boolean }) {
   const workouts = useAppStore(s => s.data?.workouts);
   const accentId = useAppStore(s => s.data?.settings.accent ?? 'azul');
   const volume = useVolumeOptions();
@@ -21,8 +24,8 @@ export function ShareImageButton({ w, primary = false }: { w: Workout; primary?:
     setStatus('');
     try {
       const accent = ACCENTS.find(a => a.id === accentId)?.hex ?? ACCENTS[0]!.hex;
-      const blob = await workoutCardBlob(workoutCard(workouts ?? [w], w, volume), accent, APP_NAME);
-      const result = await shareImage(blob, `treino-${w.date}.png`, w.dayName?.trim() || 'Treino');
+      const blob = await workoutCardBlob(workoutCard(workouts ?? [w], w, volume), accent, APP_NAME, detailed);
+      const result = await shareImage(blob, `treino-${w.date}${detailed ? '-series' : ''}.png`, w.dayName?.trim() || 'Treino');
       if (result === 'saved') setStatus('Imagem salva nos downloads.');
     } catch {
       setStatus('Não foi possível gerar a imagem.');
@@ -34,7 +37,7 @@ export function ShareImageButton({ w, primary = false }: { w: Workout; primary?:
     <>
       <button type="button" onClick={() => void share()} disabled={busy}
         className={`h-11 rounded-xl px-4 font-semibold disabled:opacity-60 ${primary ? 'bg-primary text-white' : 'bg-surface-2'}`}>
-        {busy ? 'Gerando imagem…' : 'Compartilhar como imagem'}
+        {busy ? 'Gerando imagem…' : detailed ? 'Imagem com todas as séries' : 'Compartilhar como imagem'}
       </button>
       {status && <p role="status" className="w-full text-center text-sm text-muted">{status}</p>}
     </>

@@ -27,6 +27,7 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
   // Treino › Carga e progressão
   { label: 'Carga ao abrir o treino', where: `${T} › Carga e progressão`, group: 'carga', keywords: 'progressão automática última vez plano sugestão kg' },
   { label: 'Aquecimento automático nos exercícios compostos (supino, agachamento, terra, remada…)', where: `${T} › Carga e progressão`, group: 'carga', keywords: 'aquecimento rampa' },
+  { label: 'Rampa do aquecimento', where: `${T} › Carga e progressão (com o aquecimento automático ligado)`, group: 'carga', keywords: 'aquecimento porcentagem passos séries de aquecimento' },
   { label: 'Botões de ajuste de carga no treino', where: `${T} › Carga e progressão`, group: 'carga', keywords: 'kg mais menos' },
   { label: 'Exercício novo começa com', where: `${T} › Carga e progressão`, group: 'carga', find: 'Séries de exercício novo', keywords: 'séries repetições padrão' },
   { label: 'Sugerir deload quando as cargas caem ou o check-in anda ruim', where: `${T} › Carga e progressão`, group: 'carga', keywords: 'semana leve recuperação' },

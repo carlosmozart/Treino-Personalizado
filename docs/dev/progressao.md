@@ -31,6 +31,12 @@ já usava para pré-preencher), e contam as séries feitas com essa carga.
    estiver em uso há pelo menos 7 dias (`MIN_DAYS_BETWEEN_UPS`), contados da primeira sessão
    seguida com ela. Antes disso mantém e diz quando sobe: "Mantém 40 kg: 12 reps em todas, mas essa
    carga é de 3 dias atrás. Sobe a partir de 12/10 (no máximo uma vez por semana)."
+   **Falha e esforço (S5, Y23, Y34):** no topo, mas com alguma série até a falha ou com RPE 10
+   (RIR 0) anotado, mantém. "Mantém 40 kg: chegou a 12 reps, mas sem reserva (RIR 0)." A falha
+   pedida pelo plano ("Última série até a falha", `amrap`) não segura: é o objetivo da série. Com o
+   esforço anotado em todas as séries e todas com RPE 7 ou menos (RIR 3 ou mais), sobe dois
+   incrementos: "+5 kg: 12 reps nas 3 séries e ainda sobravam 3 ou mais (RIR 3+)." O limite de uma
+   subida por semana continua valendo.
 6. **Senão:** mantém a carga e mira o topo. "Mantém 40 kg: busque 12 reps em todas (última:
    12 · 10 · 9)."
 7. **Estagnação:** se as **3 últimas** sessões tiveram a mesma carga de referência, nenhuma subiu

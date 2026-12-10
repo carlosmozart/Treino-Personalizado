@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { groupOf } from '../../data/exercise-library';
 import {
-  addSet, afterSet, restAfterSet, resumeSession, setExerciseLock, setExerciseRest, setSetNote, setSetRest, SET_NOTE_MAX, supersetBlock, toggleSupersetWithNext, addWarmupSet, adjustWeights, removeWarmupSet, completeExercise, isExerciseDone, duplicateSet, insertSet, removeExerciseFromSession, removeSet, setNote, setSetEffort, effortLabel, RPE_VALUES, RIR_VALUES, toggleFailure, toggleTechnique, toggleSet, updateCardio, updateSet,
+  addSet, restAfterMark, resumeSession, setExerciseLock, setExerciseRest, setSetNote, setSetRest, SET_NOTE_MAX, supersetBlock, toggleSupersetWithNext, addWarmupSet, adjustWeights, removeWarmupSet, completeExercise, isExerciseDone, duplicateSet, insertSet, removeExerciseFromSession, removeSet, setNote, setSetEffort, effortLabel, RPE_VALUES, RIR_VALUES, toggleFailure, toggleTechnique, toggleSet, updateCardio, updateSet,
   type ActiveSession, type SessionExercise, type SessionSet
 } from '../../domain/session';
 import { bestSet, hasCardioLevel, lastSessionBefore, sessionsOf, suspiciousWeight, workSets } from '../../domain/workouts';
@@ -231,15 +231,14 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
     }
     const settings = data?.settings;
     if (wasDone) return;
-    // M17: no meio de um superset não há descanso: vai direto para o parceiro
-    const next = afterSet(session, index);
-    if (!next.rest && next.next !== null) {
-      if (onGoTo) onGoTo(next.next);
-      else document.getElementById(`exercicio-${next.next}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      return;
+    if (!settings) return;
+    // M17: no meio de um superset vai para o parceiro; Y33: com a pausa curta, se o plano tiver
+    const { seconds, goTo } = restAfterMark(session, index, setIndex, settings);
+    if (settings.restAutoStart && seconds > 0) useRestStore.getState().start(seconds, undefined, index);
+    if (goTo !== null) {
+      if (onGoTo) onGoTo(goTo);
+      else document.getElementById(`exercicio-${goTo}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-    const rest = settings ? restAfterSet(ex, setIndex, settings) : 0;
-    if (settings?.restAutoStart && rest > 0) useRestStore.getState().start(rest, undefined, index);
   }
 
   const close = () => setMenu(false);
@@ -316,6 +315,10 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
             <p className={`mt-1 text-sm font-semibold ${ex.progression.kind === 'up' ? 'text-success' : ex.progression.kind === 'deload' ? 'text-warning' : 'text-muted'}`}>
               {ex.progression.reason}
             </p>
+          )}
+          {/* Y34: a série do plano até a falha: as repetições são as que saírem */}
+          {ex.sets.some(x => x.amrap && !x.done) && (
+            <p className="mt-1 text-sm font-semibold text-danger">Última série até a falha: anote quantas repetições saíram.</p>
           )}
           {justRecord ? (
             <p role="status" className="mt-1 flex items-start gap-1 text-sm font-bold text-warning"><Icon name="trofeu" className="mt-0.5 size-4 shrink-0" />{justRecord}</p>

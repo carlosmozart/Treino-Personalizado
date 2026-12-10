@@ -11,6 +11,9 @@ export const INCREMENTS = [1, 1.25, 2.5, 5] as const;
 const STALL_SESSIONS = 3;
 /** No máximo uma subida de carga por exercício a cada tantos dias (uma por semana). */
 export const MIN_DAYS_BETWEEN_UPS = 7;
+/** Y23: RPE a partir do qual a série foi sem reserva (RIR 0) e até onde ela foi folgada (RIR 3 ou mais). */
+const NO_RESERVE_RPE = 10;
+const EASY_RPE = 7;
 /** Sem incremento escolhido: cargas leves sobem 1 kg; a partir daqui, 2,5 kg. */
 const LIGHT_LOAD = 20;
 
@@ -81,12 +84,15 @@ export function isBodyweight(name: string): boolean {
   return /flexao de braco|barra fixa|pull-?up|chin-?up|paralela|mergulho|dips|abdominal|prancha|burpee|polichinelo|afundo|agachamento (livre )?sem peso|peso do corpo|elevacao pelvica|roda abdominal|ponte|super-?homem|remada invertida/.test(n);
 }
 
+/** Y34: falha que não estava no plano (a do plano é o objetivo da série, não sinal de carga pesada). */
+const unplannedFailure = (s: { failure?: true; amrap?: true }) => !!s.failure && !s.amrap;
+
 /** M30: sem carga, a progressão anda nas repetições: todas as séries no alvo pedem uma rep a mais. */
 function bodyweightProgression(name: string, ref: ReturnType<typeof reference>, max: number, planned: number): Progression | null {
   if (!isBodyweight(name)) return null;
   const reps = ref.atWeight.map(s => s.reps);
   const target = Math.max(max, Math.min(...reps));
-  if (ref.atWeight.length >= planned && reps.every(r => r >= target) && !ref.atWeight.some(s => s.failure)) {
+  if (ref.atWeight.length >= planned && reps.every(r => r >= target) && !ref.atWeight.some(unplannedFailure)) {
     return { kind: 'up', weight: 0, reps: target + 1, reason: `+1 rep: ${target} nas ${planned} séries; agora ${target + 1}.` };
   }
   return { kind: 'keep', weight: 0, reps: target, reason: `Busque ${target} reps em todas (última: ${reps.join(' · ')}).` };
@@ -137,7 +143,7 @@ function assistedProgression(sessions: { date: string; entry: WorkoutEntry }[], 
   const planned = Math.max(1, target.sets);
   const inc = incrementFor(target, ref.weight);
   const help = (n: number) => `${kg(n)} de ajuda`;
-  if (ref.atWeight.length >= planned && ref.atWeight.every(s => s.reps >= max) && !ref.atWeight.some(s => s.failure)) {
+  if (ref.atWeight.length >= planned && ref.atWeight.every(s => s.reps >= max) && !ref.atWeight.some(unplannedFailure)) {
     const days = daysBetween(weightSince(sessions, ref.weight), date);
     if (days < MIN_DAYS_BETWEEN_UPS) return { kind: 'keep', weight: ref.weight, reps: min, reason: `Mantém ${help(ref.weight)}: ${max} reps em todas, mas essa ajuda é recente (no máximo uma mudança por semana).` };
     const weight = roundKg(Math.max(0, ref.weight - inc));
@@ -174,8 +180,12 @@ export function suggestProgression(workouts: readonly Workout[], key: string, ta
   if (last.aggregated) {
     return { kind: 'keep', weight: ref.weight, reps, reason: `Mantém ${kg(ref.weight)}: a última vez é um registro antigo, sem as séries.` };
   }
-  if (ref.atWeight.length >= planned && ref.atWeight.every(s => s.reps >= max) && ref.atWeight.some(s => s.failure)) {
+  if (ref.atWeight.length >= planned && ref.atWeight.every(s => s.reps >= max) && ref.atWeight.some(unplannedFailure)) {
     return { kind: 'keep', weight: ref.weight, reps, reason: `Mantém ${kg(ref.weight)}: chegou a ${max} reps, mas indo até a falha.` };
+  }
+  // Y23: esforço anotado sem reserva (RPE 10 / RIR 0) conta como ir até a falha
+  if (ref.atWeight.length >= planned && ref.atWeight.every(s => s.reps >= max) && ref.atWeight.some(s => !s.amrap && (s.rpe ?? 0) >= NO_RESERVE_RPE)) {
+    return { kind: 'keep', weight: ref.weight, reps, reason: `Mantém ${kg(ref.weight)}: chegou a ${max} reps, mas sem reserva (RIR 0).` };
   }
   if (ref.atWeight.length >= planned && ref.atWeight.every(s => s.reps >= max)) {
     // uma subida por semana, no máximo: o corpo leva dias para se adaptar à carga nova
@@ -187,6 +197,11 @@ export function suggestProgression(workouts: readonly Workout[], key: string, ta
         kind: 'keep', weight: ref.weight, reps,
         reason: `Mantém ${kg(ref.weight)}: ${max} reps em todas, mas essa carga é de ${days === 1 ? '1 dia' : `${days} dias`} atrás. Sobe a partir de ${from} (no máximo uma vez por semana).`
       };
+    }
+    // Y23: com o esforço anotado em todas e reserva de sobra (RIR 3 ou mais), sobe dois degraus
+    const efforts = ref.atWeight.map(s => s.rpe);
+    if (efforts.every(r => r !== undefined && r <= EASY_RPE)) {
+      return { kind: 'up', weight: roundKg(ref.weight + 2 * inc), reps: min, reason: `+${kg(2 * inc)}: ${max} reps nas ${planned} séries e ainda sobravam 3 ou mais (RIR 3+).` };
     }
     return { kind: 'up', weight: roundKg(ref.weight + inc), reps: min, reason: `+${kg(inc)}: ${max} reps nas ${planned} séries.` };
   }

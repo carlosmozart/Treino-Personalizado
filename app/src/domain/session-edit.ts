@@ -120,7 +120,7 @@ export function removeSet(s: ActiveSession, exIndex: number, setIndex: number): 
 export function toggleFailure(s: ActiveSession, exIndex: number, setIndex: number): ActiveSession {
   return mapSet(s, exIndex, setIndex, set => {
     if (set.kind !== 'work') return set;
-    if (set.failure) { const { failure: _f, ...rest } = set; return rest; }
+    if (set.failure) { const { failure: _f, amrap: _a, ...rest } = set; return rest; }
     return { ...set, failure: true };
   });
 }
@@ -179,7 +179,7 @@ export function duplicateSet(s: ActiveSession, exIndex: number, setIndex: number
     if (!set || ex.mode === 'cardio' || ex.sets.length >= 20) return ex;
     const sets = [...ex.sets];
     // a cópia nasce sem falha, sem a nota e sem o descanso próprio da original
-    const { failure: _f, note: _n, rest: _r, ...copy } = set;
+    const { failure: _f, amrap: _a, note: _n, rest: _r, ...copy } = set;
     sets.splice(setIndex + 1, 0, { ...copy, done: false });
     return { ...ex, sets };
   });

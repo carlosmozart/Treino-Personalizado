@@ -58,6 +58,8 @@ export function readPlanFile(text: string, today: DateKey, makeId: (prefix: stri
       if (typeof e.repMax === 'number') ex.repMax = Math.round(num(e.repMax, 1, 100, ex.reps));
       if (typeof e.increment === 'number') ex.increment = num(e.increment, 0.5, 10, 2.5);
       if (typeof e.superset === 'string' && e.superset) ex.superset = str(e.superset, 40);
+      if (e.toFailure === true && ex.mode === 'reps') ex.toFailure = true;
+      if (ex.superset && typeof e.supersetRest === 'number' && e.supersetRest > 0) ex.supersetRest = Math.round(num(e.supersetRest, 5, 300, 30));
       const tip = str(e.tip, 300).trim();
       if (tip) ex.tip = tip;
       return [ex];

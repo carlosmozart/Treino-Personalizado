@@ -72,7 +72,7 @@ export function WorkoutSummary({ id }: { id: string }) {
           </p>
         );
       })()}
-      <div className="mt-6 flex flex-wrap justify-center gap-2"><ShareImageButton w={workout} primary /><CopyTextButton w={workout} /></div>
+      <div className="mt-6 flex flex-wrap justify-center gap-2"><ShareImageButton w={workout} primary /><ShareImageButton w={workout} detailed /><CopyTextButton w={workout} /></div>
       <button type="button" onClick={close} className="mt-3 h-12 w-full rounded-xl bg-surface-2 text-base font-bold">Fechar</button>
     </section>
   );

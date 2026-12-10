@@ -12,6 +12,8 @@ export interface SessionSet {
   done: boolean;
   /** Até a falha (S5). */
   failure?: true;
+  /** Y34: até a falha pelo plano. */
+  amrap?: true;
   /** M49: drop-set ou rest-pause. */
   technique?: SetTechnique;
   /** M22: esforço em RPE. */
@@ -48,6 +50,8 @@ export interface SessionExercise {
   swappedFrom?: string;
   /** M17: mesma marca nos vizinhos = superset. */
   superset?: string;
+  /** Y33: pausa antes do próximo exercício do superset, em segundos. */
+  supersetRest?: number;
   /** Sugestão da progressão automática que preencheu as séries (M12), com o porquê. */
   progression?: Progression;
   /** M31: repetições por lado. */

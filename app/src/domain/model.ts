@@ -22,9 +22,11 @@ export interface WorkoutSet {
   kind: SetKind;
   /** Série levada até a falha (S5). Conta como série de trabalho normal em volume e recordes. */
   failure?: true;
+  /** Y34: a falha estava no plano (série "até a falha" de propósito): não segura a progressão. */
+  amrap?: true;
   /** M49: drop-set (carga menor logo em seguida) ou rest-pause (a mesma carga depois de uns segundos). Conta no volume, não em recordes nem na progressão. */
   technique?: SetTechnique;
-  /** M22: esforço da série em RPE (6 a 10; RIR = 10 − RPE). Só anotação: não muda a progressão. */
+  /** M22: esforço da série em RPE (6 a 10; RIR = 10 − RPE). Y23: com ele anotado, a progressão sobe dois degraus se sobrou reserva e segura se não sobrou nenhuma. */
   rpe?: number;
   /** V2: nota curta da série ("pegada escorregou", "senti o ombro"). */
   note?: string;
@@ -113,6 +115,8 @@ export interface PlanExercise {
   restSeconds?: number;
   /** M17: exercícios seguidos com a mesma marca formam um superset (um descanso só no fim da rodada). */
   superset?: string;
+  /** Y33: pausa, em segundos, antes do próximo exercício do mesmo superset. Ausente ou 0 = vai direto. */
+  supersetRest?: number | undefined;
   /** Dica de execução ou substituição mostrada no treino (o "alt" do app antigo). */
   tip?: string;
   optional: boolean;
@@ -121,6 +125,8 @@ export interface PlanExercise {
   lockWeight?: true | undefined;
   /** Y12: as últimas `sets` séries de trabalho são drop-set ou rest-pause (contam em `sets`). */
   finisher?: { technique: SetTechnique; sets: number } | undefined;
+  /** Y34: a última série normal vai até a falha (as repetições ficam livres; a carga segue a progressão). */
+  toFailure?: true | undefined;
   /** Séries de aquecimento com que o exercício começa (metade da carga, 10 reps). */
   warmupSets?: number | undefined;
   /** T23: os pesos que a pilha da máquina tem (kg, em ordem); a carga anda de pino em pino. */
@@ -391,6 +397,8 @@ export interface Settings {
   warmupRest?: number | undefined;
   /** V8: rampa de aquecimento automática nos compostos. Ausente = desligada. */
   autoWarmup?: boolean;
+  /** Y7: os passos da rampa, em % da carga de trabalho e repetições. Ausente = 40% × 8, 60% × 5, 80% × 3. */
+  warmupRamp?: { pct: number; reps: number }[] | undefined;
   /** T22: aquecimento conta no volume (recordes e progressão continuam sem ele). Ausente = não. */
   volumeWarmup?: boolean;
   /** V13: peso do corpo no volume de barra fixa e paralelas. Ausente = não. */

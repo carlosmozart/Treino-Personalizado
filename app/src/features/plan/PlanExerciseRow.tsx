@@ -13,6 +13,9 @@ import { RestSheet, restLabel } from '../../ui/RestSheet';
 import { StackField } from './StackField';
 import { FINISHER_MAX, finisherSummary } from '../../domain/finisher';
 
+/** Y33: pausas oferecidas entre os exercícios do superset, em segundos (0 = direto). */
+const SUPERSET_PAUSES = [0, 15, 30, 45, 60, 90] as const;
+
 /** Todos os nomes da biblioteca, para a lista de sugestões ao trocar o nome de um exercício. */
 export const ALL_NAMES = [...new Set(Object.values(EXERCISE_LIBRARY).flat())];
 
@@ -24,7 +27,7 @@ export function summary(ex: PlanExercise, defaultRest: number): string {
   const { min, max } = repRange(ex);
   const warm = `${ex.warmupSets ? ` · ${ex.warmupSets} aquec.` : ''}${ex.stack?.length ? ' · pilha' : ''}`;
   const fin = finisherSummary(ex.sets, ex.finisher);
-  return `${fin.straight} × ${min === max ? max : `${min}–${max}`}${ex.perSide ? ' por lado' : ''}${fin.extra}${ex.weight ? ` · ${formatNumber(ex.weight)} kg` : ''}${warm}${rest}`;
+  return `${fin.straight} × ${min === max ? max : `${min}–${max}`}${ex.perSide ? ' por lado' : ''}${fin.extra}${ex.toFailure ? ' · última até a falha' : ''}${ex.weight ? ` · ${formatNumber(ex.weight)} kg` : ''}${warm}${rest}`;
 }
 
 export interface RowProps {
@@ -57,7 +60,7 @@ export function ExerciseRow({ ex, open, first, last, swipe, superset, linkedToNe
       <button type="button" onClick={onToggle} aria-expanded={open} className="flex min-h-12 w-full items-center gap-2 text-left">
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5 font-semibold"><span className="truncate">{ex.name}</span>{ex.lockWeight && ex.mode !== 'cardio' && <LockMark className="size-4" />}</span>
-          <span className="block text-sm text-muted">{summary(ex, defaultRest)}{superset ? ` · superset ${superset.pos}/${superset.size}` : ''}</span>
+          <span className="block text-sm text-muted">{summary(ex, defaultRest)}{superset ? ` · superset ${superset.pos}/${superset.size}${linkedToNext && ex.supersetRest ? `, pausa ${ex.supersetRest} s` : ''}` : ''}</span>
         </span>
         <Icon name={open ? 'subir' : 'descer'} className="size-5 shrink-0 text-faint" />
       </button>
@@ -116,7 +119,29 @@ export function ExerciseRow({ ex, open, first, last, swipe, superset, linkedToNe
               {linkedToNext ? 'Separar do próximo (superset)' : 'Superset com o próximo exercício'}
             </button>
           )}
-          <label className="mt-3 flex min-h-11 items-center gap-3">
+          {/* Y33: pausa curta antes do parceiro do superset (o descanso normal fica para o fim da rodada) */}
+          {!last && linkedToNext && (
+            <div role="group" aria-label="Pausa antes do próximo do superset" className="mt-2">
+              <p className="text-xs font-semibold text-muted">Pausa antes do próximo</p>
+              <div className="mt-1 flex flex-wrap gap-2">
+                {SUPERSET_PAUSES.map(p => (
+                  <button key={p} type="button" aria-pressed={(ex.supersetRest ?? 0) === p}
+                    onClick={() => onChange({ supersetRest: p || undefined })}
+                    className={`h-11 min-w-14 rounded-full px-3 text-sm font-semibold ${(ex.supersetRest ?? 0) === p ? 'bg-primary text-white' : 'bg-surface-2'}`}>
+                    {p ? `${p} s` : 'Direto'}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {/* Y34: a última série normal vai até a falha; a progressão não trava por isso */}
+          {ex.mode === 'reps' && (
+            <label className="mt-3 flex min-h-11 items-center gap-3">
+              <input type="checkbox" checked={!!ex.toFailure} onChange={e => onChange({ toFailure: e.target.checked ? true : undefined })} className="size-5 accent-[var(--color-primary)]" />
+              <span className="text-sm font-semibold">Última série até a falha</span>
+            </label>
+          )}
+          <label className="flex min-h-11 items-center gap-3">
             <input type="checkbox" checked={ex.optional} onChange={e => onChange({ optional: e.target.checked })} className="size-5 accent-[var(--color-primary)]" />
             <span className="text-sm font-semibold">Exercício opcional</span>
           </label>

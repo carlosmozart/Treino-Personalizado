@@ -18,6 +18,7 @@ import { DurationWheel } from '../../ui/DurationWheel';
 import { ACCENTS } from '../../ui/theme';
 import type { WeekStart } from '../../domain/dates';
 import { hasPrize } from '../../domain/prizes';
+import { WarmupRampEditor } from './WarmupRampEditor';
 import { askMotionPermission } from '../../domain/shake';
 import { searchSettings, type SettingEntry } from '../../data/settings-index';
 import { flashFirst } from '../help/help-nav';
@@ -238,6 +239,8 @@ export function WorkoutSettingsFields({ openFirst = false }: { openFirst?: boole
         <LoadSourceChoice value={loadSourceOf(settings)} onChange={v => set({ loadSource: v, autoProgression: v === 'auto' })} />
         {/* V8: rampa nos compostos (barra × 10, 40%, 60%, 80%), que acompanha a carga do dia */}
         <Toggle label="Aquecimento automático nos exercícios compostos (supino, agachamento, terra, remada…)" checked={settings.autoWarmup ?? false} onChange={v => set({ autoWarmup: v })} />
+        {/* Y7: os passos da rampa */}
+        {settings.autoWarmup && <WarmupRampEditor value={settings.warmupRamp} onChange={v => set({ warmupRamp: v })} />}
         <Toggle label="Botões de ajuste de carga no treino" checked={settings.weightButtons ?? true} onChange={v => set({ weightButtons: v })} />
         {/* W14: com quanto um exercício novo começa */}
         <div className="flex min-h-12 items-center justify-between gap-3">
