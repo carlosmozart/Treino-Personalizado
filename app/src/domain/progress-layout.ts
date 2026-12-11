@@ -8,7 +8,9 @@ export const PROGRESS_CARDS = [
   { id: 'desafios', label: 'Desafios do mês' },
   { id: 'series', label: 'Séries da semana' },
   { id: 'exercicio', label: 'Evolução por exercício' },
-  { id: 'grupos', label: 'Séries por grupo' }
+  { id: 'grupos', label: 'Séries por grupo' },
+  { id: 'recuperacao', label: 'Recuperação por músculo' },
+  { id: 'equilibrio', label: 'Equilíbrio entre exercícios' }
 ] as const;
 
 export type ProgressCardId = (typeof PROGRESS_CARDS)[number]['id'];

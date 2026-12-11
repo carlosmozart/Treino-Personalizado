@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { DAY_KEYS } from '../../domain/ai-plan';
-import { activeMs, isExerciseDone, nextOpenExercise, pauseSession, resumeSession, sessionProgress, sessionToWorkout, type ActiveSession } from '../../domain/session';
+import { activeMs, isExerciseDone, joinDay, nextOpenExercise, pauseSession, resumeSession, sessionProgress, sessionToWorkout, type ActiveSession } from '../../domain/session';
 import { LeftoversNotice, WorkoutPreview } from './WorkoutExtras';
 import { HoldBar, nextHoldSet, startHold } from './HoldTimer';
 import { workoutVolume } from '../../domain/workouts';
@@ -227,6 +227,15 @@ function SwitchSheet({ open, onClose, session }: { open: boolean; onClose: () =>
     if (start(session.planId, key)) close();
   };
   const days = plan ? DAY_KEYS.filter(k => k !== session.dayKey && plan.days[k].exercises.length > 0) : [];
+  // M48: juntar outro dia do plano a este treino (ex.: + abdômen), sem perder o que já foi feito
+  const update = useAppStore(s => s.updateSession);
+  const data = useAppStore(s => s.data);
+  const joinable = days.filter(k => !session.joined?.includes(k));
+  const join = (key: (typeof DAY_KEYS)[number]) => {
+    if (!data) return;
+    update(s => joinDay(s, data, key));
+    close();
+  };
   return (
     <Sheet title="Trocar ou cancelar treino" open={open} onClose={close}>
       {days.length > 0 && <p className="px-1 pb-2 text-sm font-semibold text-muted">Fazer outro treino no lugar</p>}
@@ -244,6 +253,25 @@ function SwitchSheet({ open, onClose, session }: { open: boolean; onClose: () =>
           );
         })}
       </ul>
+      {joinable.length > 0 && (
+        <>
+          <p className="px-1 pb-2 pt-4 text-sm font-semibold text-muted">Juntar outro treino a este</p>
+          <ul className="space-y-2">
+            {joinable.map(k => {
+              const title = dayTitle(plan!.days[k], k).title;
+              return (
+                <li key={k}>
+                  <button type="button" onClick={() => join(k)} aria-label={`Juntar ${title}`}
+                    className="w-full rounded-xl border border-line px-3 py-3 text-left">
+                    <span className="block font-semibold">+ {title}</span>
+                    <span className="text-sm text-muted">{plural(plan!.days[k].exercises.length, 'exercício', 'exercícios')} no fim deste treino</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
       {lose && <p className="mt-3 px-1 text-sm text-warning">{lose}</p>}
       {confirm ? (
         <button type="button" onClick={cancel}

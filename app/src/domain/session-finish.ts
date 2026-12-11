@@ -64,7 +64,7 @@ export function sessionToWorkout(s: ActiveSession, now: Date): Workout | null {
   // T13: "Adicionar exercício" num treino do plano (no treino livre tudo é acrescentado)
   const added = (ex: SessionExercise) => !!s.planId && ex.slotId.startsWith(EXTRA_PREFIX);
   // Y26: de qual exercício do plano veio (no treino livre e nos acrescentados, de nenhum)
-  const slot = (ex: SessionExercise) => (s.planId && ex.slotId && !added(ex) ? { slot: ex.slotId } : {});
+  const slot = (ex: SessionExercise) => (s.planId && ex.slotId && !added(ex) ? { slot: ex.slotId, ...(ex.fromDay && ex.fromDay !== s.dayKey ? { slotDay: ex.fromDay } : {}) } : {});
   const entries: WorkoutEntry[] = [];
   for (const ex of s.exercises) {
     const note = ex.note.trim();
@@ -81,7 +81,8 @@ export function sessionToWorkout(s: ActiveSession, now: Date): Workout | null {
   const durationMin = s.backdated ? s.backdated.durationMin : Math.round(activeMs(s, now) / 60000);
   const endedAt = s.backdated ? new Date(Date.parse(s.startedAt) + durationMin * 60000).toISOString() : now.toISOString();
   // W13: exercícios do plano sem nenhuma série feita (os opcionais não contam)
-  const skipped = s.planId ? s.exercises.filter(ex => !ex.optional && !ex.sets.some(x => x.done) && !ex.cardio?.done).map(ex => ex.name) : [];
+  // M48: o que veio de um dia juntado e ficou sem fazer não vira "sobra" do próximo treino
+  const skipped = s.planId ? s.exercises.filter(ex => !ex.fromDay && !ex.optional && !ex.sets.some(x => x.done) && !ex.cardio?.done).map(ex => ex.name) : [];
   return {
     id: s.id, date: s.date, startedAt: s.startedAt, endedAt,
     // sessões esquecidas abertas (mais de 5 h) não registram uma duração absurda

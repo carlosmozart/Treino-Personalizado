@@ -14,7 +14,7 @@ describe('X6: organizar os cartões do Progresso', () => {
     let l = setCardShown(DEFAULT_LAYOUT, 'calor', false);
     l = moveCard(l, 'exercicio', -1);
     l = moveCard(l, 'exercicio', -1);
-    expect(visibleCards(l)).toEqual(['volume', 'exercicio', 'desafios', 'series', 'grupos']);
+    expect(visibleCards(l)).toEqual(['volume', 'exercicio', 'desafios', 'series', 'grupos', 'recuperacao', 'equilibrio']);
     expect(isDefaultLayout(l)).toBe(false);
     expect(parseLayout(serializeLayout(l))).toEqual(l);
     expect(visibleCards(setCardShown(l, 'calor', true))[0]).toBe('calor');
@@ -24,13 +24,13 @@ describe('X6: organizar os cartões do Progresso', () => {
 
   it('nas pontas, subir o primeiro e descer o último não mudam nada', () => {
     expect(moveCard(DEFAULT_LAYOUT, 'calor', -1)).toBe(DEFAULT_LAYOUT);
-    expect(moveCard(DEFAULT_LAYOUT, 'grupos', 1)).toBe(DEFAULT_LAYOUT);
+    expect(moveCard(DEFAULT_LAYOUT, 'equilibrio', 1)).toBe(DEFAULT_LAYOUT);
   });
 
   it('cartão desconhecido some, repetido conta uma vez, e o que falta entra perto do vizinho padrão', () => {
     const l = parseLayout(JSON.stringify({ order: ['grupos', 'antigo', 'calor', 'calor', 'series'], hidden: ['antigo', 'series', 7] }));
-    // volume e desafios vêm depois de calor; exercicio vem depois de series
-    expect(l.order).toEqual(['grupos', 'calor', 'volume', 'desafios', 'series', 'exercicio']);
+    // volume e desafios vêm depois de calor; exercicio vem depois de series; M29 e M44 depois de grupos
+    expect(l.order).toEqual(['grupos', 'recuperacao', 'equilibrio', 'calor', 'volume', 'desafios', 'series', 'exercicio']);
     expect(l.hidden).toEqual(['series']);
   });
 });

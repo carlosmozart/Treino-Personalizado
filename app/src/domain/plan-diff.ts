@@ -39,7 +39,8 @@ export function planChanges(plan: Plan | undefined, w: Workout): PlanChange[] {
   const out: PlanChange[] = [];
   const done = new Set<string>();
   for (const e of w.entries) {
-    if (!e.slot || e.added) continue;
+    // M48: exercício de um dia juntado fica com o plano dele (não entra nas diferenças deste dia)
+    if (!e.slot || e.added || (e.slotDay && e.slotDay !== w.dayKey)) continue;
     const ex = day.exercises.find(x => x.id === e.slot);
     if (!ex) continue;
     done.add(ex.id);
@@ -47,7 +48,8 @@ export function planChanges(plan: Plan | undefined, w: Workout): PlanChange[] {
       out.push({ id: `swap-${ex.id}`, kind: 'swap', slot: ex.id, from: ex.name, to: e.name });
       continue; // trocado: as séries de hoje são de outro exercício
     }
-    if (e.mode === 'cardio' || ex.mode !== e.mode) continue;
+    // Y36: no 5/3/1 as séries mudam toda semana de propósito
+    if (e.mode === 'cardio' || ex.mode !== e.mode || ex.tm) continue;
     const n = workSets(e).length;
     const sets = n ? setsPatch(ex, n) : null;
     if (sets) out.push({ id: `sets-${ex.id}`, kind: 'sets', slot: ex.id, name: ex.name, from: ex.sets, to: sets.sets });

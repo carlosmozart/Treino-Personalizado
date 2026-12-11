@@ -36,8 +36,8 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'hoje', area: 'inicio', title: 'Treino de hoje',
     where: 'Início › cartão do treino de hoje',
-    what: 'Mostra o treino do dia pelo seu plano e o botão para começar. Sem plano, é por aqui que se cria o primeiro.',
-    keywords: 'começar iniciar dia', go: { tab: 'inicio', anchor: 'hoje' }
+    what: 'Mostra o treino do dia pelo seu plano e o botão para começar. Se um músculo do treino ainda se recupera de um treino recente, aparece um aviso. Depois do treino feito, "Fazer mais um treino hoje" abre outro dia do plano. Sem plano, é por aqui que se cria o primeiro.',
+    keywords: 'começar iniciar dia recuperação dois treinos manhã tarde', go: { tab: 'inicio', anchor: 'hoje' }
   },
   {
     id: 'semana', area: 'inicio', title: 'Semana e dias sem treino',
@@ -86,8 +86,8 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'editar-dia', area: 'plano', title: 'Editar os exercícios de um dia',
     where: 'Plano › cartão do dia',
-    what: 'Toque num exercício para mudar séries, repetições, carga e descanso, e para fazer as últimas séries em drop-set ou rest-pause ou a última "até a falha". "Adicionar exercício" no fim do dia busca na biblioteca. No lápis do dia fica a "Observação do treino", que aparece no topo quando o treino começa.',
-    keywords: 'séries repetições carga descanso adicionar drop rest pause técnica observação nota falha amrap', go: { tab: 'plano', anchor: 'dias' }
+    what: 'Toque num exercício para mudar séries, repetições, carga e descanso, e para fazer as últimas séries em drop-set ou rest-pause ou a última "até a falha", e para ligar o 5/3/1 pela carga máxima de treino (TM). "Adicionar exercício" no fim do dia busca na biblioteca. No lápis do dia fica a "Observação do treino", que aparece no topo quando o treino começa.',
+    keywords: 'séries repetições carga descanso adicionar drop rest pause técnica observação nota falha amrap 531 wendler tm', go: { tab: 'plano', anchor: 'dias' }
   },
   {
     id: 'biblioteca', area: 'plano', title: 'Biblioteca de exercícios',
@@ -136,8 +136,8 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'comecar', area: 'treino', title: 'Começar um treino',
     where: 'Treino › escolha o dia (ou Início › Começar)',
-    what: 'Abre o treino do plano. Embaixo dos dias: "Montar o treino de hoje pelos grupos" e "Treino livre, sem seguir o plano".',
-    keywords: 'iniciar livre', go: { tab: 'treino' }
+    what: 'Abre o treino do plano. Embaixo dos dias: "Montar o treino de hoje pelos grupos" e "Treino livre, sem seguir o plano". Com o treino aberto, "Trocar ou cancelar treino" também junta outro dia do plano no fim (ex.: o de abdômen), e cada exercício continua ligado ao seu dia.',
+    keywords: 'iniciar livre juntar combinar abdômen', go: { tab: 'treino' }
   },
   {
     id: 'serie', area: 'treino', title: 'Marcar uma série',
@@ -198,8 +198,8 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'estatisticas', area: 'progresso', title: 'Estatísticas e gráficos',
     where: 'Progresso › Estatísticas',
-    what: 'Volume semanal, séries por grupo muscular, mapa de calor e a evolução de cada exercício. Fixe até 8 exercícios principais para tê-los como atalho na evolução. "Organizar esta tela" escolhe o que aparece e em que ordem.',
-    keywords: 'gráfico volume evolução calor principais fixar', go: { tab: 'progresso', view: 'stats', anchor: 'progresso-vistas' }
+    what: 'Volume semanal, séries por grupo muscular, mapa de calor, a evolução de cada exercício, a recuperação de cada músculo e o equilíbrio entre supino, remada, agachamento, terra e desenvolvimento. Fixe até 8 exercícios principais para tê-los como atalho na evolução. "Organizar esta tela" escolhe o que aparece e em que ordem.',
+    keywords: 'gráfico volume evolução calor principais fixar recuperação cansaço equilíbrio proporção', go: { tab: 'progresso', view: 'stats', anchor: 'progresso-vistas' }
   },
   {
     id: 'metas', area: 'progresso', title: 'Metas, peso e medidas',

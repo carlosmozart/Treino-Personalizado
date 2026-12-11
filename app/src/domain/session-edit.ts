@@ -252,7 +252,7 @@ export function adjustWeights(s: ActiveSession, exIndex: number, delta: number):
 export function swapExercise(s: ActiveSession, data: AppData, exIndex: number, name: string): ActiveSession {
   return mapExercise(s, exIndex, ex => {
     const original = ex.swappedFrom ?? ex.name;
-    const planEx = data.plans[s.planId]?.days[s.dayKey].exercises.find(p => p.id === ex.slotId);
+    const planEx = data.plans[s.planId]?.days[ex.fromDay ?? s.dayKey].exercises.find(p => p.id === ex.slotId);
     const backToOriginal = normalizeExerciseName(name) === normalizeExerciseName(original);
     if (!name.trim() || normalizeExerciseName(name) === normalizeExerciseName(ex.name)) return ex;
     const option = backToOriginal ? null

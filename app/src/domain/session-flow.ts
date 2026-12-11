@@ -4,6 +4,7 @@ import { normalizeExerciseName } from './text';
 import { dayKeyOf, type AppData, type ExerciseMode, type Workout } from './model';
 import { isCardioName } from '../data/exercise-library';
 import { type SessionExercise, type ActiveSession } from './session-types';
+import type { DayKey } from './ai-plan';
 import { initialSets, fromPlanExercise } from './session-start';
 
 /**
@@ -106,6 +107,32 @@ export function startFromPreview(s: ActiveSession, now: Date): ActiveSession {
   if (!s.preview) return s;
   const { preview: _p, ...rest } = s;
   return { ...rest, startedAt: now.toISOString(), lastActivityAt: now.toISOString() };
+}
+
+/** M48: no máximo tantos exercícios num treino com dias juntados. */
+export const MAX_JOINED_EXERCISES = 30;
+
+/**
+ * M48: junta os exercícios de outro dia do plano no fim do treino (ex.: o treino do dia mais o de
+ * abdômen). Cada um continua ligado ao seu dia: "Salvar no plano", trocar e o resto mexem nele.
+ * Os que já estão no treino ficam de fora; os supersets do outro dia ganham marca própria.
+ */
+export function joinDay(s: ActiveSession, data: AppData, dayKey: DayKey): ActiveSession {
+  const plan = data.plans[s.planId];
+  const day = plan?.days[dayKey];
+  if (!plan || !day || dayKey === s.dayKey || s.joined?.includes(dayKey)) return s;
+  const have = new Set(s.exercises.map(ex => ex.key));
+  const linear = plan.progression === 'linear';
+  const added = day.exercises
+    .filter(p => !have.has(normalizeExerciseName(p.name)))
+    .map(p => {
+      const ex = fromPlanExercise(data, p, s.date, linear);
+      return { ...ex, fromDay: dayKey, ...(ex.superset ? { superset: `${dayKey}-${ex.superset}` } : {}) };
+    });
+  if (!added.length || s.exercises.length + added.length > MAX_JOINED_EXERCISES) return s;
+  // o nome do treino salvo leva os dois: "Segunda: Push A + Abdômen"
+  const extra = day.name.replace(/^(segunda|terça|quarta|quinta|sexta|sábado|domingo)(-feira)?:\s*/i, '').trim() || 'outro treino';
+  return { ...s, exercises: [...s.exercises, ...added], joined: [...(s.joined ?? []), dayKey], dayName: `${s.dayName} + ${extra}` };
 }
 
 /**

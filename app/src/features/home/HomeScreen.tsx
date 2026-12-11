@@ -23,6 +23,9 @@ import { TourInvite } from '../help/Tour';
 import { IosInstallNotice } from './IosInstallNotice';
 import { WeightLogSheet } from './WeightLogSheet';
 import { DayNoteSheet, reasonLabel } from './DayNoteSheet';
+import { AnotherWorkoutSheet } from './AnotherWorkoutSheet';
+import { muscleRecovery, recoveryTip } from '../../domain/recovery';
+import { groupOf } from '../../data/exercise-library';
 import { MoveWorkoutSheet, moveDayLabel } from './MoveWorkoutSheet';
 import { undoMove } from '../../domain/reschedule';
 import { isDeloadDate, setDeloadWeek } from '../../domain/deload';
@@ -191,6 +194,7 @@ function TodayCard({ card, onChoose }: { card: ReturnType<typeof todayCard>; onC
   const data = useAppStore(s => s.data)!;
   const [moving, setMoving] = useState(false);
   const [noting, setNoting] = useState(false);
+  const [another, setAnother] = useState(false);
   const todayNote = data.dayNotes?.[toDateKey(new Date())];
 
   if (card.kind === 'no-plan') {
@@ -254,6 +258,10 @@ function TodayCard({ card, onChoose }: { card: ReturnType<typeof todayCard>; onC
     );
   }
   const checkedIn = card.doneToday;
+  // V15: os grupos do treino de hoje que ainda se recuperam de um treino recente
+  const dayExercises = data.activePlanId ? data.plans[data.activePlanId]?.days[card.dayKey]?.exercises ?? [] : [];
+  const groups = [...new Set(dayExercises.map(e => groupOf(e.name, data.settings.customExercises)).filter((g): g is string => !!g))];
+  const tip = checkedIn ? null : recoveryTip(muscleRecovery(data, new Date()), groups, new Date());
   return (
     <section className={`rounded-2xl border bg-surface p-4 ${checkedIn ? 'border-success/60' : 'border-primary'}`}>
       <p className="text-xs font-semibold text-muted">
@@ -263,9 +271,18 @@ function TodayCard({ card, onChoose }: { card: ReturnType<typeof todayCard>; onC
       </p>
       <h2 className="text-lg font-bold leading-snug">{card.title}</h2>
       <p className="text-sm text-muted">{plural(card.exercises, 'exercício', 'exercícios')}{card.focus ? ` · ${card.focus}` : ''}</p>
-      {checkedIn ? (
-        <p className="mt-3 font-semibold text-success">Treino de hoje feito.{card.rotation ? ' Este é o próximo da rotação.' : ''}</p>
-      ) : (
+      {tip && <p data-testid="dica-recuperacao" className="mt-2 rounded-xl bg-warning/10 px-3 py-2 text-sm text-ink">{tip}</p>}
+      {checkedIn && (
+        <>
+          <p className="mt-3 font-semibold text-success">Treino de hoje feito.{card.rotation ? ' Este é o próximo da rotação.' : ''}</p>
+          {/* Y37: mais um treino do plano no mesmo dia */}
+          <button type="button" onClick={() => setAnother(true)} className="mt-2 h-11 w-full rounded-xl bg-surface-2 text-sm font-semibold">
+            Fazer mais um treino hoje
+          </button>
+          <AnotherWorkoutSheet open={another} done={card.dayKey} onClose={() => setAnother(false)} />
+        </>
+      )}
+      {checkedIn ? null : (
         <>
           <button type="button" onClick={() => { askRestAlarmPermission(); if (data.activePlanId && start(data.activePlanId, card.dayKey)) setTab('treino'); }}
             className="mt-4 h-12 w-full rounded-xl bg-primary text-base font-bold text-white">

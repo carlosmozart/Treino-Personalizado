@@ -11,6 +11,7 @@ import { SwipeRow } from '../../ui/SwipeRow';
 import { formatClock, formatNumber } from '../../ui/format';
 import { RestSheet, restLabel } from '../../ui/RestSheet';
 import { StackField } from './StackField';
+import { WendlerField } from './WendlerField';
 import { FINISHER_MAX, finisherSummary } from '../../domain/finisher';
 
 /** Y33: pausas oferecidas entre os exercícios do superset, em segundos (0 = direto). */
@@ -26,6 +27,7 @@ export function summary(ex: PlanExercise, defaultRest: number): string {
   if (ex.mode === 'time') return `${ex.sets} × ${ex.seconds ?? 30} s${rest}`;
   const { min, max } = repRange(ex);
   const warm = `${ex.warmupSets ? ` · ${ex.warmupSets} aquec.` : ''}${ex.stack?.length ? ' · pilha' : ''}`;
+  if (ex.tm) return `5/3/1 · TM ${formatNumber(ex.tm)} kg${rest}`;
   const fin = finisherSummary(ex.sets, ex.finisher);
   return `${fin.straight} × ${min === max ? max : `${min}–${max}`}${ex.perSide ? ' por lado' : ''}${fin.extra}${ex.toFailure ? ' · última até a falha' : ''}${ex.weight ? ` · ${formatNumber(ex.weight)} kg` : ''}${warm}${rest}`;
 }
@@ -134,8 +136,10 @@ export function ExerciseRow({ ex, open, first, last, swipe, superset, linkedToNe
               </div>
             </div>
           )}
+          {/* Y36: 5/3/1 pela carga máxima de treino */}
+          {ex.mode === 'reps' && <WendlerField ex={ex} onChange={onChange} />}
           {/* Y34: a última série normal vai até a falha; a progressão não trava por isso */}
-          {ex.mode === 'reps' && (
+          {ex.mode === 'reps' && !ex.tm && (
             <label className="mt-3 flex min-h-11 items-center gap-3">
               <input type="checkbox" checked={!!ex.toFailure} onChange={e => onChange({ toFailure: e.target.checked ? true : undefined })} className="size-5 accent-[var(--color-primary)]" />
               <span className="text-sm font-semibold">Última série até a falha</span>

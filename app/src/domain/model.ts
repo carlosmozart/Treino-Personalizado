@@ -35,6 +35,8 @@ export interface WorkoutSet {
 }
 
 export interface WorkoutEntry {
+  /** M48: o dia do plano do `slot`, quando é outro que não o do treino (dia juntado). */
+  slotDay?: DayKey;
   /** Identidade do exercício: nome normalizado (ver normalizeExerciseName). */
   key: string;
   name: string;
@@ -125,6 +127,10 @@ export interface PlanExercise {
   lockWeight?: true | undefined;
   /** Y12: as últimas `sets` séries de trabalho são drop-set ou rest-pause (contam em `sets`). */
   finisher?: { technique: SetTechnique; sets: number } | undefined;
+  /** Y36: 5/3/1: carga máxima de treino (TM, kg); o treino abre com as séries da semana do ciclo. */
+  tm?: number | undefined;
+  /** Y36: desde quando a TM vale (o ciclo conta os treinos a partir daqui). */
+  tmSince?: DateKey | undefined;
   /** Y34: a última série normal vai até a falha (as repetições ficam livres; a carga segue a progressão). */
   toFailure?: true | undefined;
   /** Séries de aquecimento com que o exercício começa (metade da carga, 10 reps). */

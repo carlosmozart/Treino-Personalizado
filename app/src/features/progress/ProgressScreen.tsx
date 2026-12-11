@@ -31,6 +31,8 @@ import { ActivityButton, ActivityItem } from './ActivitySheet';
 import { activitiesByMonth } from '../../domain/activities';
 import { CopyTextButton } from './CopyTextButton';
 import { ShareImageButton } from './ShareImageButton';
+import { RecoveryCard } from './RecoveryCard';
+import { LiftBalanceCard } from './LiftBalanceCard';
 import { WorkoutMoreActions } from './WorkoutMoreActions';
 import { formatNumber, plural, shortDate } from '../../ui/format';
 import { ProtocolView } from '../protocol/ProtocolView';
@@ -99,7 +101,9 @@ function Stats() {
     desafios: <ChallengesCard />,
     series: <WeeklySetsCard />,
     exercicio: <ExerciseProgressCard />,
-    grupos: <GroupsCard />
+    grupos: <GroupsCard />,
+    recuperacao: <RecoveryCard />,
+    equilibrio: <LiftBalanceCard />
   };
   const hidden = layout.hidden.length;
   return (

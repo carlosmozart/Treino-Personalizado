@@ -50,6 +50,8 @@ export interface SessionExercise {
   swappedFrom?: string;
   /** M17: mesma marca nos vizinhos = superset. */
   superset?: string;
+  /** M48: veio de outro dia do plano, juntado a este treino (o slotId é desse dia). */
+  fromDay?: DayKey;
   /** Y33: pausa antes do próximo exercício do superset, em segundos. */
   supersetRest?: number;
   /** Sugestão da progressão automática que preencheu as séries (M12), com o porquê. */
@@ -88,4 +90,6 @@ export interface ActiveSession {
   preview?: true;
   /** W4: salvo sozinho (vai para o treino salvo, para poder reabrir). */
   autoFinished?: true;
+  /** M48: outros dias do plano juntados a este treino. */
+  joined?: DayKey[];
 }

@@ -13,13 +13,14 @@ import { isCompound, warmupConfig, warmupRamp } from './warmup';
 import { snapStack } from './stack';
 import { type SessionSet, type SessionExercise, type ActiveSession } from './session-types';
 import { applyFinisher } from './finisher';
+import { weekText, wendlerPosition, wendlerSets } from './wendler';
 
 export const round1 = (n: number) => Math.round(n * 10) / 10;
 /** Carga em centésimos (41,25 kg existe com anilhas de 1,25). */
 export const roundKg = (n: number) => Math.round(n * 100) / 100;
 export const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
-export type PlanTarget = Pick<PlanExercise, 'sets' | 'reps' | 'weight' | 'seconds' | 'repMin' | 'repMax' | 'increment' | 'lockWeight' | 'stack' | 'finisher' | 'toFailure'> & { linear?: boolean };
+export type PlanTarget = Pick<PlanExercise, 'sets' | 'reps' | 'weight' | 'seconds' | 'repMin' | 'repMax' | 'increment' | 'lockWeight' | 'stack' | 'finisher' | 'toFailure' | 'tm' | 'tmSince' | 'increment'> & { linear?: boolean };
 
 /**
  * Séries iniciais de um exercício, conforme a fonte escolhida (M13):
@@ -60,6 +61,14 @@ export function initialSets(data: AppData, name: string, mode: ExerciseMode, pla
   if (source === 'plan' && plan) {
     weight = plan.weight;
     if (mode === 'reps') reps = planReps ?? reps;
+  }
+  // Y36: 5/3/1: as séries da semana do ciclo, calculadas da TM; a progressão é a do método
+  if (plan?.tm && mode === 'reps') {
+    const { week, cycle } = wendlerPosition(data.workouts, name, plan.tmSince ?? '0000-00-00', date);
+    const sets = wendlerSets(plan.tm, week, plan.increment && plan.increment > 0 ? plan.increment : 2.5);
+    const top = sets[sets.length - 1]!;
+    const reason = `5/3/1 · semana ${week} (${weekText(week)}) · TM ${String(plan.tm).replace('.', ',')} kg${cycle ? ` · ciclo ${cycle + 1}` : ''}`;
+    return { sets, progression: { kind: 'keep', weight: top.weight, reps: top.reps, reason } };
   }
   // carga travada: a do plano (ou, sem ela, a da última vez), e a progressão não sugere subir
   if (plan?.lockWeight) {
