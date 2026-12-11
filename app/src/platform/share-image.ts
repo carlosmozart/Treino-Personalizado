@@ -1,4 +1,4 @@
-// S9: compartilhar uma imagem. No APK pelo plugin nativo ShareImage (o WebView não tem a folha de
+// S9: compartilhar uma imagem (V18: ou o PDF do plano). No APK pelo plugin nativo ShareImage (o WebView não tem a folha de
 // compartilhamento do navegador); no navegador pela Web Share API quando ela aceita arquivos, senão
 // baixando o PNG. Nada sai do aparelho sem a pessoa escolher o app de destino.
 import { isNative } from './platform';

@@ -54,7 +54,8 @@ export function finishWorkout(data: AppData, session: ActiveSession, now: Date):
 
   const { complete } = sessionProgress(session);
   // um treino finalizado de um dia passado (sessão esquecida aberta) faz check-in daquele dia
-  draft.checkins[workout.date] = { dayKey: session.dayKey };
+  // Y37: o segundo treino do dia não troca o dia da presença (fica a do primeiro)
+  if (!draft.checkins[workout.date]?.dayKey) draft.checkins[workout.date] = { dayKey: session.dayKey };
   touch(draft, key.checkin(workout.date), now);
   grantCheckin(draft, workout.date, complete, now, events);
   return { kind: 'saved', data: draft, events, workout, full: complete };

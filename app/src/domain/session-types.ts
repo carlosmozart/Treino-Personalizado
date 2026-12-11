@@ -52,6 +52,8 @@ export interface SessionExercise {
   superset?: string;
   /** M48: veio de outro dia do plano, juntado a este treino (o slotId é desse dia). */
   fromDay?: DayKey;
+  /** M48: e de outro plano (ausente = o plano do treino). */
+  fromPlan?: string;
   /** Y33: pausa antes do próximo exercício do superset, em segundos. */
   supersetRest?: number;
   /** Sugestão da progressão automática que preencheu as séries (M12), com o porquê. */
@@ -91,5 +93,5 @@ export interface ActiveSession {
   /** W4: salvo sozinho (vai para o treino salvo, para poder reabrir). */
   autoFinished?: true;
   /** M48: outros dias do plano juntados a este treino. */
-  joined?: DayKey[];
+  joined?: string[];
 }

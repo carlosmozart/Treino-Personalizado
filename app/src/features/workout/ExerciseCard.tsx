@@ -106,13 +106,14 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
   // o descanso pode ir para o plano quando o exercício é o do plano (não trocado nem acrescentado)
   // M48: exercício de um dia juntado fica ligado ao dia dele
   const slotDay = ex.fromDay ?? session.dayKey;
-  const planSlot = data?.plans[session.planId]?.days[slotDay]?.exercises.find(p => p.id === ex.slotId);
+  const slotPlan = ex.fromPlan ?? session.planId;
+  const planSlot = data?.plans[slotPlan]?.days[slotDay]?.exercises.find(p => p.id === ex.slotId);
   const canSavePlan = !!planSlot && !ex.swappedFrom;
   // pergunta "Salvar no plano?" depois de mudar séries, aquecimento ou reps fora da faixa
   const [ask, setAsk] = useState<{ text: string; save: () => void } | null>(null);
   const [removing, setRemoving] = useState(false);
   const savePlan = (patch: Partial<PlanExercise>) => {
-    if (planSlot) run((d, now) => editPlan(d, session.planId, p => updateExercise(p, slotDay, planSlot.id, patch), now));
+    if (planSlot) run((d, now) => editPlan(d, slotPlan, p => updateExercise(p, slotDay, planSlot.id, patch), now));
   };
   const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   /** Aplica a mudança e, se o exercício é o do plano, pergunta se ela vale para o plano também. */
@@ -137,7 +138,7 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
     setAsk({
       text: `Trocar ${slot.name} por ${name.trim()} no plano também?`,
       save: () => {
-        run((d, now) => editPlan(d, session.planId, p => swapInPlan(p, slotDay, slot.id, name, d), now));
+        run((d, now) => editPlan(d, slotPlan, p => swapInPlan(p, slotDay, slot.id, name, d), now));
         // agora o exercício é o do plano: as próximas mudanças voltam a perguntar se vão para o plano
         update(s => ({ ...s, exercises: s.exercises.map((e, k) => {
           if (k !== index) return e;
@@ -179,7 +180,7 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
   };
   const saveRest = (seconds: number | undefined, toPlan: boolean) => {
     update(s => setExerciseRest(s, index, seconds));
-    if (toPlan && planSlot) run((d, now) => editPlan(d, session.planId, p => setPlanExerciseRest(p, slotDay, planSlot.id, seconds), now));
+    if (toPlan && planSlot) run((d, now) => editPlan(d, slotPlan, p => setPlanExerciseRest(p, slotDay, planSlot.id, seconds), now));
   };
   const block = supersetBlock(session.exercises, index);
   // S6 + openGym 1.4.1: a busca põe primeiro o que você já fez (e acha nomes digitados à mão)
@@ -479,7 +480,7 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
           setRemoving(false);
           const slot = planSlot;
           update(s => removeExerciseFromSession(s, index));
-          if (slot) run((d, now) => editPlan(d, session.planId, p => removePlanExercise(p, slotDay, slot.id), now));
+          if (slot) run((d, now) => editPlan(d, slotPlan, p => removePlanExercise(p, slotDay, slot.id), now));
         }}><Icon name="lixo" />Do treino e do plano</SheetAction>
       </Sheet>
       <RestSheet open={restOpen} title={ex.name} seconds={ex.restSeconds} fallback={defaultRest} toPlan={canSavePlan}

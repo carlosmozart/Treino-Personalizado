@@ -37,6 +37,8 @@ export interface WorkoutSet {
 export interface WorkoutEntry {
   /** M48: o dia do plano do `slot`, quando é outro que não o do treino (dia juntado). */
   slotDay?: DayKey;
+  /** M48: o plano do `slot`, quando é outro que não o do treino. */
+  slotPlan?: string;
   /** Identidade do exercício: nome normalizado (ver normalizeExerciseName). */
   key: string;
   name: string;
@@ -146,6 +148,8 @@ export interface PlanDay {
   exercises: PlanExercise[];
   /** Y28: observação do treino inteiro ("descanso rigoroso"), mostrada no topo do treino; até 1000 letras. */
   note?: string;
+  /** Y37: segundo treino fixo do dia (outro treino do plano, feito depois deste, no mesmo dia). */
+  second?: DayKey | undefined;
 }
 
 /** Y28: tamanho máximo da observação do treino. */

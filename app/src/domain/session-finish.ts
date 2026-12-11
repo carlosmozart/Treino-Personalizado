@@ -64,7 +64,7 @@ export function sessionToWorkout(s: ActiveSession, now: Date): Workout | null {
   // T13: "Adicionar exercício" num treino do plano (no treino livre tudo é acrescentado)
   const added = (ex: SessionExercise) => !!s.planId && ex.slotId.startsWith(EXTRA_PREFIX);
   // Y26: de qual exercício do plano veio (no treino livre e nos acrescentados, de nenhum)
-  const slot = (ex: SessionExercise) => (s.planId && ex.slotId && !added(ex) ? { slot: ex.slotId, ...(ex.fromDay && ex.fromDay !== s.dayKey ? { slotDay: ex.fromDay } : {}) } : {});
+  const slot = (ex: SessionExercise) => (s.planId && ex.slotId && !added(ex) ? { slot: ex.slotId, ...(ex.fromDay && (ex.fromDay !== s.dayKey || ex.fromPlan) ? { slotDay: ex.fromDay } : {}), ...(ex.fromPlan && ex.fromPlan !== s.planId ? { slotPlan: ex.fromPlan } : {}) } : {});
   const entries: WorkoutEntry[] = [];
   for (const ex of s.exercises) {
     const note = ex.note.trim();

@@ -86,8 +86,8 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'editar-dia', area: 'plano', title: 'Editar os exercícios de um dia',
     where: 'Plano › cartão do dia',
-    what: 'Toque num exercício para mudar séries, repetições, carga e descanso, e para fazer as últimas séries em drop-set ou rest-pause ou a última "até a falha", e para ligar o 5/3/1 pela carga máxima de treino (TM). "Adicionar exercício" no fim do dia busca na biblioteca. No lápis do dia fica a "Observação do treino", que aparece no topo quando o treino começa.',
-    keywords: 'séries repetições carga descanso adicionar drop rest pause técnica observação nota falha amrap 531 wendler tm', go: { tab: 'plano', anchor: 'dias' }
+    what: 'Toque num exercício para mudar séries, repetições, carga e descanso, e para fazer as últimas séries em drop-set ou rest-pause ou a última "até a falha", e para ligar o 5/3/1 pela carga máxima de treino (TM). "Adicionar exercício" no fim do dia busca na biblioteca. No lápis do dia fica a "Observação do treino", que aparece no topo quando o treino começa, e o "Segundo treino no mesmo dia", que o Início oferece depois do primeiro.',
+    keywords: 'séries repetições carga descanso adicionar drop rest pause técnica observação nota falha amrap 531 wendler tm segundo treino dois por dia', go: { tab: 'plano', anchor: 'dias' }
   },
   {
     id: 'biblioteca', area: 'plano', title: 'Biblioteca de exercícios',
@@ -128,15 +128,15 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'compartilhar-plano', area: 'plano', title: 'Compartilhar o plano',
     where: 'Plano › Planos › Compartilhar este plano (arquivo)',
-    what: 'Gera um arquivo só com o plano, sem nenhum dado pessoal, para mandar a outra pessoa. Quem recebe usa "Importar plano de um arquivo", no mesmo lugar.',
-    keywords: 'enviar arquivo amigo personal', go: { tab: 'plano', anchor: 'planos' }
+    what: 'Gera um arquivo só com o plano, sem nenhum dado pessoal, para mandar a outra pessoa. Quem recebe usa "Importar plano de um arquivo", no mesmo lugar, e escolhe: como um plano novo ou juntando ao plano atual (os treinos do arquivo entram nos dias vazios e, nos outros, os exercícios que faltam vão para o fim). "Plano em PDF, com as figuras" faz o plano para imprimir ou mandar.',
+    keywords: 'enviar arquivo amigo personal importar juntar mesclar pdf imprimir papel', go: { tab: 'plano', anchor: 'planos' }
   },
 
   // ---------- Treino ----------
   {
     id: 'comecar', area: 'treino', title: 'Começar um treino',
     where: 'Treino › escolha o dia (ou Início › Começar)',
-    what: 'Abre o treino do plano. Embaixo dos dias: "Montar o treino de hoje pelos grupos" e "Treino livre, sem seguir o plano". Com o treino aberto, "Trocar ou cancelar treino" também junta outro dia do plano no fim (ex.: o de abdômen), e cada exercício continua ligado ao seu dia.',
+    what: 'Abre o treino do plano. Embaixo dos dias: "Montar o treino de hoje pelos grupos" e "Treino livre, sem seguir o plano". Com o treino aberto, "Trocar ou cancelar treino" também junta outro dia do plano, ou de outro plano, no fim (ex.: o de abdômen), e cada exercício continua ligado ao seu dia.',
     keywords: 'iniciar livre juntar combinar abdômen', go: { tab: 'treino' }
   },
   {

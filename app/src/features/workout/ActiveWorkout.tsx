@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { DAY_KEYS } from '../../domain/ai-plan';
-import { activeMs, isExerciseDone, joinDay, nextOpenExercise, pauseSession, resumeSession, sessionProgress, sessionToWorkout, type ActiveSession } from '../../domain/session';
+import { activeMs, isExerciseDone, joinDay, joinKey, nextOpenExercise, pauseSession, resumeSession, sessionProgress, sessionToWorkout, type ActiveSession } from '../../domain/session';
 import { LeftoversNotice, WorkoutPreview } from './WorkoutExtras';
 import { HoldBar, nextHoldSet, startHold } from './HoldTimer';
 import { workoutVolume } from '../../domain/workouts';
@@ -14,6 +14,7 @@ import { IDLE_SCREEN_MS, useIdle } from '../../hooks/use-idle';
 import { useAppStore } from '../../store';
 import { Sheet } from '../../ui/Sheet';
 import { dayTitle, formatClock, formatNumber, plural, shortDate } from '../../ui/format';
+import { rotationTitle } from '../../domain/rotation';
 import { ExerciseCard } from './ExerciseCard';
 import { useRestStore } from './rest-store';
 import { useWorkoutUi } from './workout-ui';
@@ -230,10 +231,14 @@ function SwitchSheet({ open, onClose, session }: { open: boolean; onClose: () =>
   // M48: juntar outro dia do plano a este treino (ex.: + abdômen), sem perder o que já foi feito
   const update = useAppStore(s => s.updateSession);
   const data = useAppStore(s => s.data);
-  const joinable = days.filter(k => !session.joined?.includes(k));
-  const join = (key: (typeof DAY_KEYS)[number]) => {
+  const joinable = days.filter(k => !session.joined?.includes(joinKey(session.planId, k)));
+  // os dias de outros planos também (ex.: o treino de abdômen de um plano à parte)
+  const others = data && session.planId ? Object.values(data.plans).filter(p => p.id !== session.planId).flatMap(p =>
+    DAY_KEYS.filter(k => p.days[k].exercises.length > 0 && !session.joined?.includes(joinKey(p.id, k)))
+      .map(k => ({ plan: p, key: k, title: p.rotation ? rotationTitle(p, k) : dayTitle(p.days[k], k).title }))) : [];
+  const join = (key: (typeof DAY_KEYS)[number], planId = session.planId) => {
     if (!data) return;
-    update(s => joinDay(s, data, key));
+    update(s => joinDay(s, data, key, planId));
     close();
   };
   return (
@@ -269,6 +274,22 @@ function SwitchSheet({ open, onClose, session }: { open: boolean; onClose: () =>
                 </li>
               );
             })}
+          </ul>
+        </>
+      )}
+      {others.length > 0 && (
+        <>
+          <p className="px-1 pb-2 pt-4 text-sm font-semibold text-muted">Juntar um treino de outro plano</p>
+          <ul className="space-y-2">
+            {others.map(o => (
+              <li key={`${o.plan.id}-${o.key}`}>
+                <button type="button" onClick={() => join(o.key, o.plan.id)} aria-label={`Juntar ${o.title}, do plano ${o.plan.name}`}
+                  className="w-full rounded-xl border border-line px-3 py-3 text-left">
+                  <span className="block font-semibold">+ {o.title}</span>
+                  <span className="text-sm text-muted">{o.plan.name} · {plural(o.plan.days[o.key].exercises.length, 'exercício', 'exercícios')}</span>
+                </button>
+              </li>
+            ))}
           </ul>
         </>
       )}

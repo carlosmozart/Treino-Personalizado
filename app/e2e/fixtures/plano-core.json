@@ -1,0 +1,89 @@
+{
+  "kind": "treino-personalizado/plano",
+  "version": 1,
+  "plan": {
+    "name": "Core",
+    "description": "",
+    "trainingTime": "",
+    "days": {
+      "SEG": {
+        "name": "Segunda: Abdômen",
+        "focus": "core",
+        "optional": false,
+        "exercises": [
+          {
+            "name": "Prancha",
+            "mode": "time",
+            "sets": 3,
+            "reps": 12,
+            "weight": 0,
+            "minutes": 0,
+            "km": 0,
+            "optional": false,
+            "alternatives": [],
+            "seconds": 45
+          },
+          {
+            "name": "Abdominal Supra",
+            "mode": "reps",
+            "sets": 3,
+            "reps": 12,
+            "weight": 0,
+            "minutes": 0,
+            "km": 0,
+            "optional": false,
+            "alternatives": []
+          }
+        ]
+      },
+      "TER": {
+        "name": "",
+        "focus": "",
+        "optional": false,
+        "exercises": []
+      },
+      "QUA": {
+        "name": "",
+        "focus": "",
+        "optional": false,
+        "exercises": []
+      },
+      "QUI": {
+        "name": "",
+        "focus": "",
+        "optional": false,
+        "exercises": []
+      },
+      "SEX": {
+        "name": "",
+        "focus": "",
+        "optional": false,
+        "exercises": []
+      },
+      "SAB": {
+        "name": "Sábado: Cardio",
+        "focus": "",
+        "optional": false,
+        "exercises": [
+          {
+            "name": "Esteira",
+            "mode": "cardio",
+            "sets": 3,
+            "reps": 12,
+            "weight": 0,
+            "minutes": 20,
+            "km": 0,
+            "optional": false,
+            "alternatives": []
+          }
+        ]
+      },
+      "DOM": {
+        "name": "",
+        "focus": "",
+        "optional": false,
+        "exercises": []
+      }
+    }
+  }
+}

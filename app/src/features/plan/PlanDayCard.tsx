@@ -1,7 +1,7 @@
 // O cartão de um dia (ou de um treino da rotação) no Plano. Saiu de PlanScreen.tsx (X13).
 import { collapseKey, type CollapsedDays } from './plan-collapse';
 import { useState } from 'react';
-import { type DayKey } from '../../domain/ai-plan';
+import { DAY_KEYS, type DayKey } from '../../domain/ai-plan';
 import { newId } from '../../domain/ids';
 import { DAY_FULL_NAMES, DAY_NOTE_MAX, MAX_EXERCISES_PER_DAY, type Plan, type PlanExercise } from '../../domain/model';
 import { addAlternative, addExercise, duplicateExercise, insertExercise, clearDay, isPlannedEmpty, moveExercise, newPlanExercise, optionalHint, removeAlternative, removeExercise, setPlanExerciseRest, updateDay, updateExercise } from '../../domain/plan-edit';
@@ -65,6 +65,7 @@ export function DayCard({ plan, dayKey, today, edit, rotation, collapsed }: { pl
     setRemoved(null);
   };
   const full = day.exercises.length >= MAX_EXERCISES_PER_DAY;
+  const secondOptions = DAY_KEYS.filter(k => k !== dayKey && plan.days[k].exercises.length > 0);
   // na rotação o espaço é "Treino B" (vazio: "Treino novo"), não o dia da semana
   const slotName = rotation ? (rotation.letter ? `Treino ${rotation.letter}` : rotation.next ? `Treino ${rotation.next}` : 'Treino novo') : DAY_FULL_NAMES[dayKey];
   const tags = [slotName, today ? 'Hoje' : '', optional && !rest && !rotation ? 'Opcional' : ''].filter(Boolean).join(' · ');
@@ -85,6 +86,9 @@ export function DayCard({ plan, dayKey, today, edit, rotation, collapsed }: { pl
               : title.replace(new RegExp(`^${DAY_FULL_NAMES[dayKey]}:\\s*`, 'i'), '') || title}
           </h2>
           {!rest && day.focus && <p className="text-sm text-muted">{day.focus}</p>}
+          {!rest && day.second && plan.days[day.second]?.exercises.length > 0 && (
+            <p className="text-sm text-muted">Depois, no mesmo dia: {rotation ? rotationTitle(plan, day.second) : dayTitle(plan.days[day.second], day.second).title}</p>
+          )}
           {!rest && day.note?.trim() && <p className="line-clamp-1 text-sm italic text-muted">✎ {day.note.trim()}</p>}
           {folded && <p className="text-sm text-muted" data-testid="treino-recolhido">{plural(day.exercises.length, 'exercício', 'exercícios')}</p>}
           {waiting && <p className="text-sm text-muted">{rotation ? 'Adicione exercícios para criar este treino.' : 'Ainda sem exercícios.'}</p>}
@@ -173,6 +177,17 @@ export function DayCard({ plan, dayKey, today, edit, rotation, collapsed }: { pl
           <span className="font-semibold">Dia opcional</span>
         </label>
         <p className="text-sm text-muted">{optionalHint(day.optional)}</p>
+        {/* Y37: segundo treino fixo no mesmo dia (de manhã e de tarde, ou o do dia e um de abdômen) */}
+        {!rest && secondOptions.length > 0 && (
+          <label className="mt-3 block text-sm font-semibold text-muted">Segundo treino no mesmo dia
+            <select value={day.second ?? ''} onChange={e => edit(p => updateDay(p, dayKey, { second: (e.target.value || undefined) as DayKey | undefined }))}
+              className="mt-1 h-12 w-full rounded-xl border border-line bg-surface-2 px-3 text-base text-ink">
+              <option value="">Nenhum</option>
+              {secondOptions.map(k => <option key={k} value={k}>{rotation ? rotationTitle(plan, k) : dayTitle(plan.days[k], k).title}</option>)}
+            </select>
+            <span className="mt-1 block font-normal">Depois deste, o Início oferece começar o segundo. Cada um fica separado no histórico.</span>
+          </label>
+        )}
         {!rest && (
           <div className="mt-3">
             <SheetAction tone="danger" onClick={() => {

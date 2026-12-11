@@ -40,7 +40,7 @@ export function planChanges(plan: Plan | undefined, w: Workout): PlanChange[] {
   const done = new Set<string>();
   for (const e of w.entries) {
     // M48: exercício de um dia juntado fica com o plano dele (não entra nas diferenças deste dia)
-    if (!e.slot || e.added || (e.slotDay && e.slotDay !== w.dayKey)) continue;
+    if (!e.slot || e.added || e.slotPlan || (e.slotDay && e.slotDay !== w.dayKey)) continue;
     const ex = day.exercises.find(x => x.id === e.slot);
     if (!ex) continue;
     done.add(ex.id);

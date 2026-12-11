@@ -32,7 +32,7 @@ import { isDeloadDate, setDeloadWeek } from '../../domain/deload';
 import { DeloadSuggestionCard } from './DeloadSuggestionCard';
 import { toDateKey } from '../../domain/dates';
 import { PlanChooser, type ChooserMode } from '../plan/PlanChooser';
-import { formatNumber, plural, shortDate } from '../../ui/format';
+import { dayTitle, formatNumber, plural, shortDate } from '../../ui/format';
 import { DAY_FULL_NAMES, trainingDaysPerWeek } from '../../domain/model';
 
 // Z1: o cartão das doses (e a lógica do protocolo) só baixa com a seção ligada
@@ -262,6 +262,13 @@ function TodayCard({ card, onChoose }: { card: ReturnType<typeof todayCard>; onC
   const dayExercises = data.activePlanId ? data.plans[data.activePlanId]?.days[card.dayKey]?.exercises ?? [] : [];
   const groups = [...new Set(dayExercises.map(e => groupOf(e.name, data.settings.customExercises)).filter((g): g is string => !!g))];
   const tip = checkedIn ? null : recoveryTip(muscleRecovery(data, new Date()), groups, new Date());
+  // Y37: o segundo treino fixo do dia (no plano); depois do primeiro, ele vira o botão principal
+  const plan = data.activePlanId ? data.plans[data.activePlanId] : undefined;
+  const todayKey = toDateKey(new Date());
+  const doneDay = (checkedIn && data.checkins[todayKey]?.dayKey) || card.dayKey;
+  const secondKey = plan?.days[doneDay]?.second;
+  const second = plan && secondKey && plan.days[secondKey]?.exercises.length ? { key: secondKey, title: dayTitle(plan.days[secondKey], secondKey).title } : null;
+  const secondDone = !!second && data.workouts.some(w => w.date === todayKey && w.planId === plan?.id && w.dayKey === second.key);
   return (
     <section className={`rounded-2xl border bg-surface p-4 ${checkedIn ? 'border-success/60' : 'border-primary'}`}>
       <p className="text-xs font-semibold text-muted">
@@ -271,15 +278,22 @@ function TodayCard({ card, onChoose }: { card: ReturnType<typeof todayCard>; onC
       </p>
       <h2 className="text-lg font-bold leading-snug">{card.title}</h2>
       <p className="text-sm text-muted">{plural(card.exercises, 'exercício', 'exercícios')}{card.focus ? ` · ${card.focus}` : ''}</p>
+      {second && !checkedIn && <p className="text-sm text-muted">Depois, no mesmo dia: {second.title}</p>}
       {tip && <p data-testid="dica-recuperacao" className="mt-2 rounded-xl bg-warning/10 px-3 py-2 text-sm text-ink">{tip}</p>}
       {checkedIn && (
         <>
-          <p className="mt-3 font-semibold text-success">Treino de hoje feito.{card.rotation ? ' Este é o próximo da rotação.' : ''}</p>
+          <p className="mt-3 font-semibold text-success">Treino de hoje feito.{card.rotation ? ' Este é o próximo da rotação.' : ''}{secondDone ? ` ${second!.title} também.` : ''}</p>
+          {second && !secondDone && (
+            <button type="button" onClick={() => { askRestAlarmPermission(); if (plan && start(plan.id, second.key)) setTab('treino'); }}
+              className="mt-3 h-12 w-full rounded-xl bg-primary text-base font-bold text-white">
+              Começar o segundo treino: {second.title}
+            </button>
+          )}
           {/* Y37: mais um treino do plano no mesmo dia */}
           <button type="button" onClick={() => setAnother(true)} className="mt-2 h-11 w-full rounded-xl bg-surface-2 text-sm font-semibold">
             Fazer mais um treino hoje
           </button>
-          <AnotherWorkoutSheet open={another} done={card.dayKey} onClose={() => setAnother(false)} />
+          <AnotherWorkoutSheet open={another} done={doneDay} onClose={() => setAnother(false)} />
         </>
       )}
       {checkedIn ? null : (

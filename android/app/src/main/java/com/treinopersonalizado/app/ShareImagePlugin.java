@@ -13,7 +13,8 @@ import java.io.File;
 import java.io.FileOutputStream;
 
 /**
- * Compartilha uma imagem PNG (S9: o treino como imagem) pela folha de compartilhamento do Android.
+ * Compartilha uma imagem PNG (S9: o treino como imagem) ou um PDF (V18: o plano para imprimir) pela
+ * folha de compartilhamento do Android.
  * O WebView não tem a Web Share API. A imagem vai para uma pasta própria no cache do app, exposta
  * só ao app escolhido pela pessoa (FileProvider com permissão de leitura temporária), e a anterior
  * é apagada a cada novo compartilhamento.
@@ -32,7 +33,7 @@ public class ShareImagePlugin extends Plugin {
             call.reject("Imagem vazia ou grande demais.", "BAD_CONTENT");
             return;
         }
-        if (!fileName.matches("[A-Za-z0-9._-]{1,120}\\.png")) {
+        if (!fileName.matches("[A-Za-z0-9._-]{1,120}\\.(png|pdf)")) {
             call.reject("Nome de arquivo inválido.", "BAD_NAME");
             return;
         }
@@ -48,7 +49,7 @@ public class ShareImagePlugin extends Plugin {
             }
             Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", file);
             Intent send = new Intent(Intent.ACTION_SEND);
-            send.setType("image/png");
+            send.setType(fileName.endsWith(".pdf") ? "application/pdf" : "image/png");
             send.putExtra(Intent.EXTRA_STREAM, uri);
             send.setClipData(ClipData.newRawUri(title, uri));
             send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);

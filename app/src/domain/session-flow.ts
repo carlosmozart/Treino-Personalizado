@@ -109,30 +109,36 @@ export function startFromPreview(s: ActiveSession, now: Date): ActiveSession {
   return { ...rest, startedAt: now.toISOString(), lastActivityAt: now.toISOString() };
 }
 
+/** M48: marca de um dia juntado ("plano:dia"), para não juntar o mesmo duas vezes. */
+export const joinKey = (planId: string, dayKey: DayKey) => `${planId}:${dayKey}`;
+
 /** M48: no máximo tantos exercícios num treino com dias juntados. */
 export const MAX_JOINED_EXERCISES = 30;
 
 /**
  * M48: junta os exercícios de outro dia do plano no fim do treino (ex.: o treino do dia mais o de
  * abdômen). Cada um continua ligado ao seu dia: "Salvar no plano", trocar e o resto mexem nele.
- * Os que já estão no treino ficam de fora; os supersets do outro dia ganham marca própria.
+ * Os que já estão no treino ficam de fora; os supersets do outro dia ganham marca própria. O dia
+ * pode ser de outro plano (o exercício guarda o plano também).
  */
-export function joinDay(s: ActiveSession, data: AppData, dayKey: DayKey): ActiveSession {
-  const plan = data.plans[s.planId];
+export function joinDay(s: ActiveSession, data: AppData, dayKey: DayKey, planId: string = s.planId): ActiveSession {
+  const plan = data.plans[planId];
   const day = plan?.days[dayKey];
-  if (!plan || !day || dayKey === s.dayKey || s.joined?.includes(dayKey)) return s;
+  const other = planId !== s.planId;
+  const mark = joinKey(planId, dayKey);
+  if (!s.planId || !plan || !day || (!other && dayKey === s.dayKey) || s.joined?.includes(mark)) return s;
   const have = new Set(s.exercises.map(ex => ex.key));
   const linear = plan.progression === 'linear';
   const added = day.exercises
     .filter(p => !have.has(normalizeExerciseName(p.name)))
     .map(p => {
       const ex = fromPlanExercise(data, p, s.date, linear);
-      return { ...ex, fromDay: dayKey, ...(ex.superset ? { superset: `${dayKey}-${ex.superset}` } : {}) };
+      return { ...ex, fromDay: dayKey, ...(other ? { fromPlan: planId } : {}), ...(ex.superset ? { superset: `${mark}-${ex.superset}` } : {}) };
     });
   if (!added.length || s.exercises.length + added.length > MAX_JOINED_EXERCISES) return s;
   // o nome do treino salvo leva os dois: "Segunda: Push A + Abdômen"
   const extra = day.name.replace(/^(segunda|terça|quarta|quinta|sexta|sábado|domingo)(-feira)?:\s*/i, '').trim() || 'outro treino';
-  return { ...s, exercises: [...s.exercises, ...added], joined: [...(s.joined ?? []), dayKey], dayName: `${s.dayName} + ${extra}` };
+  return { ...s, exercises: [...s.exercises, ...added], joined: [...(s.joined ?? []), mark], dayName: `${s.dayName} + ${extra}` };
 }
 
 /**
