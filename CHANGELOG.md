@@ -6,6 +6,20 @@ Todas as mudanças relevantes do app ficam registradas aqui. Ao lançar uma nova
    atualizar o app instalado
 3. Adicione uma entrada aqui, nesse formato
 
+## [3.42.0] - 2026-12-12
+
+- Registrar falta: no cartão de hoje, "Hoje não vou treinar: registrar falta", e no dia da semana (também nos que ainda vêm, como um feriado), com o motivo: doente, feriado, viajando, lesão, trabalho ou outro. A falta não quebra a sequência e o lembrete de treino não toca.
+- O plano aprende com o treino: no resumo, "Diferente do plano" lista o que saiu diferente (séries, repetições, tempo, troca de exercício, o que ficou de fora). Marque o que deve ficar assim e toque em "Levar ao plano"; nada muda sozinho.
+- Recuperação por músculo: um cartão novo no Progresso mostra quanto cada grupo já se recuperou e quando fica pronto, pelo que você treinou e há quantas horas. Se um músculo do treino de hoje ainda se recupera, o Início avisa. É uma estimativa, para orientar.
+- Equilíbrio entre exercícios: outro cartão do Progresso compara supino com remada, agachamento com terra e supino com desenvolvimento, e aponta o lado que ficou para trás.
+- 5/3/1 no plano: ligue no exercício, com a carga máxima de treino (TM) sugerida pelo seu histórico. O treino abre com as séries da semana do ciclo (5/5/5+, 3/3/3+, 5/3/1+ e deload), e a última vai até onde der. Depois de um ciclo, o app oferece subir a TM.
+- Dois treinos no mesmo dia: "Segundo treino no mesmo dia" no lápis do dia do plano, e "Fazer mais um treino hoje" no Início depois do treino feito. Cada um fica separado no histórico.
+- Juntar treinos: com o treino aberto, "Trocar ou cancelar treino" junta outro dia do plano, ou de outro plano, no fim (por exemplo, o de abdômen). Cada exercício continua ligado ao seu dia.
+- Plano em PDF, com a figura de cada exercício, para imprimir ou mandar (Plano → Planos). Ao importar um plano de arquivo, dá para juntar com o seu em vez de criar outro.
+- No exercício do plano: pausa própria entre os exercícios do superset; "Última série até a falha" (sem segurar a progressão); e a observação do treino inteiro no lápis do dia, mostrada no topo quando o treino começa.
+- Progressão pela reserva: com o esforço anotado, série sem reserva (RIR 0) segura a carga, como a falha, e reserva de sobra (RIR 3 ou mais) sobe dois degraus.
+- Rampa de aquecimento própria (Perfil → Carga e progressão), imagem do treino com todas as séries, medidas no Início, exercícios principais fixados na evolução, duplicar exercício na Biblioteca e "+ Registrar treino neste dia" no calendário do Histórico.
+
 ## [3.41.0] - 2026-12-06
 
 - Fotos de progresso: em Progresso → Metas, tire uma foto ou escolha da galeria (frente, lado ou costas), veja por data e compare duas lado a lado ou deslizando, com o mesmo zoom nas duas. As fotos ficam só no celular; dá para compartilhar a comparação.

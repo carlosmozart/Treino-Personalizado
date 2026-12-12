@@ -3,6 +3,18 @@ export interface ReleaseNote { version: string; date: string; items: string[] }
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: '3.42.0',
+    date: '2026-12',
+    items: [
+      'Registrar falta (doente, feriado, viagem) sem quebrar a sequência.',
+      'O plano aprende com o treino: leve ao plano o que saiu diferente.',
+      'Recuperação por músculo, com aviso no treino de hoje.',
+      '5/3/1 no plano e equilíbrio entre os exercícios principais.',
+      'Dois treinos no mesmo dia e juntar treinos (o do dia + abdômen).',
+      'Plano em PDF, com as figuras, para imprimir.'
+    ]
+  },
+  {
     version: '3.41.0',
     date: '2026-12',
     items: [
