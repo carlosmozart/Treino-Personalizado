@@ -6,7 +6,7 @@ import type { Plan } from '../../domain/model';
 import { planChanges } from '../../domain/plan-diff';
 import { mergePlan } from '../../domain/plan-merge';
 import { exportPlan, readPlanFile } from '../../domain/plan-share';
-import { joinDay, sessionToWorkout, startSession } from '../../domain/session';
+import { joinDay, lightenSession, reopenSession, sessionToWorkout, startSession, type ActiveSession } from '../../domain/session';
 import { planExercise, sampleData, samplePlan } from '../../domain/testing';
 import { pdfFromJpegs } from './pdf-writer';
 import { planPrintDays, prescription } from './plan-print';
@@ -122,5 +122,41 @@ describe('M48: juntar um dia de outro plano', () => {
     const w = sessionToWorkout(done, new Date(2026, 11, 7, 19))!;
     expect(w.entries[2]).toMatchObject({ slot: 'e1', slotDay: 'SEG', slotPlan: 'p2' });
     expect(planChanges(data.plans.p1!, w).some(c => 'name' in c && c.name === 'Prancha')).toBe(false);
+  });
+});
+
+describe('revisão antes da 3.42.0', () => {
+  const core = samplePlan(() => [planExercise('e1', 'Prancha')]);
+  core.id = 'p2';
+  const data = sampleData({ plans: { p1: samplePlan(), p2: core } });
+  const doneAll = (s: ActiveSession) => ({ ...s, exercises: s.exercises.map(e => ({ ...e, sets: e.sets.map(x => ({ ...x, done: true })) })) });
+
+  it('reabrir um treino com dia juntado de outro plano mantém a ligação e a marca do dia juntado', () => {
+    const s = joinDay(startSession(data, 'p1', 'SEG', new Date(2026, 11, 7, 18), 's1')!, data, 'SEG', 'p2');
+    const w = sessionToWorkout(doneAll(s), new Date(2026, 11, 7, 19))!;
+    const r = reopenSession(data, { ...w, startedAt: '2026-12-07T18:00:00.000Z' }, new Date(2026, 11, 7, 20))!;
+    expect(r.exercises[2]).toMatchObject({ name: 'Prancha', slotId: 'e1', fromDay: 'SEG', fromPlan: 'p2' });
+    expect(r.joined).toEqual(['p2:SEG']);
+    expect(joinDay(r, data, 'SEG', 'p2')).toBe(r);
+  });
+
+  it('no treino mais leve, as séries a menos não viram sugestão para o plano', () => {
+    const plan = samplePlan(() => [planExercise('e1', 'Supino Reto', { sets: 4 })]);
+    const d = sampleData({ plans: { p1: plan } });
+    const s = lightenSession(startSession(d, 'p1', 'SEG', new Date(2026, 11, 7, 18), 's1')!, 'series', d.settings);
+    const w = sessionToWorkout(doneAll(s), new Date(2026, 11, 7, 19))!;
+    expect(w.light).toBe('series');
+    expect(planChanges(plan, w)).toEqual([]);
+    const { light: _light, ...normal } = w;
+    expect(planChanges(plan, normal).map(c => c.kind)).toEqual(['sets']);
+  });
+
+  it('a última série até a falha do plano não impede ver as repetições das outras', () => {
+    const plan = samplePlan(() => [planExercise('e1', 'Supino Reto', { sets: 3, reps: 10, toFailure: true })]);
+    const d = sampleData({ plans: { p1: plan } });
+    const s = startSession(d, 'p1', 'SEG', new Date(2026, 11, 7, 18), 's1')!;
+    const done = { ...s, exercises: s.exercises.map(e => ({ ...e, sets: e.sets.map(x => ({ ...x, done: true, reps: x.amrap ? 15 : 13 })) })) };
+    const w = sessionToWorkout(done, new Date(2026, 11, 7, 19))!;
+    expect(planChanges(plan, w).map(c => [c.kind, 'to' in c ? c.to : null])).toEqual([['reps', '13']]);
   });
 });

@@ -2,7 +2,7 @@
 // tinta escura, para imprimir; a figura de cada exercício é a posição inicial da ilustração.
 import { loadIllustration } from '../../data/illustrations';
 import type { Plan } from '../../domain/model';
-import { fit, fontFamily, wrap } from '../progress/workout-card-image';
+import { fit, fontFamily, wrap } from '../../ui/canvas-text';
 import { pdfFromJpegs, type PdfPage } from './pdf-writer';
 import { planPrintDays, type PrintDay } from './plan-print';
 

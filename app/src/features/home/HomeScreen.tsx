@@ -23,9 +23,6 @@ import { TourInvite } from '../help/Tour';
 import { IosInstallNotice } from './IosInstallNotice';
 import { WeightLogSheet } from './WeightLogSheet';
 import { DayNoteSheet, reasonLabel } from './DayNoteSheet';
-import { AnotherWorkoutSheet } from './AnotherWorkoutSheet';
-import { muscleRecovery, recoveryTip } from '../../domain/recovery';
-import { groupOf } from '../../data/exercise-library';
 import { MoveWorkoutSheet, moveDayLabel } from './MoveWorkoutSheet';
 import { undoMove } from '../../domain/reschedule';
 import { isDeloadDate, setDeloadWeek } from '../../domain/deload';
@@ -36,6 +33,10 @@ import { dayTitle, formatNumber, plural, shortDate } from '../../ui/format';
 import { DAY_FULL_NAMES, trainingDaysPerWeek } from '../../domain/model';
 
 // Z1: o cartão das doses (e a lógica do protocolo) só baixa com a seção ligada
+// V15: a conta da recuperação só baixa quando há treino no histórico
+// Y37: só baixa quando a pessoa abre
+const AnotherWorkoutSheet = lazy(() => import('./AnotherWorkoutSheet').then(m => ({ default: m.AnotherWorkoutSheet })));
+const RecoveryTip = lazy(() => import('./RecoveryTip').then(m => ({ default: m.RecoveryTip })));
 const HomeDoses = lazy(() => import('../protocol/HomeDoses').then(m => ({ default: m.HomeDoses })));
 
 function greeting(now: Date): string {
@@ -259,9 +260,6 @@ function TodayCard({ card, onChoose }: { card: ReturnType<typeof todayCard>; onC
   }
   const checkedIn = card.doneToday;
   // V15: os grupos do treino de hoje que ainda se recuperam de um treino recente
-  const dayExercises = data.activePlanId ? data.plans[data.activePlanId]?.days[card.dayKey]?.exercises ?? [] : [];
-  const groups = [...new Set(dayExercises.map(e => groupOf(e.name, data.settings.customExercises)).filter((g): g is string => !!g))];
-  const tip = checkedIn ? null : recoveryTip(muscleRecovery(data, new Date()), groups, new Date());
   // Y37: o segundo treino fixo do dia (no plano); depois do primeiro, ele vira o botão principal
   const plan = data.activePlanId ? data.plans[data.activePlanId] : undefined;
   const todayKey = toDateKey(new Date());
@@ -279,7 +277,7 @@ function TodayCard({ card, onChoose }: { card: ReturnType<typeof todayCard>; onC
       <h2 className="text-lg font-bold leading-snug">{card.title}</h2>
       <p className="text-sm text-muted">{plural(card.exercises, 'exercício', 'exercícios')}{card.focus ? ` · ${card.focus}` : ''}</p>
       {second && !checkedIn && <p className="text-sm text-muted">Depois, no mesmo dia: {second.title}</p>}
-      {tip && <p data-testid="dica-recuperacao" className="mt-2 rounded-xl bg-warning/10 px-3 py-2 text-sm text-ink">{tip}</p>}
+      {!checkedIn && data.activePlanId && data.workouts.length > 0 && <Suspense fallback={null}><RecoveryTip planId={data.activePlanId} dayKey={card.dayKey} /></Suspense>}
       {checkedIn && (
         <>
           <p className="mt-3 font-semibold text-success">Treino de hoje feito.{card.rotation ? ' Este é o próximo da rotação.' : ''}{secondDone ? ` ${second!.title} também.` : ''}</p>
@@ -293,7 +291,7 @@ function TodayCard({ card, onChoose }: { card: ReturnType<typeof todayCard>; onC
           <button type="button" onClick={() => setAnother(true)} className="mt-2 h-11 w-full rounded-xl bg-surface-2 text-sm font-semibold">
             Fazer mais um treino hoje
           </button>
-          <AnotherWorkoutSheet open={another} done={doneDay} onClose={() => setAnother(false)} />
+          {another && <Suspense fallback={null}><AnotherWorkoutSheet open done={doneDay} onClose={() => setAnother(false)} /></Suspense>}
         </>
       )}
       {checkedIn ? null : (

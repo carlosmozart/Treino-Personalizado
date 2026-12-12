@@ -16,9 +16,13 @@ export function reopenSession(data: AppData, w: Workout, now: Date): ActiveSessi
   if (!w.entries.length || !w.startedAt) return null;
   const planExercises = Object.values(data.plans[w.planId ?? '']?.days ?? {}).flatMap(d => d.exercises);
   const exercises = w.entries.map((entry, i): SessionExercise => {
-    const planEx = planExercises.find(p => normalizeExerciseName(p.name) === entry.key);
+    // Y26/M48: a entrada sabe de qual exercício do plano veio (e de qual dia e plano, se juntado)
+    const fromDay = entry.slotDay ?? w.dayKey;
+    const linked = entry.slot && fromDay ? data.plans[entry.slotPlan ?? w.planId ?? '']?.days[fromDay]?.exercises.find(p => p.id === entry.slot) : undefined;
+    const planEx = linked ?? planExercises.find(p => normalizeExerciseName(p.name) === entry.key);
     const ex: SessionExercise = {
       slotId: planEx?.id ?? `reaberto-${i}`, name: entry.name, key: entry.key, mode: entry.mode, optional: false,
+      ...(linked && entry.slotDay ? { fromDay: entry.slotDay } : {}), ...(linked && entry.slotPlan ? { fromPlan: entry.slotPlan } : {}),
       sets: entry.sets.map(({ reps, weight, kind, failure, amrap, technique, rpe, note }) => ({ reps, weight, kind, done: true, ...(failure ? { failure } : {}), ...(amrap ? { amrap } : {}), ...(technique ? { technique } : {}), ...(rpe ? { rpe } : {}), ...(note ? { note } : {}) })),
       note: entry.note ?? '', alternatives: planEx?.alternatives ?? []
     };
@@ -41,10 +45,13 @@ export function reopenSession(data: AppData, w: Workout, now: Date): ActiveSessi
     if (planEx && !exercises.some(e => e.key === normalizeExerciseName(name))) exercises.push(fromPlanExercise(data, planEx, w.date, linear));
   }
   const ended = Date.parse(w.endedAt ?? w.startedAt);
+  const joined = [...new Set(exercises.filter(e => e.fromDay).map(e => joinKey(e.fromPlan ?? w.planId ?? '', e.fromDay!)))];
   return {
     id: w.id, date: w.date, startedAt: w.startedAt, planId: w.planId ?? '', dayKey: w.dayKey ?? dayKeyOf(now), dayName: w.dayName ?? 'Treino',
     exercises, pausedMs: Math.max(0, now.getTime() - ended), lastActivityAt: now.toISOString(),
-    ...(w.form ? { form: w.form } : {}), ...(w.light ? { light: w.light } : {})
+    ...(w.form ? { form: w.form } : {}), ...(w.light ? { light: w.light } : {}),
+    // M48: os dias juntados continuam marcados (para não juntar de novo)
+    ...(joined.length ? { joined } : {})
   };
 }
 

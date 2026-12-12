@@ -22,7 +22,8 @@ const repsText = (e: Pick<PlanExercise, 'reps' | 'repMin' | 'repMax'>) => (e.rep
 const workSets = (e: WorkoutEntry) => e.sets.filter(s => s.kind === 'work');
 /** O número que todas as séries de trabalho comuns repetiram; sem ser igual em todas, nada. */
 function uniform(e: WorkoutEntry, pick: (s: WorkoutEntry['sets'][number]) => number): number | null {
-  const plain = workSets(e).filter(s => !s.technique);
+  // a série "até a falha" do plano (Y34) e a "+" do 5/3/1 variam de propósito
+  const plain = workSets(e).filter(s => !s.technique && !s.amrap);
   if (!plain.length) return null;
   const v = pick(plain[0]!);
   return plain.every(s => pick(s) === v) ? v : null;
@@ -48,8 +49,9 @@ export function planChanges(plan: Plan | undefined, w: Workout): PlanChange[] {
       out.push({ id: `swap-${ex.id}`, kind: 'swap', slot: ex.id, from: ex.name, to: e.name });
       continue; // trocado: as séries de hoje são de outro exercício
     }
-    // Y36: no 5/3/1 as séries mudam toda semana de propósito
-    if (e.mode === 'cardio' || ex.mode !== e.mode || ex.tm) continue;
+    // Y36: no 5/3/1 as séries mudam toda semana de propósito; no treino mais leve (W2) e na semana
+    // de deload (M32), os números menores são do dia, não do plano
+    if (e.mode === 'cardio' || ex.mode !== e.mode || ex.tm || w.light || w.deload) continue;
     const n = workSets(e).length;
     const sets = n ? setsPatch(ex, n) : null;
     if (sets) out.push({ id: `sets-${ex.id}`, kind: 'sets', slot: ex.id, name: ex.name, from: ex.sets, to: sets.sets });

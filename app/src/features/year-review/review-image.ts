@@ -1,7 +1,7 @@
 // V6: cada tela da retrospectiva vira uma imagem 1080×1920 (9:16, o formato de stories), com o
 // mesmo degradê da tela no app. Fundo fixo, para ficar igual em qualquer tema.
 import type { ReviewSlide } from '../../domain/year-review';
-import { fit, fontFamily, wrap } from '../progress/workout-card-image';
+import { fit, fontFamily, wrap } from '../../ui/canvas-text';
 
 export const STORY_W = 1080;
 export const STORY_H = 1920;

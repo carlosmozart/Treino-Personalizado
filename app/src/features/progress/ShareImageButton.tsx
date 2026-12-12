@@ -5,7 +5,6 @@ import { shareImage } from '../../platform/share-image';
 import { useAppStore } from '../../store';
 import { ACCENTS } from '../../ui/theme';
 import { useVolumeOptions } from '../../hooks/use-volume-options';
-import { workoutCardBlob } from './workout-card-image';
 
 export const APP_NAME = 'Treino Personalizado';
 
@@ -24,6 +23,8 @@ export function ShareImageButton({ w, primary = false, detailed = false }: { w: 
     setStatus('');
     try {
       const accent = ACCENTS.find(a => a.id === accentId)?.hex ?? ACCENTS[0]!.hex;
+      // o desenho da imagem só baixa no toque
+      const { workoutCardBlob } = await import('./workout-card-image');
       const blob = await workoutCardBlob(workoutCard(workouts ?? [w], w, volume), accent, APP_NAME, detailed);
       const result = await shareImage(blob, `treino-${w.date}${detailed ? '-series' : ''}.png`, w.dayName?.trim() || 'Treino');
       if (result === 'saved') setStatus('Imagem salva nos downloads.');

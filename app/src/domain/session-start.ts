@@ -20,15 +20,8 @@ export const round1 = (n: number) => Math.round(n * 10) / 10;
 export const roundKg = (n: number) => Math.round(n * 100) / 100;
 export const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
-export type PlanTarget = Pick<PlanExercise, 'sets' | 'reps' | 'weight' | 'seconds' | 'repMin' | 'repMax' | 'increment' | 'lockWeight' | 'stack' | 'finisher' | 'toFailure' | 'tm' | 'tmSince' | 'increment'> & { linear?: boolean };
+export type PlanTarget = Pick<PlanExercise, 'sets' | 'reps' | 'weight' | 'seconds' | 'repMin' | 'repMax' | 'increment' | 'lockWeight' | 'stack' | 'finisher' | 'toFailure' | 'tm' | 'tmSince'> & { linear?: boolean };
 
-/**
- * Séries iniciais de um exercício, conforme a fonte escolhida (M13):
- * - 'auto': sugestão da progressão (M10–M12, docs/dev/progressao.md);
- * - 'last': repetições do plano e carga da última sessão (última série válida);
- * - 'plan': repetições e carga do plano, como estão escritas.
- * Sem histórico, a carga é a do plano em todos os casos.
- */
 /** Y34: marca a última série de trabalho sem técnica como "até a falha" do plano. */
 export function markToFailure(sets: SessionSet[], on: true | undefined): SessionSet[] {
   if (!on) return sets;
@@ -39,6 +32,13 @@ export function markToFailure(sets: SessionSet[], on: true | undefined): Session
   return sets;
 }
 
+/**
+ * Séries iniciais de um exercício, conforme a fonte escolhida (M13):
+ * - 'auto': sugestão da progressão (M10–M12, docs/dev/progressao.md);
+ * - 'last': repetições do plano e carga da última sessão (última série válida);
+ * - 'plan': repetições e carga do plano, como estão escritas.
+ * Sem histórico, a carga é a do plano em todos os casos.
+ */
 export function initialSets(data: AppData, name: string, mode: ExerciseMode, plan: PlanTarget | null, date: DateKey): { sets: SessionSet[]; progression?: Progression } {
   if (mode === 'cardio') return { sets: [] };
   const key = normalizeExerciseName(name);
