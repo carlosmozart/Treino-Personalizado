@@ -5,6 +5,7 @@ import { useAppStore } from '../../store';
 import { NumberField } from '../../ui/NumberField';
 import { weighInJump } from '../../domain/weigh-in-check';
 import { WeighInJumpNotice } from '../home/WeighInJumpNotice';
+import { RecentWeighIns } from '../../ui/RecentWeighIns';
 
 /** M40: com a opção ligada, pede o peso do dia no começo do treino (se ainda não pesou hoje). */
 export function WeighInNotice({ session }: { session: ActiveSession }) {
@@ -30,6 +31,7 @@ export function WeighInNotice({ session }: { session: ActiveSession }) {
           className="h-11 rounded-xl bg-primary px-4 font-bold text-white disabled:opacity-50">Salvar</button>
         <button type="button" onClick={() => setClosed(true)} className="h-11 rounded-xl px-3 font-semibold text-muted">Agora não</button>
       </div>
+      <RecentWeighIns weighIns={data.profile.weighIns} day={session.date} />
       {asking && jump && <WeighInJumpNotice jump={jump} kg={kg} onConfirm={commit} />}
       <button type="button" onClick={() => run((d, now) => updateSettings(d, { weighBeforeWorkout: false }, now))}
         className="mt-1 h-9 text-xs font-semibold text-faint">Não perguntar mais</button>

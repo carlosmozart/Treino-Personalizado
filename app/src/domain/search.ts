@@ -4,7 +4,12 @@ import { normalizeExerciseName } from './text';
 /** Abreviações comuns na academia. */
 const SHORT: Record<string, string> = { db: 'halteres', hbc: 'halteres', bb: 'barra', sl: 'stiff', rdl: 'stiff' };
 
-const words = (s: string) => normalizeExerciseName(s).replace(/[^a-z0-9 ]/g, ' ').split(' ').filter(Boolean);
+/**
+ * Y44: um lado só tem muitos nomes ("um braço", "uma perna", "unipodal", "single arm"); viram todos
+ * "unilateral", na busca e nos nomes, para um achar o outro.
+ */
+const ONE_SIDE = /\b(?:(?:com |de )?(?:um|uma) (?:so )?(?:braco|perna|mao|lado)|unipodal|single(?: arm| leg)?|one(?: arm| leg)|1 (?:braco|perna))\b/g;
+const words = (s: string) => normalizeExerciseName(s).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').replace(ONE_SIDE, 'unilateral').split(' ').filter(Boolean);
 const singular = (w: string) => (w.length > 3 ? w.replace(/(oes|aes)$/, 'ao').replace(/es$/, '').replace(/s$/, '') : w);
 
 function distance(a: string, b: string): number {

@@ -33,7 +33,7 @@ export interface Progression {
   reason: string;
 }
 
-type Target = Pick<PlanExercise, 'sets' | 'reps' | 'weight' | 'repMin' | 'repMax' | 'increment'> & {
+type Target = Pick<PlanExercise, 'sets' | 'reps' | 'weight' | 'repMin' | 'repMax' | 'increment'> & Partial<Pick<PlanExercise, 'backoff'>> & {
   /** M10: progressão linear do plano: reps fixas no topo, a carga sobe a cada treino completo. */
   linear?: boolean;
 };
@@ -85,6 +85,8 @@ export function isBodyweight(name: string): boolean {
 }
 
 /** Y34: falha que não estava no plano (a do plano é o objetivo da série, não sinal de carga pesada). */
+/** "nas 3 séries"; uma só é a principal do back-off (Y40). */
+const inSets = (n: number, backoff: unknown) => (backoff ? 'na série principal' : n === 1 ? 'na série' : `nas ${n} séries`);
 const unplannedFailure = (s: { failure?: true; amrap?: true }) => !!s.failure && !s.amrap;
 
 /** M30: sem carga, a progressão anda nas repetições: todas as séries no alvo pedem uma rep a mais. */
@@ -104,8 +106,9 @@ const kg = (n: number) => `${String(roundKg(n)).replace('.', ',')} kg`;
 
 /** Carga de referência da sessão (última série de trabalho) e as séries feitas com ela. */
 function reference(entry: WorkoutEntry) {
-  // M49: drop-set e rest-pause não entram na referência
-  const sets = straightSets(entry).length ? straightSets(entry) : workSets(entry);
+  // M49: drop-set e rest-pause não entram na referência; Y40: nem os back-off (só a principal decide)
+  const straight = straightSets(entry).filter(s => !s.backoff);
+  const sets = straight.length ? straight : workSets(entry);
   const weight = sets.length ? sets[sets.length - 1]!.weight : 0;
   return { weight, sets, atWeight: sets.filter(s => s.weight === weight) };
 }
@@ -173,7 +176,8 @@ export function suggestProgression(workouts: readonly Workout[], key: string, ta
   if (ref.weight <= 0) return bodyweightProgression(key, ref, max, Math.max(1, target.sets));
   if (isAssisted(key)) return assistedProgression(sessions, ref, target, min, max, date);
   const inc = incrementFor(target, ref.weight);
-  const planned = Math.max(1, target.sets);
+  // Y40: com back-off, só a série principal conta
+  const planned = target.backoff ? 1 : Math.max(1, target.sets);
   // linear: as reps do plano são fixas; na dupla, o treino abre no começo da faixa
   const reps = min;
 
@@ -201,9 +205,9 @@ export function suggestProgression(workouts: readonly Workout[], key: string, ta
     // Y23: com o esforço anotado em todas e reserva de sobra (RIR 3 ou mais), sobe dois degraus
     const efforts = ref.atWeight.map(s => s.rpe);
     if (efforts.every(r => r !== undefined && r <= EASY_RPE)) {
-      return { kind: 'up', weight: roundKg(ref.weight + 2 * inc), reps: min, reason: `+${kg(2 * inc)}: ${max} reps nas ${planned} séries e ainda sobravam 3 ou mais (RIR 3+).` };
+      return { kind: 'up', weight: roundKg(ref.weight + 2 * inc), reps: min, reason: `+${kg(2 * inc)}: ${max} reps ${inSets(planned, target.backoff)} e ainda sobravam 3 ou mais (RIR 3+).` };
     }
-    return { kind: 'up', weight: roundKg(ref.weight + inc), reps: min, reason: `+${kg(inc)}: ${max} reps nas ${planned} séries.` };
+    return { kind: 'up', weight: roundKg(ref.weight + inc), reps: min, reason: `+${kg(inc)}: ${max} reps ${inSets(planned, target.backoff)}.` };
   }
   if (stalled(history, ref.weight, range.min, max, planned)) {
     // a folga de 1e-9 evita que 22,5 / 2,5 = 8,9999… desça um degrau a mais

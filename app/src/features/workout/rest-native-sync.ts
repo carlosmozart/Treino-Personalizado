@@ -13,7 +13,8 @@ export function applyNativeRest(native: NativeRest, now = Date.now()): void {
   const fix = reconcileRest(rest, native, lastSeq, now, useAppStore.getState().session !== null);
   lastSeq = native.seq;
   if (fix.kind === 'set') useRestStore.setState({ endsAt: fix.endsAt, total: fix.total });
-  else if (fix.kind === 'end') rest.finish();
+  // Y38: acabou no aparelho; se o tempo já tinha passado (e não foi um "Pular"), conta o que passou
+  else if (fix.kind === 'end') rest.finish(rest.endsAt !== null && rest.endsAt <= now, now);
   else if (fix.kind === 'adopt') useRestStore.setState({ endsAt: fix.endsAt, total: fix.total, source: null, pausedLeft: null });
   else if (fix.kind === 'hide') void restTimerPlugin()?.hide().catch(() => undefined);
 }

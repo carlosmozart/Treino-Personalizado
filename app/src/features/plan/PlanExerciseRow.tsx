@@ -13,6 +13,8 @@ import { RestSheet, restLabel } from '../../ui/RestSheet';
 import { StackField } from './StackField';
 import { WendlerField } from './WendlerField';
 import { FINISHER_MAX, finisherSummary } from '../../domain/finisher';
+import { backoffText, failureText, repHoldText } from '../../domain/set-schemes';
+import { SetSchemeFields } from './SetSchemeFields';
 
 /** Y33: pausas oferecidas entre os exercícios do superset, em segundos (0 = direto). */
 const SUPERSET_PAUSES = [0, 15, 30, 45, 60, 90] as const;
@@ -29,7 +31,11 @@ export function summary(ex: PlanExercise, defaultRest: number): string {
   const warm = `${ex.warmupSets ? ` · ${ex.warmupSets} aquec.` : ''}${ex.stack?.length ? ' · pilha' : ''}`;
   if (ex.tm) return `5/3/1 · TM ${formatNumber(ex.tm)} kg${rest}`;
   const fin = finisherSummary(ex.sets, ex.finisher);
-  return `${fin.straight} × ${min === max ? max : `${min}–${max}`}${ex.perSide ? ' por lado' : ''}${fin.extra}${ex.toFailure ? ' · última até a falha' : ''}${ex.weight ? ` · ${formatNumber(ex.weight)} kg` : ''}${warm}${rest}`;
+  const range = min === max ? String(max) : `${min}–${max}`;
+  // Y40: "1 × 5 + 2 × 8 a 85%"; Y41: quais vão até a falha; Y42: segurar cada repetição
+  const head = ex.backoff && fin.straight > 1 ? backoffText(fin.straight, range, ex.backoff) : `${fin.straight} × ${range}`;
+  const failure = ex.toFailure ? ` · ${failureText(ex.toFailure, fin.straight)}` : '';
+  return `${head}${ex.perSide ? ' por lado' : ''}${fin.extra}${failure}${ex.repHold ? ` · ${repHoldText(ex.repHold)}` : ''}${ex.weight ? ` · ${formatNumber(ex.weight)} kg` : ''}${warm}${rest}`;
 }
 
 export interface RowProps {
@@ -138,13 +144,8 @@ export function ExerciseRow({ ex, open, first, last, swipe, superset, linkedToNe
           )}
           {/* Y36: 5/3/1 pela carga máxima de treino */}
           {ex.mode === 'reps' && <WendlerField ex={ex} onChange={onChange} />}
-          {/* Y34: a última série normal vai até a falha; a progressão não trava por isso */}
-          {ex.mode === 'reps' && !ex.tm && (
-            <label className="mt-3 flex min-h-11 items-center gap-3">
-              <input type="checkbox" checked={!!ex.toFailure} onChange={e => onChange({ toFailure: e.target.checked ? true : undefined })} className="size-5 accent-[var(--color-primary)]" />
-              <span className="text-sm font-semibold">Última série até a falha</span>
-            </label>
-          )}
+          {/* Y40, Y41 e Y42: back-off, séries até a falha e segurar cada repetição */}
+          {ex.mode === 'reps' && !ex.tm && <SetSchemeFields ex={ex} onChange={onChange} />}
           <label className="flex min-h-11 items-center gap-3">
             <input type="checkbox" checked={ex.optional} onChange={e => onChange({ optional: e.target.checked })} className="size-5 accent-[var(--color-primary)]" />
             <span className="text-sm font-semibold">Exercício opcional</span>

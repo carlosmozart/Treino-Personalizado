@@ -13,6 +13,7 @@ import { isCompound, warmupConfig, warmupRamp } from './warmup';
 import { snapStack } from './stack';
 import { type SessionSet, type SessionExercise, type ActiveSession } from './session-types';
 import { applyFinisher } from './finisher';
+import { applyBackoff, markFailures } from './set-schemes';
 import { weekText, wendlerPosition, wendlerSets } from './wendler';
 
 export const round1 = (n: number) => Math.round(n * 10) / 10;
@@ -20,16 +21,11 @@ export const round1 = (n: number) => Math.round(n * 10) / 10;
 export const roundKg = (n: number) => Math.round(n * 100) / 100;
 export const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
-export type PlanTarget = Pick<PlanExercise, 'sets' | 'reps' | 'weight' | 'seconds' | 'repMin' | 'repMax' | 'increment' | 'lockWeight' | 'stack' | 'finisher' | 'toFailure' | 'tm' | 'tmSince'> & { linear?: boolean };
+export type PlanTarget = Pick<PlanExercise, 'sets' | 'reps' | 'weight' | 'seconds' | 'repMin' | 'repMax' | 'increment' | 'lockWeight' | 'stack' | 'finisher' | 'toFailure' | 'tm' | 'tmSince' | 'backoff'> & { linear?: boolean };
 
-/** Y34: marca a última série de trabalho sem técnica como "até a falha" do plano. */
-export function markToFailure(sets: SessionSet[], on: true | undefined): SessionSet[] {
-  if (!on) return sets;
-  for (let i = sets.length - 1; i >= 0; i--) {
-    const s = sets[i]!;
-    if (s.kind === 'work' && !s.technique) return sets.map((x, j) => (j === i ? { ...x, failure: true, amrap: true } : x));
-  }
-  return sets;
+/** Y34/Y41: marca as séries de trabalho normais que o plano leva até a falha (ver `markFailures`). */
+export function markToFailure(sets: SessionSet[], on: PlanExercise['toFailure']): SessionSet[] {
+  return markFailures(sets, on);
 }
 
 /**
@@ -51,12 +47,16 @@ export function initialSets(data: AppData, name: string, mode: ExerciseMode, pla
   const planReps = plan && mode === 'reps' ? (plan.linear ? repRange(plan).max : repRange(plan).min) : plan?.reps;
   let reps = mode === 'time' ? (plan?.seconds ?? lastSets[0]?.reps ?? 30) : (planReps || lastSets[0]?.reps || data.settings.newExerciseReps || 10);
   // a carga de partida é a da última série normal (um drop-set no fim não puxa a carga para baixo)
-  const straight = lastSets.filter(s => !s.technique);
+  // Y40: nem um back-off (a principal é a primeira)
+  const straight = lastSets.filter(s => !s.technique && !s.backoff);
   const lastStraight = straight[straight.length - 1] ?? lastSets[lastSets.length - 1];
   let weight = lastStraight ? lastStraight.weight : (plan?.weight ?? 0);
   // Y12: drop-set ou rest-pause do plano nas últimas séries
   // Y34: a última série normal até a falha, se o plano pedir
-  const finish = (sets: SessionSet[]) => (mode === 'reps' ? markToFailure(applyFinisher(sets, plan?.finisher, lastSets), plan?.toFailure) : sets);
+  // Y40: back-off depois da principal, na carga que dá para montar
+  const finish = (sets: SessionSet[]) => (mode === 'reps'
+    ? markToFailure(applyFinisher(applyBackoff(sets, plan?.backoff, warmupConfig(name, data.settings), plan?.stack), plan?.finisher, lastSets), plan?.toFailure)
+    : sets);
   const source = loadSourceOf(data.settings);
   if (source === 'plan' && plan) {
     weight = plan.weight;
@@ -107,6 +107,7 @@ export function fromPlanExercise(data: AppData, ex: PlanExercise, date: DateKey,
   out.sets = start.sets;
   if (start.progression) out.progression = start.progression;
   if (ex.mode === 'time' && ex.seconds) out.seconds = ex.seconds;
+  if (ex.mode === 'reps' && ex.repHold) out.repHold = ex.repHold;
   // 0 = sem cronômetro neste exercício (antes caía no descanso padrão)
   if (ex.restSeconds !== undefined) out.restSeconds = ex.restSeconds;
   if (ex.tip) out.tip = ex.tip;

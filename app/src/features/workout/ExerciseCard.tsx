@@ -18,6 +18,7 @@ import { previousWorkSets, setTrends, TREND_ARROW, trendLabel, type SetTrend } f
 import { bestsBefore, recordHint, recordLabel, trophiesFor } from '../../domain/set-records';
 import { swapInPlan } from '../../domain/plan-swap';
 import { finisherPatch, TECHNIQUE_LABEL } from '../../domain/finisher';
+import { RepHoldGuide } from './RepHoldGuide';
 import { normalizeExerciseName } from '../../domain/text';
 import { editPlan, lockPatch, removePlanExercise, repsPatch, setPlanExerciseRest, setsPatch, updateExercise, warmupPatch } from '../../domain/plan-edit';
 import type { PlanExercise, SetTechnique } from '../../domain/model';
@@ -75,6 +76,9 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
   const [swapOpen, setSwapOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(ex.note !== '');
   const [tipOpen, setTipOpen] = useState(false);
+  // Y42: guia de segurar cada repetição
+  const [holdGuide, setHoldGuide] = useState(false);
+  const holdTarget = ex.sets.findIndex(x => !x.done && x.kind === 'work');
   const [platesOpen, setPlatesOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [restOpen, setRestOpen] = useState(false);
@@ -292,6 +296,13 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
             {ex.optional && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-muted">Opcional</span>}
             {favorite && <span className="rounded-full bg-warning/15 px-2 py-0.5 text-warning">★ Favorito</span>}
             {!!ex.stack?.length && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-muted">Pilha da máquina</span>}
+            {/* Y40: a primeira é a principal; as outras, mais leves */}
+            {ex.sets.some(x => x.backoff) && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-muted">Principal + back-off</span>}
+            {/* Y42: segurar cada repetição, com o guia que conta */}
+            {ex.repHold && ex.mode === 'reps' && (
+              <button type="button" onClick={() => setHoldGuide(true)} aria-label={`Guia: segurar ${ex.repHold} s em cada repetição de ${ex.name}`}
+                className="flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-info"><Icon name="relogio" className="size-3.5" />Segurar {ex.repHold} s · guia</button>
+            )}
             {/* T11: a carga é a ajuda; menos é mais forte */}
             {assisted && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-muted">Assistido: menos ajuda = mais forte</span>}
             {ex.lockWeight && <span className="flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-info"><Icon name="cadeado" className="size-3.5" />Carga travada</span>}
@@ -321,7 +332,7 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
           )}
           {/* Y34: a série do plano até a falha: as repetições são as que saírem */}
           {ex.sets.some(x => x.amrap && !x.done) && (
-            <p className="mt-1 text-sm font-semibold text-danger">Última série até a falha: anote quantas repetições saíram.</p>
+            <p className="mt-1 text-sm font-semibold text-danger">{failureNotice(ex.sets)}</p>
           )}
           {justRecord ? (
             <p role="status" className="mt-1 flex items-start gap-1 text-sm font-bold text-warning"><Icon name="trofeu" className="mt-0.5 size-4 shrink-0" />{justRecord}</p>
@@ -364,7 +375,7 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
                   {/* V2: o número abre o menu da série (até a falha e nota); V1: a seta contra a última vez */}
                   <div className="relative">
                     <button type="button" onClick={() => setMenuSet(i)} title={set.kind === 'warmup' ? 'Aquecimento' : undefined}
-                      aria-label={`Série ${i + 1}${set.kind === 'warmup' ? ' (aquecimento)' : ''}: opções${set.technique ? `, ${TECHNIQUE_NAME[set.technique]}` : ''}${set.failure ? ', até a falha' : ''}${set.rpe && effortScale ? `, ${effortLabel(set.rpe, effortScale)}` : ''}${set.note ? ', com nota' : ''}`}
+                      aria-label={`Série ${i + 1}${set.kind === 'warmup' ? ' (aquecimento)' : ''}: opções${set.technique ? `, ${TECHNIQUE_NAME[set.technique]}` : ''}${set.backoff ? ', back-off' : ''}${set.failure ? ', até a falha' : ''}${set.rpe && effortScale ? `, ${effortLabel(set.rpe, effortScale)}` : ''}${set.note ? ', com nota' : ''}`}
                       className={`flex h-11 w-full items-center justify-center rounded-lg text-base font-bold ${
                         set.kind === 'warmup' ? 'text-warning' : set.technique ? 'bg-primary/15 text-sm text-info' : set.failure ? 'bg-danger/15 text-danger' : 'text-muted'}`}>
                       <span className="flex flex-col items-center leading-none">
@@ -470,6 +481,10 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
         onNote={note => { if (menuSet !== null) update(s => setSetNote(s, index, menuSet, note)); }}
         restText={menuSet !== null && ex.mode !== 'cardio' ? restLabel(ex.sets[menuSet]?.rest, setFallback(menuSet)) : null}
         onRest={() => setRestSet(menuSet)} />
+      {ex.repHold && ex.mode === 'reps' && holdTarget >= 0 && (
+        <RepHoldGuide open={holdGuide} name={ex.name} set={holdTarget + 1 - ex.sets.slice(0, holdTarget).filter(x => x.kind === 'warmup').length}
+          reps={ex.sets[holdTarget]!.reps} hold={ex.repHold} onClose={() => setHoldGuide(false)} onDone={() => toggle(holdTarget)} />
+      )}
       <RestSheet open={restSet !== null} scope="set" title={`série ${(restSet ?? 0) + 1}`} seconds={restSet !== null ? ex.sets[restSet]?.rest : undefined}
         fallback={setFallback(restSet ?? 0)} onClose={() => setRestSet(null)}
         onSave={seconds => { if (restSet !== null) update(s => setSetRest(s, index, restSet, seconds)); }} />
@@ -628,6 +643,15 @@ const TREND_TONE: Record<SetTrend, string> = { up: 'text-success', same: 'text-f
  */
 /** M49: marca da série e o nome. */
 const TECHNIQUE_MARK: Record<SetTechnique, string> = { drop: 'D', restpause: 'RP' };
+
+/** Y34/Y41: o aviso das séries do plano até a falha (só a última, ou mais de uma). */
+function failureNotice(sets: readonly SessionSet[]): string {
+  const plain = sets.filter(x => x.kind === 'work' && !x.technique);
+  const marked = plain.filter(x => x.amrap);
+  if (marked.length === 1 && plain[plain.length - 1] === marked[0]) return 'Última série até a falha: anote quantas repetições saíram.';
+  if (marked.length === plain.length) return 'Todas as séries até a falha: anote quantas repetições saíram em cada uma.';
+  return `As séries marcadas com F (${marked.length}) vão até a falha: anote quantas repetições saíram.`;
+}
 const TECHNIQUE_NAME: Record<SetTechnique, string> = { drop: 'drop-set', restpause: 'rest-pause' };
 const TECHNIQUE_HINT: Record<SetTechnique, string> = { drop: 'carga menor logo depois da anterior, sem descanso', restpause: 'a mesma carga depois de 15 s' };
 

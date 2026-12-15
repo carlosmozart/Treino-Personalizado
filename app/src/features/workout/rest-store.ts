@@ -10,14 +10,18 @@ interface RestState {
   ended: { source: number | null; seq: number } | null;
   /** W3: descanso parado com o treino pausado: os ms que faltavam. */
   pausedLeft: number | null;
+  /** Y38: quando o tempo do descanso acabou (ms), para contar o que passou além dele; null sem contar. */
+  overSince: number | null;
   pause(now?: number): void;
   resume(now?: number): void;
   start(seconds: number, now?: number, source?: number | null): void;
   add(seconds: number, now?: number): void;
   /** Para sem avisar ninguém (treino cancelado ou concluído). */
   stop(): void;
-  /** Fim do descanso: o tempo acabou ou a pessoa pulou. */
-  finish(): void;
+  /** Fim do descanso: o tempo acabou (`timeUp`, começa a contar o que passou) ou a pessoa pulou. */
+  finish(timeUp?: boolean, now?: number): void;
+  /** Y38: para de contar o tempo além do descanso. */
+  dismissOver(): void;
 }
 
 export const useRestStore = create<RestState>((set, get) => ({
@@ -26,7 +30,8 @@ export const useRestStore = create<RestState>((set, get) => ({
   source: null,
   ended: null,
   pausedLeft: null,
-  start: (seconds, now = Date.now(), source = null) => { primeRestSound(); set({ endsAt: now + seconds * 1000, total: seconds, source, pausedLeft: null }); },
+  overSince: null,
+  start: (seconds, now = Date.now(), source = null) => { primeRestSound(); set({ endsAt: now + seconds * 1000, total: seconds, source, pausedLeft: null, overSince: null }); },
   // sem fim marcado, o alarme do Android é cancelado; ao continuar, é marcado de novo
   pause: (now = Date.now()) => {
     const { endsAt } = get();
@@ -44,12 +49,13 @@ export const useRestStore = create<RestState>((set, get) => ({
     const next = Math.max(now, endsAt + seconds * 1000);
     set({ endsAt: next, total: Math.max(1, total + seconds) });
   },
-  stop: () => set({ endsAt: null, total: 0, source: null, pausedLeft: null }),
-  finish: () => {
+  stop: () => set({ endsAt: null, total: 0, source: null, pausedLeft: null, overSince: null }),
+  finish: (timeUp = false, now = Date.now()) => {
     const { endsAt, source, ended } = get();
     if (endsAt === null) return;
-    set({ endsAt: null, total: 0, source: null, ended: { source, seq: (ended?.seq ?? 0) + 1 } });
-  }
+    set({ endsAt: null, total: 0, source: null, ended: { source, seq: (ended?.seq ?? 0) + 1 }, overSince: timeUp ? Math.min(now, endsAt) : null });
+  },
+  dismissOver: () => set({ overSince: null })
 }));
 
 // Som do descanso (O13): um AudioContext só, destravado pelo toque que inicia o descanso (o

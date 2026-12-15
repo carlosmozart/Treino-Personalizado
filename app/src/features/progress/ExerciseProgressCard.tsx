@@ -4,7 +4,7 @@ import { liftOf, repRecords, strengthLevel, LEVELS } from '../../domain/strength
 import { toDateKey } from '../../domain/dates';
 import { MergeExerciseButton } from './MergeExerciseSheet';
 import { normalizeExerciseName } from '../../domain/text';
-import { bestE1rm, weightForReps } from '../../domain/strength';
+import { bestE1rm, e1rmRange, weightForReps } from '../../domain/strength';
 import { NumberField } from '../../ui/NumberField';
 import { formatNumber } from '../../ui/format';
 import { useAppStore } from '../../store';
@@ -83,6 +83,8 @@ export function ExerciseProgressCard({ initialKey }: { initialKey?: string }) {
   const shown: Metric = metric && available.includes(metric) ? metric : (available[0] ?? 'weight');
   const charted = cardio ? weightPts : series[shown];
   const best = e1rms.reduce<(typeof e1rms)[number] | null>((m, p) => (!m || p.value > m.value ? p : m), null);
+  // Y39: de quanto a quanto vão as fórmulas na série do melhor 1RM
+  const range = best ? e1rmRange(best.set.weight, best.set.reps) : null;
   const unit = cardio ? 'min' : METRICS[shown].unit;
   return (
     <section className="rounded-2xl border border-line bg-surface p-4">
@@ -129,14 +131,14 @@ export function ExerciseProgressCard({ initialKey }: { initialKey?: string }) {
       </div>
       {best && (
         <div className="mt-3 rounded-xl bg-surface-2 p-3 text-sm">
-          <p><strong>1RM estimado: {formatNumber(best.value)} kg</strong> <span className="text-muted">({formatNumber(best.set.weight)} kg × {best.set.reps} em {shortDate(best.date)})</span></p>
+          <p><strong>1RM estimado: {formatNumber(best.value)} kg</strong>{range && <span className="text-faint" aria-label={`faixa entre as fórmulas: de ${formatNumber(range.low)} a ${formatNumber(range.high)} kg`}> ({formatNumber(range.low)}–{formatNumber(range.high)})</span>} <span className="text-muted">({formatNumber(best.set.weight)} kg × {best.set.reps} em {shortDate(best.date)})</span></p>
           <div className="mt-2 flex items-center gap-2">
             <span className="text-muted">Para</span>
             <span className="w-16 shrink-0"><NumberField label="Repetições para a calculadora" value={reps} onChange={n => setReps(Math.min(12, Math.max(1, Math.round(n))))} /></span>
             <span className="text-muted">reps:</span>
             <strong className="whitespace-nowrap">{formatNumber(weightForReps(best.value, reps))} kg</strong>
           </div>
-          <p className="mt-1 text-xs text-faint">Estimativa pela fórmula de Epley, só com séries de até 12 repetições.</p>
+          <p className="mt-1 text-xs text-faint">Estimativa pela fórmula de Epley, só com séries de até 12 repetições. Entre parênteses, de quanto a quanto vão outras fórmulas nessas repetições; uma série de 1 é medida, sem faixa.</p>
         </div>
       )}
       {best && <LevelLine name={selected.name} oneRm={best.value} profile={profile} />}

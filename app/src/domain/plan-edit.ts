@@ -170,7 +170,7 @@ export function updateExercise(plan: Plan, dayKey: DayKey, id: string, patch: Pa
       if (e.id !== id) return e;
       const next = { ...e, ...patch };
       // campos opcionais desligados saem do registro (exactOptionalPropertyTypes)
-      for (const k of ['lockWeight', 'warmupSets', 'stack', 'finisher'] as const) if (next[k] === undefined || next[k] === 0) delete next[k];
+      for (const k of ['lockWeight', 'warmupSets', 'stack', 'finisher', 'toFailure', 'backoff', 'repHold'] as const) if (next[k] === undefined || next[k] === 0) delete next[k];
       return next;
     })
   }));

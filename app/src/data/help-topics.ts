@@ -54,7 +54,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'peso', area: 'inicio', title: 'Registrar o peso',
     where: 'Início › Peso › + Registrar (ou Perfil › Seus dados)',
-    what: 'Cada pesagem entra no gráfico de peso. Um valor muito diferente do anterior pede confirmação, para pegar dígito trocado.',
+    what: 'Cada pesagem entra no gráfico de peso. Um valor muito diferente do anterior pede confirmação, para pegar dígito trocado. Ao pesar, aparecem as últimas pesagens e há quanto tempo foram; uma de mais de duas semanas fica em destaque.',
     keywords: 'pesagem balança kg', go: { tab: 'inicio', anchor: 'peso' }
   },
   {
@@ -86,14 +86,14 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'editar-dia', area: 'plano', title: 'Editar os exercícios de um dia',
     where: 'Plano › cartão do dia',
-    what: 'Toque num exercício para mudar séries, repetições, carga e descanso, e para fazer as últimas séries em drop-set ou rest-pause ou a última "até a falha", e para ligar o 5/3/1 pela carga máxima de treino (TM). "Adicionar exercício" no fim do dia busca na biblioteca. No lápis do dia fica a "Observação do treino", que aparece no topo quando o treino começa, e o "Segundo treino no mesmo dia", que o Início oferece depois do primeiro.',
-    keywords: 'séries repetições carga descanso adicionar drop rest pause técnica observação nota falha amrap 531 wendler tm segundo treino dois por dia', go: { tab: 'plano', anchor: 'dias' }
+    what: 'Toque num exercício para mudar séries, repetições, carga e descanso, e para fazer as últimas séries em drop-set ou rest-pause, e para ligar o 5/3/1 pela carga máxima de treino (TM). "Depois da primeira série" deixa as outras mais leves (back-off, numa % da primeira, com as próprias repetições; só a primeira decide quando a carga sobe). "Até a falha" vale para nenhuma, a última, todas ou as séries que você escolher. "Segurar cada rep" põe uma pausa em cada repetição, com um guia que conta no treino. "Adicionar exercício" no fim do dia busca na biblioteca. No lápis do dia fica a "Observação do treino", que aparece no topo quando o treino começa, e o "Segundo treino no mesmo dia", que o Início oferece depois do primeiro.',
+    keywords: 'séries repetições carga descanso adicionar drop rest pause técnica observação nota falha amrap 531 wendler tm segundo treino dois por dia backoff back-off principal top set segurar isometria reabilitação', go: { tab: 'plano', anchor: 'dias' }
   },
   {
     id: 'biblioteca', area: 'plano', title: 'Biblioteca de exercícios',
     where: 'Plano › Biblioteca',
-    what: 'Todos os exercícios, com ilustração. Dá para favoritar, criar o seu, fazer uma cópia sua de um exercício (mesmo grupo e equipamento, outro nome e histórico novo) e adicionar um exercício em vários dias de uma vez ("Em vários dias…").',
-    keywords: 'exercício favorito criar ilustração copiar duplicar cópia', go: { tab: 'plano', anchor: 'biblioteca' }
+    what: 'Todos os exercícios, com ilustração. Dá para favoritar, criar o seu, fazer uma cópia sua de um exercício (mesmo grupo e equipamento, outro nome e histórico novo) e adicionar um exercício em vários dias de uma vez ("Em vários dias…"). Na busca, "um braço", "uma perna" e "unipodal" também acham os unilaterais.',
+    keywords: 'exercício favorito criar ilustração copiar duplicar cópia buscar unilateral', go: { tab: 'plano', anchor: 'biblioteca' }
   },
   {
     id: 'rotacao', area: 'plano', title: 'Dias da semana ou rotação A/B/C',
@@ -128,7 +128,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'compartilhar-plano', area: 'plano', title: 'Compartilhar o plano',
     where: 'Plano › Planos › Compartilhar este plano (arquivo)',
-    what: 'Gera um arquivo só com o plano, sem nenhum dado pessoal, para mandar a outra pessoa. Quem recebe usa "Importar plano de um arquivo", no mesmo lugar, e escolhe: como um plano novo ou juntando ao plano atual (os treinos do arquivo entram nos dias vazios e, nos outros, os exercícios que faltam vão para o fim). "Plano em PDF, com as figuras" faz o plano para imprimir ou mandar.',
+    what: 'Gera um arquivo só com o plano, sem nenhum dado pessoal, para mandar a outra pessoa. Quem recebe usa "Importar plano de um arquivo", no mesmo lugar, e escolhe: como um plano novo ou juntando ao plano atual (os treinos do arquivo entram nos dias vazios e, nos outros, os exercícios que faltam vão para o fim). Se você já tem um plano com o mesmo nome, o novo ganha um número ("ABC 3× (2)"). "Plano em PDF, com as figuras" faz o plano para imprimir ou mandar.',
     keywords: 'enviar arquivo amigo personal importar juntar mesclar pdf imprimir papel', go: { tab: 'plano', anchor: 'planos' }
   },
 
@@ -166,8 +166,8 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'descanso', area: 'treino', title: 'Descanso e alarme',
     where: 'Treino › barra do descanso (embaixo)',
-    what: 'Conta o descanso e avisa no fim, inclusive com a tela bloqueada no Android. Na notificação dá para fazer −15s, +15s e Pular. O tempo padrão fica em Perfil › Treino › Descanso.',
-    keywords: 'timer cronômetro notificação alarme som', go: { tab: 'perfil', anchor: 'descanso' }
+    what: 'Conta o descanso e avisa no fim, inclusive com a tela bloqueada no Android. Na notificação dá para fazer −15s, +15s e Pular. Quando o tempo acaba, a barra mostra "Pronto" e continua contando o que passou (+0:23), até a próxima série ou "Ok". O tempo padrão fica em Perfil › Treino › Descanso.',
+    keywords: 'timer cronômetro notificação alarme som passou atrasado', go: { tab: 'perfil', anchor: 'descanso' }
   },
   {
     id: 'foco', area: 'treino', title: 'Um exercício por vez',
@@ -198,7 +198,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'estatisticas', area: 'progresso', title: 'Estatísticas e gráficos',
     where: 'Progresso › Estatísticas',
-    what: 'Volume semanal, séries por grupo muscular, mapa de calor, a evolução de cada exercício, a recuperação de cada músculo e o equilíbrio entre supino, remada, agachamento, terra e desenvolvimento. Fixe até 8 exercícios principais para tê-los como atalho na evolução. "Organizar esta tela" escolhe o que aparece e em que ordem.',
+    what: 'Volume semanal, séries por grupo muscular, mapa de calor, a evolução de cada exercício, a recuperação de cada músculo e o equilíbrio entre supino, remada, agachamento, terra e desenvolvimento. Fixe até 8 exercícios principais para tê-los como atalho na evolução. Ao lado do 1RM estimado, entre parênteses, a faixa de outras fórmulas nessas repetições. "Organizar esta tela" escolhe o que aparece e em que ordem.',
     keywords: 'gráfico volume evolução calor principais fixar recuperação cansaço equilíbrio proporção', go: { tab: 'progresso', view: 'stats', anchor: 'progresso-vistas' }
   },
   {

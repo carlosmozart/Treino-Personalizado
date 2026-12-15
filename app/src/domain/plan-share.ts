@@ -4,6 +4,7 @@ import { DAY_KEYS, type DayKey } from './ai-plan';
 import type { DateKey } from './dates';
 import { MAX_ROTATION_SLOTS, REST_SLOT, type RotationSlot } from './rotation';
 import { MAX_EXERCISES_PER_DAY, type ExerciseMode, type Plan, type PlanDay, type PlanExercise } from './model';
+import { BACKOFF_DEFAULT, BACKOFF_MAX, BACKOFF_MIN, normalizeFailure, REP_HOLD_MAX } from './set-schemes';
 
 export const PLAN_FILE_KIND = 'treino-personalizado/plano';
 
@@ -25,6 +26,14 @@ const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max
 const num = (v: unknown, min: number, max: number, dflt: number) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : dflt;
 const MODES: readonly ExerciseMode[] = ['reps', 'time', 'cardio'];
+
+/** Y46: o nome do plano importado, com um número se você já tem um com esse nome ("ABC 3× (2)"). */
+export function uniquePlanName(name: string, existing: readonly string[]): string {
+  const taken = new Set(existing.map(n => n.trim().toLowerCase()));
+  if (!taken.has(name.trim().toLowerCase())) return name;
+  const base = name.replace(/\s*\(\d+\)\s*$/, '').trim();
+  for (let n = 2; ; n++) if (!taken.has(`${base} (${n})`.toLowerCase())) return `${base} (${n})`;
+}
 
 /** Lê o arquivo e devolve um plano novo (ids novos), ou o motivo de recusa. */
 export function readPlanFile(text: string, today: DateKey, makeId: (prefix: string) => string): { plan: Plan } | { error: string } {
@@ -58,7 +67,21 @@ export function readPlanFile(text: string, today: DateKey, makeId: (prefix: stri
       if (typeof e.repMax === 'number') ex.repMax = Math.round(num(e.repMax, 1, 100, ex.reps));
       if (typeof e.increment === 'number') ex.increment = num(e.increment, 0.5, 10, 2.5);
       if (typeof e.superset === 'string' && e.superset) ex.superset = str(e.superset, 40);
-      if (e.toFailure === true && ex.mode === 'reps') ex.toFailure = true;
+      if (ex.mode === 'reps') {
+        // Y41: a última, todas ou as escolhidas
+        if (e.toFailure === true || e.toFailure === 'all') ex.toFailure = e.toFailure;
+        else if (Array.isArray(e.toFailure)) {
+          const picked = normalizeFailure(e.toFailure.filter((n): n is number => typeof n === 'number').map(Math.round), ex.sets);
+          if (picked) ex.toFailure = picked;
+        }
+        // Y40: back-off em porcentagem da principal
+        if (isObj(e.backoff) && typeof e.backoff.percent === 'number' && ex.sets > 1) {
+          ex.backoff = { percent: Math.round(num(e.backoff.percent, BACKOFF_MIN, BACKOFF_MAX, BACKOFF_DEFAULT)) };
+          if (typeof e.backoff.reps === 'number') ex.backoff.reps = Math.round(num(e.backoff.reps, 1, 100, ex.reps));
+        }
+        // Y42: segurar cada repetição
+        if (typeof e.repHold === 'number' && e.repHold >= 1) ex.repHold = Math.round(num(e.repHold, 1, REP_HOLD_MAX, 3));
+      }
       if (typeof e.tm === 'number' && e.tm > 0 && ex.mode === 'reps') { ex.tm = num(e.tm, 1, 500, 0); ex.tmSince = today; }
       if (ex.superset && typeof e.supersetRest === 'number' && e.supersetRest > 0) ex.supersetRest = Math.round(num(e.supersetRest, 5, 300, 30));
       const tip = str(e.tip, 300).trim();

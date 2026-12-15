@@ -18,7 +18,7 @@ test('Y33 e Y34: pausa antes do parceiro do superset e última série até a fal
   await day.getByText('Supino Reto (Barra)', { exact: true }).click();
   await day.getByRole('button', { name: 'Superset com o próximo exercício' }).click();
   await day.getByRole('group', { name: 'Pausa antes do próximo do superset' }).getByRole('button', { name: '30 s' }).click();
-  await day.getByRole('checkbox', { name: 'Última série até a falha' }).check();
+  await day.getByRole('combobox', { name: 'Séries até a falha de Supino Reto (Barra)' }).selectOption('last');
   await expect(day.getByText(/última até a falha.*superset 1\/2, pausa 30 s/)).toBeVisible();
   await page.screenshot({ path: 'test-results/superset-pausa-falha.png', fullPage: true });
 

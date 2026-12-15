@@ -23,11 +23,12 @@ export function reopenSession(data: AppData, w: Workout, now: Date): ActiveSessi
     const ex: SessionExercise = {
       slotId: planEx?.id ?? `reaberto-${i}`, name: entry.name, key: entry.key, mode: entry.mode, optional: false,
       ...(linked && entry.slotDay ? { fromDay: entry.slotDay } : {}), ...(linked && entry.slotPlan ? { fromPlan: entry.slotPlan } : {}),
-      sets: entry.sets.map(({ reps, weight, kind, failure, amrap, technique, rpe, note }) => ({ reps, weight, kind, done: true, ...(failure ? { failure } : {}), ...(amrap ? { amrap } : {}), ...(technique ? { technique } : {}), ...(rpe ? { rpe } : {}), ...(note ? { note } : {}) })),
+      sets: entry.sets.map(({ reps, weight, kind, failure, amrap, technique, backoff, rpe, note }) => ({ reps, weight, kind, done: true, ...(failure ? { failure } : {}), ...(amrap ? { amrap } : {}), ...(technique ? { technique } : {}), ...(backoff ? { backoff } : {}), ...(rpe ? { rpe } : {}), ...(note ? { note } : {}) })),
       note: entry.note ?? '', alternatives: planEx?.alternatives ?? []
     };
     if (entry.mode === 'cardio') ex.cardio = { minutes: entry.cardio?.minutes ?? 20, km: entry.cardio?.km ?? 0, done: true };
     if (entry.mode === 'time' && entry.sets[0]) ex.seconds = entry.sets[0].reps;
+    if (entry.mode === 'reps' && planEx?.repHold) ex.repHold = planEx.repHold;
     if (planEx?.restSeconds !== undefined) ex.restSeconds = planEx.restSeconds;
     if (entry.perSide) ex.perSide = true;
     // as séries do plano que não chegaram a ser feitas voltam, desmarcadas (cópia da última)

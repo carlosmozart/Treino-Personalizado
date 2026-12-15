@@ -24,6 +24,8 @@ export interface WorkoutSet {
   failure?: true;
   /** Y34: a falha estava no plano (série "até a falha" de propósito): não segura a progressão. */
   amrap?: true;
+  /** Y40: série back-off (depois da principal): não decide a progressão. */
+  backoff?: true;
   /** M49: drop-set (carga menor logo em seguida) ou rest-pause (a mesma carga depois de uns segundos). Conta no volume, não em recordes nem na progressão. */
   technique?: SetTechnique;
   /** M22: esforço da série em RPE (6 a 10; RIR = 10 − RPE). Y23: com ele anotado, a progressão sobe dois degraus se sobrou reserva e segura se não sobrou nenhuma. */
@@ -133,8 +135,15 @@ export interface PlanExercise {
   tm?: number | undefined;
   /** Y36: desde quando a TM vale (o ciclo conta os treinos a partir daqui). */
   tmSince?: DateKey | undefined;
-  /** Y34: a última série normal vai até a falha (as repetições ficam livres; a carga segue a progressão). */
-  toFailure?: true | undefined;
+  /**
+   * Y34/Y41: séries normais até a falha (as repetições ficam livres; a carga segue a progressão):
+   * `true` = a última, `'all'` = todas, uma lista = as escolhidas (1 = a primeira).
+   */
+  toFailure?: true | 'all' | number[] | undefined;
+  /** Y40: back-off: a primeira série é a principal; as outras a `percent`% dela, com `reps` (ou as mesmas). */
+  backoff?: { percent: number; reps?: number | undefined } | undefined;
+  /** Y42: segurar cada repetição esses segundos (reabilitação e controle). */
+  repHold?: number | undefined;
   /** Séries de aquecimento com que o exercício começa (metade da carga, 10 reps). */
   warmupSets?: number | undefined;
   /** T23: os pesos que a pilha da máquina tem (kg, em ordem); a carga anda de pino em pino. */

@@ -3,7 +3,7 @@ import { addPlan } from '../../domain/actions';
 import { toDateKey } from '../../domain/dates';
 import { newId } from '../../domain/ids';
 import { DAY_FULL_NAMES, MAX_EXERCISES_PER_DAY, type Plan } from '../../domain/model';
-import { exportPlan, readPlanFile } from '../../domain/plan-share';
+import { exportPlan, readPlanFile, uniquePlanName } from '../../domain/plan-share';
 import { mergePlan, type MergeDay } from '../../domain/plan-merge';
 import { editPlan } from '../../domain/plan-edit';
 import { plural } from '../../ui/format';
@@ -46,7 +46,9 @@ export function PlanFileActions({ plan, onDone }: { plan?: Plan | undefined; onD
     setIncoming(r.plan);
   };
 
-  const asNew = (p: Plan) => {
+  const plans = useAppStore(s => s.data?.plans);
+  const asNew = (file: Plan) => {
+    const p = { ...file, name: uniquePlanName(file.name, Object.values(plans ?? {}).map(x => x.name)) };
     setIncoming(null);
     run((d, now) => addPlan(d, p, now));
     setMessage(`Plano “${p.name}” importado e ativado.`);

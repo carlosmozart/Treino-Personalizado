@@ -16,6 +16,8 @@ export interface SessionSet {
   amrap?: true;
   /** M49: drop-set ou rest-pause. */
   technique?: SetTechnique;
+  /** Y40: back-off, depois da série principal. */
+  backoff?: true;
   /** M22: esforço em RPE. */
   rpe?: number;
   /** V2: nota curta da série. */
@@ -38,6 +40,8 @@ export interface SessionExercise {
   sets: SessionSet[];
   /** Meta em segundos por série (modo time). */
   seconds?: number;
+  /** Y42: segurar cada repetição esses segundos (o guia no treino conta). */
+  repHold?: number;
   /** W19: `level` = nível de resistência (bicicleta, remo, elíptico). */
   cardio?: { minutes: number; km: number; done: boolean; level?: number };
   note: string;

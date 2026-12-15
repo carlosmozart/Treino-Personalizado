@@ -1,5 +1,6 @@
 // Partes do treino em andamento da 3.27.0: prévia antes de começar (W11), "Ainda treinando?" do
 // treino esquecido (W4) e "Terminou cedo?" com os exercícios que ficaram para trás (W13).
+import { ExerciseThumb, hasIllustration } from '../../ui/ExerciseIllustration';
 import { useEffect, useState } from 'react';
 import { addLeftovers, canReopen, forgottenEnd, forgottenState, reopenSession, startFromPreview, type ActiveSession } from '../../domain/session';
 import type { Workout } from '../../domain/model';
@@ -16,6 +17,7 @@ import { LockMark } from '../../ui/LockMark';
 export function WorkoutPreview({ session }: { session: ActiveSession }) {
   const update = useAppStore(s => s.updateSession);
   const discard = useAppStore(s => s.discardWorkout);
+  const pictures = useAppStore(st => st.data?.settings.showIllustrations ?? true);
   return (
     <section aria-label="Prévia do treino" className="pt-6">
       <p className="text-sm font-semibold text-muted">Prévia</p>
@@ -29,12 +31,16 @@ export function WorkoutPreview({ session }: { session: ActiveSession }) {
           const kg = [...new Set(work.map(x => x.weight))];
           const detail = ex.mode === 'cardio' && ex.cardio
             ? `${ex.cardio.minutes} min`
-            : `${work.length} × ${reps.join('/')}${ex.mode === 'time' ? ' s' : ''}${kg.some(k => k > 0) ? ` · ${kg.map(formatNumber).join('/')} kg` : ''}${warm ? ` · ${warm} aquec.` : ''}`;
+            : `${work.length} × ${reps.join('/')}${ex.mode === 'time' ? ' s' : ''}${kg.some(k => k > 0) ? ` · ${kg.map(formatNumber).join('/')} kg` : ''}${warm ? ` · ${warm} aquec.` : ''}${ex.repHold ? ` · segurar ${ex.repHold} s` : ''}`;
           return (
-            <li key={`${ex.slotId}-${i}`} className="rounded-2xl border border-line bg-surface p-3">
-              <p className="flex items-center gap-1.5 font-semibold"><span><span className="mr-2 text-faint">{i + 1}</span>{ex.name}</span>{ex.lockWeight && <LockMark className="size-4" />}</p>
-              <p className="text-sm text-muted">{detail}</p>
-              {ex.progression?.reason && <p className="text-xs text-muted">{ex.progression.reason}</p>}
+            <li key={`${ex.slotId}-${i}`} className="flex gap-3 rounded-2xl border border-line bg-surface p-3">
+              {/* Y43: a figura do exercício ao lado do nome, com as ilustrações ligadas */}
+              {pictures && hasIllustration(ex.name) && <ExerciseThumb name={ex.name} />}
+              <div className="min-w-0 flex-1">
+                <p className="flex items-center gap-1.5 font-semibold"><span><span className="mr-2 text-faint">{i + 1}</span>{ex.name}</span>{ex.lockWeight && <LockMark className="size-4" />}</p>
+                <p className="text-sm text-muted">{detail}</p>
+                {ex.progression?.reason && <p className="text-xs text-muted">{ex.progression.reason}</p>}
+              </div>
             </li>
           );
         })}

@@ -1,5 +1,6 @@
 // V18: o plano como vai para o papel: cada treino com os exercícios, a prescrição e a dica. Puro,
 // para testar; o desenho em páginas fica em plan-pdf.ts.
+import { backoffText, failureText, repHoldText } from '../../domain/set-schemes';
 import { DAY_KEYS, type DayKey } from '../../domain/ai-plan';
 import { DAY_FULL_NAMES, type Plan, type PlanExercise } from '../../domain/model';
 import { rotationOrder, rotationTitle } from '../../domain/rotation';
@@ -22,10 +23,12 @@ export function prescription(ex: PlanExercise): string {
     if (ex.weight > 0) parts.push(kg(ex.weight));
   } else {
     const range = ex.repMin && ex.repMax && ex.repMin !== ex.repMax ? `${ex.repMin}–${ex.repMax}` : String(ex.reps);
-    parts.push(`${ex.sets} × ${range}`);
+    // Y40: a principal e o back-off
+    parts.push(ex.backoff && ex.sets > 1 && !ex.tm ? backoffText(ex.sets, range, ex.backoff) : `${ex.sets} × ${range}`);
     if (ex.tm) parts.push(`5/3/1, TM ${kg(ex.tm)}`);
     else if (ex.weight > 0) parts.push(kg(ex.weight));
-    if (ex.toFailure && !ex.tm) parts.push('última até a falha');
+    if (ex.toFailure && !ex.tm) parts.push(failureText(ex.toFailure, ex.sets));
+    if (ex.repHold) parts.push(repHoldText(ex.repHold));
   }
   if (ex.mode !== 'cardio' && ex.restSeconds) parts.push(`descanso ${ex.restSeconds} s`);
   if (ex.superset) parts.push('superset com o vizinho');

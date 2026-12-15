@@ -23,7 +23,7 @@ const workSets = (e: WorkoutEntry) => e.sets.filter(s => s.kind === 'work');
 /** O número que todas as séries de trabalho comuns repetiram; sem ser igual em todas, nada. */
 function uniform(e: WorkoutEntry, pick: (s: WorkoutEntry['sets'][number]) => number): number | null {
   // a série "até a falha" do plano (Y34) e a "+" do 5/3/1 variam de propósito
-  const plain = workSets(e).filter(s => !s.technique && !s.amrap);
+  const plain = workSets(e).filter(s => !s.technique && !s.amrap && !s.backoff);
   if (!plain.length) return null;
   const v = pick(plain[0]!);
   return plain.every(s => pick(s) === v) ? v : null;

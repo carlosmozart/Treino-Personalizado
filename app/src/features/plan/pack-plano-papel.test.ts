@@ -5,7 +5,7 @@ import { finishWorkout } from '../../domain/actions';
 import type { Plan } from '../../domain/model';
 import { planChanges } from '../../domain/plan-diff';
 import { mergePlan } from '../../domain/plan-merge';
-import { exportPlan, readPlanFile } from '../../domain/plan-share';
+import { exportPlan, readPlanFile, uniquePlanName } from '../../domain/plan-share';
 import { joinDay, lightenSession, reopenSession, sessionToWorkout, startSession, type ActiveSession } from '../../domain/session';
 import { planExercise, sampleData, samplePlan } from '../../domain/testing';
 import { pdfFromJpegs } from './pdf-writer';
@@ -158,5 +158,14 @@ describe('revisão antes da 3.42.0', () => {
     const done = { ...s, exercises: s.exercises.map(e => ({ ...e, sets: e.sets.map(x => ({ ...x, done: true, reps: x.amrap ? 15 : 13 })) })) };
     const w = sessionToWorkout(done, new Date(2026, 11, 7, 19))!;
     expect(planChanges(plan, w).map(c => [c.kind, 'to' in c ? c.to : null])).toEqual([['reps', '13']]);
+  });
+});
+
+describe('Y46: importar um plano com um nome que você já tem', () => {
+  it('o novo ganha um número, sem repetir', () => {
+    expect(uniquePlanName('Core', ['ABC 3×'])).toBe('Core');
+    expect(uniquePlanName('ABC 3×', ['abc 3×'])).toBe('ABC 3× (2)');
+    expect(uniquePlanName('ABC 3×', ['ABC 3×', 'ABC 3× (2)'])).toBe('ABC 3× (3)');
+    expect(uniquePlanName('ABC 3× (2)', ['ABC 3×', 'ABC 3× (2)'])).toBe('ABC 3× (3)');
   });
 });
