@@ -1,6 +1,8 @@
 // T23: pilha de pesos da máquina. A pessoa diz os pesos que o pino escolhe ("5, 10, 15" ou
 // "5-100/5"), e a carga sugerida e os botões de carga andam de pino em pino.
 
+import { equipmentTag } from '../data/exercise-library';
+
 const roundKg = (n: number) => Math.round(n * 100) / 100;
 
 /**
@@ -31,6 +33,16 @@ export function formatStack(stack: readonly number[]): string {
   const kg = (n: number) => String(n).replace('.', ',');
   if (stack.length <= 6) return stack.map(kg).join(', ');
   return `${stack.slice(0, 3).map(kg).join(', ')} … ${kg(stack[stack.length - 1]!)}`;
+}
+
+/**
+ * Y48: os pesos em que a carga do exercício anda: a pilha da máquina do plano (T23) ou, num
+ * exercício com halteres, os halteres que a pessoa tem (Perfil). Sem nenhum, null.
+ */
+export function ownedLoads(name: string, planStack: readonly number[] | undefined, dumbbells: readonly number[] | undefined): { stack: number[]; kind: 'pilha' | 'halteres' } | null {
+  if (planStack?.length) return { stack: [...planStack], kind: 'pilha' };
+  if (dumbbells?.length && equipmentTag(name) === 'Halteres') return { stack: [...dumbbells], kind: 'halteres' };
+  return null;
 }
 
 /** O peso da pilha: o primeiro acima, o primeiro abaixo ou o mais perto. Sem pilha, o próprio peso. */

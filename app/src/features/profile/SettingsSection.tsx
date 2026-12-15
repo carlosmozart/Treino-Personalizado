@@ -1,4 +1,5 @@
 import { TEXT_SCALES, textScaleOf } from '../../domain/text-scale';
+import { DumbbellsField } from './DumbbellsField';
 import { useEffect, useRef, useState } from 'react';
 import { updateMeta, updateSettings } from '../../domain/actions';
 import { buildBackup, readBackup } from '../../domain/backup';
@@ -242,6 +243,8 @@ export function WorkoutSettingsFields({ openFirst = false }: { openFirst?: boole
         {/* Y7: os passos da rampa */}
         {settings.autoWarmup && <WarmupRampEditor value={settings.warmupRamp} onChange={v => set({ warmupRamp: v })} />}
         <Toggle label="Botões de ajuste de carga no treino" checked={settings.weightButtons ?? true} onChange={v => set({ weightButtons: v })} />
+        {/* Y48: a carga com halteres anda nos halteres que existem */}
+        <DumbbellsField value={settings.dumbbells} onChange={v => set({ dumbbells: v })} />
         {/* W14: com quanto um exercício novo começa */}
         <div className="flex min-h-12 items-center justify-between gap-3">
           <span className="font-semibold">Exercício novo começa com</span>

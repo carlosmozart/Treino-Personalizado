@@ -10,7 +10,7 @@ import { repRange, suggestProgression, type Progression } from './progression';
 import { rotationTitle } from './rotation';
 import { isDeloadDate, progressionWorkouts } from './deload';
 import { isCompound, warmupConfig, warmupRamp } from './warmup';
-import { snapStack } from './stack';
+import { ownedLoads, snapStack } from './stack';
 import { type SessionSet, type SessionExercise, type ActiveSession } from './session-types';
 import { applyFinisher } from './finisher';
 import { applyBackoff, markFailures } from './set-schemes';
@@ -55,9 +55,11 @@ export function initialSets(data: AppData, name: string, mode: ExerciseMode, pla
   // Y34: a última série normal até a falha, se o plano pedir
   // Y40: back-off depois da principal, na carga que dá para montar
   const finish = (sets: SessionSet[]) => (mode === 'reps'
-    ? markToFailure(applyFinisher(applyBackoff(sets, plan?.backoff, warmupConfig(name, data.settings), plan?.stack), plan?.finisher, lastSets), plan?.toFailure)
+    ? markToFailure(applyFinisher(applyBackoff(sets, plan?.backoff, warmupConfig(name, data.settings), stack), plan?.finisher, lastSets), plan?.toFailure)
     : sets);
   const source = loadSourceOf(data.settings);
+  // T23/Y48: a pilha da máquina ou os halteres que a pessoa tem
+  const stack = ownedLoads(name, plan?.stack, data.settings.dumbbells)?.stack;
   if (source === 'plan' && plan) {
     weight = plan.weight;
     if (mode === 'reps') reps = planReps ?? reps;
@@ -80,13 +82,19 @@ export function initialSets(data: AppData, name: string, mode: ExerciseMode, pla
     ? suggestProgression(data.workouts, key, plan, date) ?? undefined
     : undefined;
   if (progression) ({ reps, weight } = progression);
-  // T23: com a pilha da máquina, a carga cai num peso que o pino escolhe (subir é o próximo pino)
-  if (plan?.stack?.length && weight > 0) {
-    const lastWeight = lastSets.length ? lastSets[lastSets.length - 1]!.weight : weight;
-    weight = progression?.kind === 'up' ? snapStack(lastWeight, plan.stack, 'up')
-      : progression?.kind === 'deload' ? snapStack(weight + 1e-6, plan.stack, 'down')
-      : snapStack(weight, plan.stack, 'near');
-    if (progression) progression = { ...progression, weight };
+  // T23: com a pilha da máquina, a carga cai num peso que o pino escolhe (subir é o próximo pino);
+  // Y48: com os halteres da pessoa, o mesmo de halter em halter
+  if (stack?.length && weight > 0) {
+    const lastWeight = lastStraight ? lastStraight.weight : weight;
+    weight = progression?.kind === 'up' ? snapStack(lastWeight, stack, 'up')
+      : progression?.kind === 'deload' ? snapStack(weight + 1e-6, stack, 'down')
+      : snapStack(weight, stack, 'near');
+    if (progression) {
+      // o "+2,5 kg" da progressão vira o salto de verdade até o próximo peso
+      const jump = roundKg(weight - lastWeight);
+      const reason = progression.kind === 'up' && jump > 0 ? progression.reason.replace(/^\+[\d.,]+ kg/, `+${String(jump).replace('.', ',')} kg`) : progression.reason;
+      progression = { ...progression, weight, reason };
+    }
   }
   const sets = finish(Array.from({ length: count }, () => ({ reps, weight, kind: 'work' as const, done: false })));
   return progression?.reason ? { sets, progression } : { sets };
@@ -119,7 +127,9 @@ export function fromPlanExercise(data: AppData, ex: PlanExercise, date: DateKey,
   }
   if (ex.mode === 'cardio') out.cardio = { minutes: ex.minutes, km: ex.km, done: false, ...lastLevel(data, ex.name, date) };
   if (ex.lockWeight && ex.mode !== 'cardio') out.lockWeight = true;
-  if (ex.stack?.length && ex.mode !== 'cardio') out.stack = [...ex.stack];
+  // T23/Y48: a pilha da máquina ou os halteres da pessoa
+  const owned = ex.mode === 'cardio' ? null : ownedLoads(ex.name, ex.stack, data.settings.dumbbells);
+  if (owned) { out.stack = owned.stack; if (owned.kind === 'halteres') out.owned = 'halteres'; }
   // aquecimento guardado no plano: metade da carga, 10 reps (como "Adicionar série de aquecimento")
   if (ex.warmupSets && ex.mode === 'reps') {
     let withWarmups: SessionExercise = out;
@@ -268,6 +278,9 @@ export function addExerciseToSession(s: ActiveSession, data: AppData, name: stri
     slotId: `${EXTRA_PREFIX}${s.exercises.length}-${normalizeExerciseName(clean)}`, name: clean, key: normalizeExerciseName(clean), mode,
     optional: false, sets: initialSets(data, clean, mode, null, s.date).sets, note: '', alternatives: []
   };
+  // Y48: exercício com halteres anda nos halteres da pessoa
+  const owned = mode === 'cardio' ? null : ownedLoads(clean, undefined, data.settings.dumbbells);
+  if (owned) { ex.stack = owned.stack; ex.owned = 'halteres'; }
   if (mode === 'cardio') ex.cardio = { minutes: 20, km: 0, done: false, ...lastLevel(data, clean, s.date) };
   ex = withAutoWarmup(ex, data.settings);
   return { ...s, exercises: [...s.exercises, ex] };

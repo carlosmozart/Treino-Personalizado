@@ -48,6 +48,8 @@ export interface SessionExercise {
   restSeconds?: number;
   /** T23: pesos da pilha da máquina (a carga anda de pino em pino). */
   stack?: number[];
+  /** Y48: a `stack` são os halteres da pessoa (não a pilha da máquina): muda só os textos. */
+  owned?: 'halteres';
   tip?: string;
   alternatives: { name: string; mode: ExerciseMode }[];
   /** Nome original do plano quando trocado por uma reserva. */

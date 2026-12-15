@@ -42,8 +42,8 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'semana', area: 'inicio', title: 'Semana e dias sem treino',
     where: 'Início › faixa da semana',
-    what: 'Os dias treinados ficam verdes. Toque num dia sem treino para registrar falta com o motivo (doente, feriado, viagem, lesão, trabalho): vale para um dia que passou ou que ainda vem, e o dia não quebra a sequência nem toca o lembrete. No cartão de hoje há "Hoje não vou treinar: registrar falta". Também dá para registrar outra atividade.',
-    keywords: 'sequência motivo falta faltei feriado doente atividade corrida', go: { tab: 'inicio', anchor: 'semana' }
+    what: 'Os dias treinados ficam verdes. Toque num dia sem treino para registrar falta com o motivo (doente, feriado, viagem, lesão, trabalho): vale para um dia que passou ou que ainda vem, e o dia não quebra a sequência nem toca o lembrete. No cartão de hoje há "Hoje não vou treinar: registrar falta". Também dá para registrar outra atividade: o ponto laranja é atividade (corrida, futebol) e o roxo é recuperação (alongamento, yoga, sauna, massagem). Hoje e os dias que vêm aceitam "Mais treinos neste dia": outro treino do plano só naquela data (ponto azul), que aparece no Início e no lembrete.',
+    keywords: 'sequência motivo falta faltei feriado doente atividade corrida recuperação sauna mais treinos dois treinos data extra', go: { tab: 'inicio', anchor: 'semana' }
   },
   {
     id: 'remarcar', area: 'inicio', title: 'Remarcar o treino do dia',
@@ -104,8 +104,8 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'progressao', area: 'plano', title: 'Progressão de carga',
     where: 'Plano › Planos › Progressão de carga (e Perfil › Treino › Carga e progressão)',
-    what: 'O treino abre com a carga sugerida pelo histórico e uma linha dizendo o porquê. Se você anota o esforço (RIR ou RPE), ele conta: com 3 ou mais repetições de reserva em todas as séries a carga sobe dois degraus, e sem reserva nenhuma (RIR 0) ela fica. Prefere repetir a última carga ou a do plano? Mude em Perfil.',
-    keywords: 'aumentar carga sugestão automática dupla linear rir rpe reserva esforço', go: { tab: 'plano', anchor: 'planos' }
+    what: 'O treino abre com a carga sugerida pelo histórico e uma linha dizendo o porquê. Se você anota o esforço (RIR ou RPE), ele conta: com 3 ou mais repetições de reserva em todas as séries a carga sobe dois degraus, e sem reserva nenhuma (RIR 0) ela fica. Prefere repetir a última carga ou a do plano? Mude em Perfil. Com "Halteres que você tem" (Perfil › Treino › Carga e progressão), a carga dos exercícios com halteres sobe e desce nos halteres que existem.',
+    keywords: 'aumentar carga sugestão automática dupla linear rir rpe reserva esforço halteres halter', go: { tab: 'plano', anchor: 'planos' }
   },
   {
     id: 'trocar', area: 'plano', title: 'Trocar um exercício por outro',
@@ -260,7 +260,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'ajustes-treino', area: 'perfil', title: 'Ajustes do treino',
     where: 'Perfil › Treino (ou ⚙ durante o treino)',
-    what: 'Descanso, aquecimento automático (com a rampa que você escolher), carga ao abrir o treino, botões de ajuste de carga, esforço por série (RIR ou RPE), check-in do dia e mais.',
+    what: 'Descanso, aquecimento automático (com a rampa que você escolher), carga ao abrir o treino, botões de ajuste de carga, os halteres que você tem, esforço por série (RIR ou RPE), check-in do dia e mais.',
     keywords: 'configurações opções aquecimento rir rpe', go: { tab: 'perfil', anchor: 'ajustes-treino' }
   },
   {

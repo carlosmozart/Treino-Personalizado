@@ -1,4 +1,5 @@
 // O que a tela de Início mostra, calculado a partir dos dados (nada gravado).
+import { extraTitle, extrasOn } from './date-extras';
 import type { DayKey } from './ai-plan';
 import { addDays, fromDateKey, toDateKey, weekStartOf, type DateKey, type WeekStart } from './dates';
 import { goalProgress } from './body-goal';
@@ -29,6 +30,8 @@ export interface WeekDay {
   note: DayNote | null;
   /** M19: o treino saiu deste dia ('out') ou veio de outro ('in'). */
   moved: 'out' | 'in' | null;
+  /** Y49: os treinos a mais marcados para o dia (nomes). */
+  extras: string[];
 }
 
 function activePlan(data: AppData) {
@@ -46,10 +49,12 @@ export function weekStrip(data: AppData, now: Date): WeekDay[] {
     const fixed = plan && !plan.rotation ? plan : undefined;
     const sched = fixed ? scheduledDay(fixed, date, data.moves) : null;
     const move = fixed ? moveOn(fixed, date, data.moves) : null;
+    const extras = plan ? extrasOn(data, plan.id, date).map(k => extraTitle(plan, k)) : [];
     return {
       date, dayKey, letter: SHORT[dayKey], dayOfMonth: Number(date.slice(8, 10)),
       trained: !!data.checkins[date], today: date === today, future: date > today,
-      planned: !!sched && !fixed!.days[sched].optional,
+      planned: (!!sched && !fixed!.days[sched].optional) || extras.length > 0,
+      extras,
       note: data.dayNotes?.[date] ?? null,
       activities: activitiesOn(data, date),
       moved: move ? (move.day ? 'in' : 'out') : null

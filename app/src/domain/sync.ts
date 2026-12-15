@@ -13,6 +13,8 @@ export const key = {
   dayNote: (date: string): SyncKey => `daynote:${date}`,
   measure: (date: string): SyncKey => `measure:${date}`,
   move: (date: string): SyncKey => `move:${date}`,
+  /** Y49: treinos a mais numa data. */
+  extra: (date: string): SyncKey => `extra:${date}`,
   activity: (id: string): SyncKey => `activity:${id}`,
   // Z1: protocolo, doses e diário de saúde
   protocol: (id: string): SyncKey => `protocol:${id}`,
@@ -73,6 +75,7 @@ export function stampAll(data: AppData, now: Date): AppData {
   Object.keys(data.dayNotes ?? {}).forEach(d => add(key.dayNote(d)));
   Object.keys(data.measurements ?? {}).forEach(d => add(key.measure(d)));
   Object.keys(data.moves ?? {}).forEach(d => add(key.move(d)));
+  Object.keys(data.extraDays ?? {}).forEach(d => add(key.extra(d)));
   Object.keys(data.activities ?? {}).forEach(id => add(key.activity(id)));
   Object.keys(data.protocols ?? {}).forEach(id => add(key.protocol(id)));
   Object.keys(data.doses ?? {}).forEach(id => add(key.dose(id)));
@@ -165,6 +168,7 @@ export function mergeAppData(local: AppData, remote: AppData): AppData {
   const dayNotes = mergeRecords(key.dayNote, local.dayNotes ?? {}, remote.dayNotes ?? {}, a, b, deleted);
   const measurements = mergeRecords(key.measure, local.measurements ?? {}, remote.measurements ?? {}, a, b, deleted);
   const moves = mergeRecords(key.move, local.moves ?? {}, remote.moves ?? {}, a, b, deleted);
+  const extraDays = mergeRecords(key.extra, local.extraDays ?? {}, remote.extraDays ?? {}, a, b, deleted);
   const activities = mergeRecords(key.activity, local.activities ?? {}, remote.activities ?? {}, a, b, deleted);
   const protocols = mergeRecords(key.protocol, local.protocols ?? {}, remote.protocols ?? {}, a, b, deleted);
   const doses = mergeRecords(key.dose, local.doses ?? {}, remote.doses ?? {}, a, b, deleted);
@@ -203,6 +207,7 @@ export function mergeAppData(local: AppData, remote: AppData): AppData {
     ...(Object.keys(dayNotes).length ? { dayNotes } : {}),
     ...(Object.keys(measurements).length ? { measurements } : {}),
     ...(Object.keys(moves).length ? { moves } : {}),
+    ...(Object.keys(extraDays).length ? { extraDays } : {}),
     ...(Object.keys(activities).length ? { activities } : {}),
     ...(Object.keys(protocols).length ? { protocols } : {}),
     ...(Object.keys(doses).length ? { doses } : {}),

@@ -311,6 +311,12 @@ export interface DayNote {
   text?: string;
 }
 
+/** Y49: os treinos a mais de uma data, de um plano. */
+export interface DateExtra {
+  planId: string;
+  days: DayKey[];
+}
+
 /** M19: treino remarcado. Na origem `day` é null (o treino saiu para `to`); no destino, o dia do plano que veio de `from`. */
 export interface DayMove {
   planId: string;
@@ -389,6 +395,12 @@ export interface Settings {
   /** Calculadora de anilhas (M14): peso da barra e anilhas disponíveis. Ausentes = 20 kg e o jogo comum. */
   barWeight?: number;
   plates?: number[];
+  /**
+   * Y48: os halteres que a pessoa tem (kg, de cada um, em ordem). Com a lista, a carga dos
+   * exercícios com halteres anda neles (progressão, botões, back-off, treino mais leve), como a pilha
+   * da máquina (T23). Ausente ou vazia = o passo de sempre.
+   */
+  dumbbells?: number[] | undefined;
   /** M22: anotar o esforço de cada série em RIR ou RPE. Ausente = não anotar. */
   effortScale?: 'rir' | 'rpe' | undefined;
   /** T7: peso das outras barras (feminina, W/EZ, hexagonal). Ausentes = 15, 10 e 25 kg. A olímpica é o `barWeight`. */
@@ -545,6 +557,8 @@ export interface AppData {
   healthLog?: Record<string, HealthEntry>;
   /** M19: treinos remarcados, por data. Ausente em dados antigos. */
   moves?: Record<DateKey, DayMove>;
+  /** Y49: treinos a mais do plano numa data (hoje ou futura), além do treino do dia. */
+  extraDays?: Record<DateKey, DateExtra>;
   gamification: Gamification;
   /** Modo RPG: escolhas da pessoa (o resto é calculado do histórico). Ausente = nunca ligado. */
   rpg?: RpgState;

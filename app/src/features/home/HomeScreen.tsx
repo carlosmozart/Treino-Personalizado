@@ -1,7 +1,8 @@
 import { Icon } from '../../ui/Icon';
+import { extraTitle, extrasOn } from '../../domain/date-extras';
 import { MeasuresHome } from './MeasuresHome';
 import { ActivitySheet } from '../progress/ActivitySheet';
-import { activityLabel, durationText } from '../../domain/activities';
+import { activityGroup, activityLabel, durationText } from '../../domain/activities';
 import { Fragment, lazy, Suspense, useState, type ReactNode } from 'react';
 import { RecapCards } from './RecapCards';
 import { WeeklySetsHomeLine } from '../progress/WeeklySetsCard';
@@ -145,22 +146,26 @@ function WeekStrip() {
         {days.map(d => {
           // S8 e Y32: dia sem treino aceita uma falta com o motivo, também os que ainda vêm (feriado)
           const canNote = !d.trained;
-          const label = `${DAY_FULL_NAMES[d.dayKey]} ${d.dayOfMonth}${d.trained ? ', treinou' : d.note ? `, ${reasonLabel(d.note.reason).toLowerCase()}` : d.planned && !d.future ? ', não treinou' : ''}${d.activities.length ? `, ${d.activities.map(a => activityLabel(a).toLowerCase()).join(' e ')}` : ''}${d.moved === 'out' ? ', treino remarcado' : d.moved === 'in' ? ', treino remarcado para este dia' : ''}${d.today ? ', hoje' : ''}`;
+          const label = `${DAY_FULL_NAMES[d.dayKey]} ${d.dayOfMonth}${d.trained ? ', treinou' : d.note ? `, ${reasonLabel(d.note.reason).toLowerCase()}` : d.planned && !d.future ? ', não treinou' : ''}${d.activities.length ? `, ${d.activities.map(a => activityLabel(a).toLowerCase()).join(' e ')}` : ''}${d.moved === 'out' ? ', treino remarcado' : d.moved === 'in' ? ', treino remarcado para este dia' : ''}${d.extras.length ? `, mais: ${d.extras.join(' e ')}` : ''}${d.today ? ', hoje' : ''}`;
           const body = (
             <>
               <span className={`text-xs font-semibold ${d.today ? 'text-ink' : 'text-faint'}`}>{d.letter}</span>
               <span className={`text-base font-bold tabular-nums ${d.today ? 'text-ink' : 'text-muted'}`}>{d.dayOfMonth}</span>
-              {/* W10: dia com atividade (corrida, sauna...) ganha uma marca à parte, ao lado da do treino */}
+              {/* W10: dia com atividade (corrida, sauna...) ganha uma marca à parte, ao lado da do treino;
+                  Y47: atividade (laranja) e recuperação (roxa) em pontos separados */}
               <span aria-hidden="true" className="flex h-2 items-center gap-0.5">
                 <span className={`size-2 rounded-full ${d.trained ? 'bg-success' : d.note ? 'bg-info' : d.planned ? 'border border-line' : 'bg-transparent'}`} />
-                {d.activities.length > 0 && <span className="size-2 rounded-full bg-warning" />}
+                {/* Y49: treino a mais marcado para o dia */}
+                {d.extras.length > 0 && !d.trained && <span data-dot="extra" className="size-2 rounded-full bg-primary" />}
+                {d.activities.some(a => activityGroup(a) === 'atividade') && <span data-dot="atividade" className="size-2 rounded-full bg-warning" />}
+                {d.activities.some(a => activityGroup(a) === 'recuperacao') && <span data-dot="recuperacao" className="size-2 rounded-full bg-[#8b5cf6]" />}
               </span>
             </>
           );
           return (
             <li key={d.date} aria-label={label}>
               {canNote ? (
-                <button type="button" onClick={() => setNoteDay(d)} aria-label={`${d.note ? 'Ver a falta' : 'Registrar falta'} em ${DAY_FULL_NAMES[d.dayKey]} ${d.dayOfMonth}`}
+                <button type="button" onClick={() => setNoteDay(d)} aria-label={`${d.note ? 'Ver a falta' : d.today || d.future ? 'Mais treinos ou falta' : 'Registrar falta'} em ${DAY_FULL_NAMES[d.dayKey]} ${d.dayOfMonth}`}
                   className={`flex w-full flex-col items-center gap-1 rounded-xl py-2 ${d.today ? 'bg-surface-2' : ''}`}>{body}</button>
               ) : (
                 <div className={`flex flex-col items-center gap-1 rounded-xl py-2 ${d.today ? 'bg-surface-2' : ''}`}>{body}</div>
@@ -169,9 +174,24 @@ function WeekStrip() {
           );
         })}
       </ol>
+      {/* Y47: o que cada ponto quer dizer, quando a semana tem atividade ou recuperação */}
+      {days.some(d => d.activities.length || (d.extras.length && !d.trained)) && (
+        <p aria-hidden="true" className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-xs text-faint" data-testid="legenda-da-semana">
+          <span className="flex items-center gap-1"><span className="size-2 rounded-full bg-success" />treino</span>
+          {days.some(d => d.extras.length && !d.trained) && <span className="flex items-center gap-1"><span className="size-2 rounded-full bg-primary" />treino a mais</span>}
+          {days.some(d => d.activities.some(a => activityGroup(a) === 'atividade')) && <span className="flex items-center gap-1"><span className="size-2 rounded-full bg-warning" />atividade</span>}
+          {days.some(d => d.activities.some(a => activityGroup(a) === 'recuperacao')) && <span className="flex items-center gap-1"><span className="size-2 rounded-full bg-[#8b5cf6]" />recuperação</span>}
+        </p>
+      )}
       {days.some(d => d.activities.length) && (
         <p className="mt-2 px-1 text-xs text-muted" data-testid="atividades-da-semana">
           {days.filter(d => d.activities.length).map(d => `${DAY_FULL_NAMES[d.dayKey]}: ${d.activities.map(a => `${activityLabel(a).toLowerCase()} (${durationText(a.minutes)})`).join(', ')}`).join(' · ')}
+        </p>
+      )}
+      {/* Y49: os treinos a mais da semana */}
+      {days.some(d => d.extras.length) && (
+        <p className="mt-2 px-1 text-xs text-muted" data-testid="treinos-a-mais">
+          {days.filter(d => d.extras.length).map(d => `${DAY_FULL_NAMES[d.dayKey]}: mais ${d.extras.join(' e ')}`).join(' · ')}
         </p>
       )}
       {days.some(d => d.note) && (
@@ -183,7 +203,7 @@ function WeekStrip() {
         <Icon name="mais" className="size-4" />Registrar atividade ou recuperação
       </button>
       {activityOpen && <ActivitySheet onClose={() => setActivityOpen(false)} />}
-      <DayNoteSheet date={noteDay?.date ?? null} title={noteDay ? `Falta: ${DAY_FULL_NAMES[noteDay.dayKey].toLowerCase()}, ${noteDay.dayOfMonth}` : ''} onClose={() => setNoteDay(null)} />
+      <DayNoteSheet date={noteDay?.date ?? null} title={!noteDay ? '' : noteDay.today || noteDay.future ? `${DAY_FULL_NAMES[noteDay.dayKey]}, ${noteDay.dayOfMonth}` : `Falta: ${DAY_FULL_NAMES[noteDay.dayKey].toLowerCase()}, ${noteDay.dayOfMonth}`} onClose={() => setNoteDay(null)} />
     </section>
   );
 }
@@ -230,10 +250,20 @@ function TodayCard({ card, onChoose }: { card: ReturnType<typeof todayCard>; onC
     );
   }
   if (card.kind === 'rest') {
+    const restPlan = data.activePlanId ? data.plans[data.activePlanId] : undefined;
+    const today = toDateKey(new Date());
+    const restExtras = restPlan ? extrasOn(data, restPlan.id, today).map(k => ({ key: k, title: extraTitle(restPlan, k), done: data.workouts.some(w => w.date === today && w.planId === restPlan.id && w.dayKey === k) })) : [];
     return (
       <section className="rounded-2xl border border-line bg-surface p-4">
         <p className="text-xs font-semibold text-muted">Hoje</p>
         <h2 className="text-lg font-bold">{card.rotation ? 'Descanso da rotação' : 'Dia de descanso'}</h2>
+        {/* Y49: dia de descanso no plano, mas com treino a mais marcado para hoje */}
+        {restExtras.map(x => (
+          <button key={x.key} type="button" onClick={() => { askRestAlarmPermission(); if (data.activePlanId && start(data.activePlanId, x.key)) setTab('treino'); }}
+            disabled={x.done} className="mt-3 h-12 w-full rounded-xl bg-primary text-base font-bold text-white disabled:bg-surface-2 disabled:text-success">
+            {x.done ? `${x.title}: feito hoje` : `Marcado para hoje: ${x.title}`}
+          </button>
+        ))}
         {card.next && (
           <p className="mt-1 text-muted">
             Próximo treino {card.next.inDays === 1 ? 'amanhã' : `em ${card.next.inDays} dias`}: {card.next.title}
@@ -267,6 +297,10 @@ function TodayCard({ card, onChoose }: { card: ReturnType<typeof todayCard>; onC
   const secondKey = plan?.days[doneDay]?.second;
   const second = plan && secondKey && plan.days[secondKey]?.exercises.length ? { key: secondKey, title: dayTitle(plan.days[secondKey], secondKey).title } : null;
   const secondDone = !!second && data.workouts.some(w => w.date === todayKey && w.planId === plan?.id && w.dayKey === second.key);
+  // Y49: os treinos a mais marcados só para hoje (fora o do dia e o segundo fixo)
+  const extras = plan ? extrasOn(data, plan.id, todayKey).filter(k => k !== doneDay && k !== secondKey)
+    .map(k => ({ key: k, title: extraTitle(plan, k), done: data.workouts.some(w => w.date === todayKey && w.planId === plan.id && w.dayKey === k) })) : [];
+  const later = [...(second ? [second.title] : []), ...extras.map(x => x.title)];
   return (
     <section className={`rounded-2xl border bg-surface p-4 ${checkedIn ? 'border-success/60' : 'border-primary'}`}>
       <p className="text-xs font-semibold text-muted">
@@ -276,7 +310,7 @@ function TodayCard({ card, onChoose }: { card: ReturnType<typeof todayCard>; onC
       </p>
       <h2 className="text-lg font-bold leading-snug">{card.title}</h2>
       <p className="text-sm text-muted">{plural(card.exercises, 'exercício', 'exercícios')}{card.focus ? ` · ${card.focus}` : ''}</p>
-      {second && !checkedIn && <p className="text-sm text-muted">Depois, no mesmo dia: {second.title}</p>}
+      {later.length > 0 && !checkedIn && <p className="text-sm text-muted">Depois, no mesmo dia: {later.join(' e ')}</p>}
       {!checkedIn && data.activePlanId && data.workouts.length > 0 && <Suspense fallback={null}><RecoveryTip planId={data.activePlanId} dayKey={card.dayKey} /></Suspense>}
       {checkedIn && (
         <>
@@ -287,6 +321,13 @@ function TodayCard({ card, onChoose }: { card: ReturnType<typeof todayCard>; onC
               Começar o segundo treino: {second.title}
             </button>
           )}
+          {/* Y49: os treinos a mais marcados para hoje */}
+          {extras.filter(x => !x.done).map(x => (
+            <button key={x.key} type="button" onClick={() => { askRestAlarmPermission(); if (plan && start(plan.id, x.key)) setTab('treino'); }}
+              className={`mt-3 h-12 w-full rounded-xl text-base font-bold ${second && !secondDone ? 'bg-surface-2' : 'bg-primary text-white'}`}>
+              Começar também: {x.title}
+            </button>
+          ))}
           {/* Y37: mais um treino do plano no mesmo dia */}
           <button type="button" onClick={() => setAnother(true)} className="mt-2 h-11 w-full rounded-xl bg-surface-2 text-sm font-semibold">
             Fazer mais um treino hoje

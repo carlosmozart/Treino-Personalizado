@@ -22,6 +22,10 @@ export const ACTIVITY_KINDS: readonly { id: ActivityKind; label: string; group: 
   { id: 'outra', label: 'Outra', group: 'atividade' }
 ];
 
+/** Y47: a atividade é de recuperação (alongamento, yoga, sauna, massagem) ou uma atividade? */
+export const activityGroup = (a: Pick<Activity, 'kind'>): 'atividade' | 'recuperacao' =>
+  ACTIVITY_KINDS.find(k => k.id === a.kind)?.group ?? 'atividade';
+
 export const MAX_ACTIVITY_MINUTES = 600;
 export const MAX_ACTIVITY_NOTE = 80;
 

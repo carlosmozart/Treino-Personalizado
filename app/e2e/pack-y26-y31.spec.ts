@@ -120,8 +120,8 @@ test('Y32: registrar falta hoje pelo cartão e num dia que ainda vem pela semana
   await expect(page.getByText('Falta registrada: doente (gripe)')).toBeVisible();
 
   // feriado na quinta: dia que ainda vem também aceita
-  await page.getByRole('button', { name: /^Registrar falta em .+ 10$/ }).click();
-  await page.getByRole('dialog', { name: /^Falta: / }).getByRole('button', { name: 'Feriado' }).click();
+  await page.getByRole('button', { name: /^Mais treinos ou falta em .+ 10$/ }).click();
+  await page.getByRole('dialog', { name: 'Quinta, 10' }).getByRole('button', { name: 'Feriado' }).click();
   const semana = page.getByLabel('Esta semana');
   await expect(semana.getByRole('listitem', { name: /10, feriado$/ })).toBeVisible();
   await expect(semana.getByRole('listitem', { name: /7, doente, hoje$/ })).toBeVisible();

@@ -295,7 +295,7 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
             {group && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-muted">{group}</span>}
             {ex.optional && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-muted">Opcional</span>}
             {favorite && <span className="rounded-full bg-warning/15 px-2 py-0.5 text-warning">★ Favorito</span>}
-            {!!ex.stack?.length && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-muted">Pilha da máquina</span>}
+            {!!ex.stack?.length && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-muted">{ex.owned === 'halteres' ? 'Seus halteres' : 'Pilha da máquina'}</span>}
             {/* Y40: a primeira é a principal; as outras, mais leves */}
             {ex.sets.some(x => x.backoff) && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-muted">Principal + back-off</span>}
             {/* Y42: segurar cada repetição, com o guia que conta */}
@@ -447,9 +447,11 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
               <span className="mr-1 flex items-center gap-1 text-xs font-semibold text-faint">{assisted ? 'Ajuda' : 'Carga'}{ex.lockWeight && <LockMark />}</span>
               {/* T23: com a pilha da máquina, um pino para baixo ou para cima */}
               {ex.stack?.length ? ([-1, 1] as const).map(d => (
-                <button key={d} type="button" onClick={() => update(s => adjustWeights(s, index, d))} aria-label={d > 0 ? 'Um pino a mais' : 'Um pino a menos'}
+                <button key={d} type="button" onClick={() => update(s => adjustWeights(s, index, d))}
+                  aria-label={ex.owned === 'halteres' ? (d > 0 ? 'O próximo halter' : 'O halter anterior') : d > 0 ? 'Um pino a mais' : 'Um pino a menos'}
                   className="h-10 flex-1 rounded-lg bg-surface-2 text-sm font-bold text-muted active:bg-line">
-                  {d > 0 ? '+1 pino' : '−1 pino'}
+                  {/* Y48: com os halteres da pessoa, de halter em halter */}
+                  {ex.owned === 'halteres' ? (d > 0 ? 'Halter mais pesado' : 'Halter mais leve') : d > 0 ? '+1 pino' : '−1 pino'}
                 </button>
               )) : ADJUSTS.map(d => (
                 <button key={d} type="button" onClick={() => { update(s => adjustWeights(s, index, d)); if (d >= 10) run(markBigWeightJump); }}

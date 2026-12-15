@@ -3,8 +3,9 @@
 // tocavam mesmo depois de a pessoa já ter treinado no dia. Agora o dia que já teve treino, o dia
 // com nota de "sem treino" (S8) e o horário que já passou ficam de fora, e a lista é refeita a
 // cada mudança nos dados e quando o app volta para a tela. O treino remarcado (M19) avisa no dia novo.
+import { extraTitle, extrasOn } from './date-extras';
 import { addDays, fromDateKey, toDateKey, weekStartOf, type DateKey, type WeekStart } from './dates';
-import type { DayMove, DayNote, Plan, Workout } from './model';
+import type { DateExtra, DayMove, DayNote, Plan, Workout } from './model';
 import { scheduledDay } from './reschedule';
 import { rotationState, rotationTitle } from './rotation';
 
@@ -27,6 +28,8 @@ export interface ReminderContext {
   workouts?: readonly Workout[];
   dayNotes?: Readonly<Record<DateKey, DayNote>>;
   moves?: Readonly<Record<DateKey, DayMove>>;
+  /** Y49: treinos a mais numa data. */
+  extraDays?: Readonly<Record<DateKey, DateExtra>>;
   weekStart?: WeekStart;
   now: Date;
 }
@@ -36,7 +39,7 @@ export interface ReminderContext {
  * já com os treinos remarcados (M19).
  * Rotação (R1): todo dia ainda sem treino, com o próximo da volta, até cumprir a meta da semana.
  */
-export function remindersFor(plan: Plan | undefined, { workouts = [], dayNotes = {}, moves = {}, weekStart = 'seg', now }: ReminderContext): Reminder[] {
+export function remindersFor(plan: Plan | undefined, { workouts = [], dayNotes = {}, moves = {}, extraDays = {}, weekStart = 'seg', now }: ReminderContext): Reminder[] {
   const time = plan ? parseTrainingTime(plan.trainingTime) : null;
   if (!plan || !time) return [];
   const trained = new Set(workouts.map(w => w.date));
@@ -55,18 +58,24 @@ export function remindersFor(plan: Plan | undefined, { workouts = [], dayNotes =
     const at = fromDateKey(date);
     at.setHours(time.hour, time.minute, 0, 0);
     if (at.getTime() <= now.getTime() || trained.has(date) || dayNotes[date]) continue;
+    // Y49: os treinos a mais da data entram no lembrete (e lembram num dia sem treino no plano)
+    const extras = extrasOn({ extraDays, plans: { [plan.id]: plan } }, plan.id, date).map(k => extraTitle(plan, k));
+    const also = extras.length ? ` e depois ${extras.join(' e ')}` : '';
     let body: string;
-    if (rot) {
+    const k = rot ? null : scheduledDay(plan, date, moves);
+    const day = k ? plan.days[k] : null;
+    const planned = !!day && !day.optional && day.exercises.some(e => e.name.trim());
+    if (!rot && !planned && extras.length) {
+      body = `Hoje: ${extras.join(' e ')}`;
+    } else if (rot) {
       if (perWeek && doneInWeek(date) >= perWeek) continue;
       // T14: dia de descanso da volta, logo depois do último treino
       if (rot.restUntil && date <= rot.restUntil) continue;
-      body = `Próximo treino: ${rotationTitle(plan, rot.next)}`;
+      body = `Próximo treino: ${rotationTitle(plan, rot.next)}${also}`;
     } else {
-      const k = scheduledDay(plan, date, moves);
-      const day = k ? plan.days[k] : null;
-      if (!day || day.optional || !day.exercises.some(e => e.name.trim())) continue;
+      if (!day || !planned) continue;
       const name = day.name.replace(/\s*\(opcional\)\s*$/i, '').trim();
-      body = name ? `Hoje: ${name}` : 'Seu treino está pronto para começar.';
+      body = name ? `Hoje: ${name}${also}` : `Seu treino está pronto para começar.${extras.length ? ` Depois: ${extras.join(' e ')}.` : ''}`;
     }
     out.push({ id: REMINDER_BASE_ID + i, date, at, body });
   }

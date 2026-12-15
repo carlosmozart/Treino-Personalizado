@@ -2,7 +2,7 @@
 import { normalizeExerciseName } from './text';
 import { type AppData, type SetTechnique } from './model';
 import { isCardioName } from '../data/exercise-library';
-import { snapStack } from './stack';
+import { ownedLoads, snapStack } from './stack';
 import { type SessionSet, type SessionExercise, type ActiveSession } from './session-types';
 import { round1, roundKg, clamp, initialSets, fromPlanExercise, warmupInto, withAutoWarmup, refreshAutoWarmup } from './session-start';
 
@@ -269,12 +269,15 @@ export function swapExercise(s: ActiveSession, data: AppData, exIndex: number, n
       slotId: ex.slotId, name: name.trim(), key: normalizeExerciseName(name), mode, optional: ex.optional,
       sets: [], note: ex.note, alternatives: ex.alternatives, swappedFrom: original
     };
-    const start = initialSets(data, name, mode, planEx && mode === planEx.mode ? { ...planEx, weight: 0, linear: data.plans[s.planId]?.progression === 'linear' } : null, s.date);
+    // a pilha da máquina do plano é de outro aparelho: o trocado só anda nos halteres da pessoa (Y48)
+    const start = initialSets(data, name, mode, planEx && mode === planEx.mode ? { ...planEx, weight: 0, stack: undefined, linear: data.plans[s.planId]?.progression === 'linear' } : null, s.date);
     swapped.sets = start.sets;
     if (start.progression) swapped.progression = start.progression;
     if (ex.restSeconds !== undefined) swapped.restSeconds = ex.restSeconds;
     if (ex.tip) swapped.tip = ex.tip;
     if (ex.superset) swapped.superset = ex.superset;
+    const owned = mode === 'cardio' ? null : ownedLoads(name, undefined, data.settings.dumbbells);
+    if (owned) { swapped.stack = owned.stack; swapped.owned = 'halteres'; }
     if (mode === 'cardio') swapped.cardio = { minutes: planEx?.minutes || 20, km: 0, done: false };
     return withAutoWarmup(swapped, data.settings);
   });
