@@ -43,6 +43,8 @@ test('modo foco: deslizar o cartão troca de exercício, sem atrapalhar o desliz
   const sets = card.locator('[data-swipe-row]');
   const before = await sets.count();
   // pela borda da linha, longe dos campos de carga e repetições
+  // o cartão termina de voltar do arraste anterior antes (senão o dedo cai fora da linha)
+  await page.waitForFunction(() => document.getAnimations().length === 0);
   await drag(page, sets.first(), 160, 0, 12);
   await expect(sets).toHaveCount(before + 1);
   await expect(page.getByText('Exercício 1/8')).toBeVisible();

@@ -16,6 +16,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(BackupFilePlugin.class);
         registerPlugin(ShareImagePlugin.class);
         registerPlugin(RestTimerPlugin.class);
+        registerPlugin(HealthConnectPlugin.class);
         super.onCreate(savedInstanceState);
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
 

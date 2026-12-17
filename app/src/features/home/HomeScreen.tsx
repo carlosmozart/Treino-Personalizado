@@ -1,4 +1,5 @@
 import { Icon } from '../../ui/Icon';
+import { WatchHomeCard } from '../watch/WatchHomeCard';
 import { extraTitle, extrasOn } from '../../domain/date-extras';
 import { MeasuresHome } from './MeasuresHome';
 import { ActivitySheet } from '../progress/ActivitySheet';
@@ -63,6 +64,7 @@ export function HomeScreen() {
     semana: <WeekStrip />,
     hoje: planFirst ? null : today,
     feitos: <TodayWorkouts />,
+    relogio: <WatchHomeCard />,
     doses: data.settings.protocolEnabled ? <Suspense fallback={null}><HomeDoses /></Suspense> : null,
     epoca: <><YearReviewCard /><AdventSlot /><DeloadSuggestionCard /></>,
     plano: <PlanSection onChoose={setChooser} />,

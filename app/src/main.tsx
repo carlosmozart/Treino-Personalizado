@@ -10,6 +10,7 @@ import { startAutoBackup } from './platform/auto-backup';
 import { keepFocusedFieldVisible } from './platform/keyboard';
 import { useUpdate } from './platform/app-update';
 import { startRemindersSync } from './features/plan/reminders-sync';
+import { startWatchSync } from './features/watch/watch-store';
 import { startDoseRemindersSync } from './features/protocol/dose-reminders-start';
 import { startRestNativeSync } from './features/workout/rest-native-sync';
 import { startDayWatcher, useToday } from './hooks/use-today';
@@ -58,6 +59,7 @@ void useAppStore.getState().init().then(() => {
     ['Lembretes de treino', startRemindersSync],
     ['Lembretes de dose', startDoseRemindersSync],
     ['Descanso na notificação', startRestNativeSync],
+    ['Relógio', startWatchSync],
     ['Virada do dia', () => startDayWatcher(() => useAppStore.getState().run(dailyCheck))]
   ];
   for (const [where, start] of starts) {

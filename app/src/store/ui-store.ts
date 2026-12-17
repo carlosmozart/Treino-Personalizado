@@ -15,6 +15,8 @@ interface UiState {
   progressView: ProgressView | null;
   /** Ajuda aberta, começando pela área desta aba. */
   help: Tab | null;
+  /** Tópico da Ajuda que já abre expandido (o "Como funciona" de um bloco). */
+  helpTopic: string | null;
   /** Tour guiado: passo atual (null = fora do tour). */
   tourStep: number | null;
   /** Y20: abrir a galeria de fotos de progresso assim que Metas aparecer (lembrete do Início). */
@@ -29,6 +31,7 @@ export const useUiStore = create<UiState>(() => ({
   setTab: tab => backNav.goTab(tab),
   progressView: null,
   help: null,
+  helpTopic: null,
   tourStep: null,
   openPhotos: false
 }));

@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { DAY_KEYS, type DayKey } from '../../domain/ai-plan';
-import { dayKeyOf, type Plan } from '../../domain/model';
+import { DAY_FULL_NAMES, dayKeyOf, type Plan } from '../../domain/model';
 import { TemplateSheet } from '../plan/TemplateSheet';
 import { FreeWorkoutButton } from './FreeWorkoutButton';
 import { useAppStore } from '../../store';
 import { askRestAlarmPermission } from './rest-alarm-instance';
-import { dayTitle, plural } from '../../ui/format';
+import { dayTitle, listPt, plural } from '../../ui/format';
 import { toDateKey } from '../../domain/dates';
 import { rotationLetter, rotationState, rotationTitle } from '../../domain/rotation';
 import { scheduledDay } from '../../domain/reschedule';
@@ -56,23 +56,33 @@ export function DayPicker() {
   }
   const first = today ?? dayKeyOf(now);
   const order = [first, ...DAY_KEYS.filter(k => k !== first)];
+  // dias de descanso numa linha só (hoje, mesmo de descanso, continua com o cartão)
+  const isRest = (k: DayKey) => plan.days[k].exercises.length === 0;
+  const cards = order.filter(k => k === first || !isRest(k));
+  const restDays = DAY_KEYS.filter(k => k !== first && isRest(k));
   return (
     <div className="mt-6 space-y-3">
       <p className="text-sm text-muted">{plan.name}</p>
-      {order.map(key => <DayCard key={key} plan={plan} dayKey={key} today={key === today} done={key === today && doneToday} onStart={() => startDay(key)} />)}
+      {cards.map(key => <DayCard key={key} plan={plan} dayKey={key} today={key === today} restToday={key === first && isRest(key)}
+        done={key === today && doneToday} onStart={() => startDay(key)} />)}
+      {restDays.length > 0 && (
+        <p data-testid="dias-de-descanso" className="rounded-2xl border border-line px-4 py-3 text-sm text-muted">
+          <span className="font-semibold text-ink">Descanso:</span> {listPt(restDays.map(k => DAY_FULL_NAMES[k].toLowerCase()))}
+        </p>
+      )}
       <FreeWorkoutButton />
     </div>
   );
 }
 
-function DayCard({ plan, dayKey, today, done, onStart, tag }: { plan: Plan; dayKey: DayKey; today: boolean; done: boolean; onStart: () => void; tag?: string }) {
+function DayCard({ plan, dayKey, today, restToday = false, done, onStart, tag }: { plan: Plan; dayKey: DayKey; today: boolean; restToday?: boolean; done: boolean; onStart: () => void; tag?: string }) {
   const day = plan.days[dayKey];
   const named = dayTitle(day, dayKey);
   const optional = named.optional;
   // rotação: sem o dia da semana no nome ("Segunda: A: Peito" vira "A: Peito"; sem nome, "Treino B")
   const title = tag ? rotationTitle(plan, dayKey) : named.title;
   const rest = day.exercises.length === 0;
-  const tags = tag ?? [today ? 'Hoje' : '', optional ? 'Opcional' : ''].filter(Boolean).join(' · ');
+  const tags = tag ?? [today || restToday ? 'Hoje' : '', optional ? 'Opcional' : ''].filter(Boolean).join(' · ');
   return (
     <article className={`rounded-2xl border bg-surface p-4 ${done ? 'border-success/60' : today ? 'border-primary' : 'border-line'}`}>
       <div className="flex items-center gap-3">

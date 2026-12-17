@@ -7,6 +7,7 @@ import { DAY_FULL_NAMES, type AppData, type Plan } from './model';
 import type { ActionResult } from './actions';
 import { key, tombstone, touch } from './sync';
 import { rotationTitle } from './rotation';
+import { withoutWeekday } from './text';
 
 /** Quantos treinos a mais numa data, no máximo. */
 export const MAX_DATE_EXTRAS = 3;
@@ -33,8 +34,7 @@ export function extraTitle(plan: Plan, k: DayKey): string {
   if (plan.rotation) return rotationTitle(plan, k);
   const day = plan.days[k];
   const name = day.name.replace(/\s*\(opcional\)\s*$/i, '').trim();
-  const days = Object.values(DAY_FULL_NAMES).join('|');
-  return name.replace(new RegExp(`^(?:${days})(?:-feira)?\\s*[:·-]\\s*`, 'i'), '').trim() || name || day.focus || DAY_FULL_NAMES[k];
+  return (name && withoutWeekday(name)) || day.focus || DAY_FULL_NAMES[k];
 }
 
 /**

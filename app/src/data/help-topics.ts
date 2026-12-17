@@ -258,6 +258,12 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
     keywords: 'procurar configuração opção achar', go: { tab: 'perfil', anchor: 'buscar-ajustes' }
   },
   {
+    id: 'relogio', area: 'perfil', title: 'Relógio (Redmi Watch, Mi Band e outros)',
+    where: 'Perfil › Treino › Relógio (Health Connect), só no app do Android',
+    what: 'O relógio grava no Health Connect do Android pelo app dele: no Mi Fitness (Redmi Watch, Mi Band), em Perfil › Health Connect, ligue o compartilhamento de batimentos, sono e passos. Com "Ler do relógio", o app mostra a média e a máxima dos batimentos de cada treino (no histórico e em Feito hoje), o sono da noite e os passos no Início, e já marca o Sono do check-in. Com "Gravar os treinos", cada treino terminado vira uma sessão de musculação no Health Connect (aparece no Google Fit, Samsung Health e outros). Os batimentos chegam quando o relógio sincroniza com o celular, não ao vivo. Os dados ficam só no aparelho.',
+    keywords: 'smartwatch relógio xiaomi redmi watch mi band mi fitness health connect google fit samsung health batimentos frequência cardíaca sono passos'
+  },
+  {
     id: 'ajustes-treino', area: 'perfil', title: 'Ajustes do treino',
     where: 'Perfil › Treino (ou ⚙ durante o treino)',
     what: 'Descanso, aquecimento automático (com a rampa que você escolher), carga ao abrir o treino, botões de ajuste de carga, os halteres que você tem, esforço por série (RIR ou RPE), check-in do dia e mais.',

@@ -1,5 +1,6 @@
 import { TEXT_SCALES, textScaleOf } from '../../domain/text-scale';
 import { DumbbellsField } from './DumbbellsField';
+import { WatchSettings } from '../watch/WatchSettings';
 import { useEffect, useRef, useState } from 'react';
 import { updateMeta, updateSettings } from '../../domain/actions';
 import { buildBackup, readBackup } from '../../domain/backup';
@@ -324,11 +325,13 @@ export function WorkoutSettingsFields({ openFirst = false }: { openFirst?: boole
           </div>
         )}
       </SettingsGroup>
+      {/* relógio pelo Health Connect (só no APK) */}
+      <WatchSettings />
     </>
   );
 }
 
-function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+export function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <label data-ajuste={label} className="flex min-h-12 items-center justify-between gap-3">
       <span className="font-semibold">{label}</span>

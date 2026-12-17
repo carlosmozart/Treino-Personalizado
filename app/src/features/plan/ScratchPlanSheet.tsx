@@ -1,5 +1,6 @@
 // Criar um plano do zero: nome, dias de treino e se é semana fixa ou rotação. O plano nasce com os
 // treinos vazios e nomeados, e a tela Plano mostra onde pôr os exercícios.
+import { listPt } from '../../ui/format';
 import { useEffect, useState } from 'react';
 import { DAY_KEYS, type DayKey } from '../../domain/ai-plan';
 import { addPlan } from '../../domain/actions';
@@ -15,7 +16,6 @@ const SHORT: Record<DayKey, string> = { SEG: 'Seg', TER: 'Ter', QUA: 'Qua', QUI:
 const DEFAULT_DAYS: DayKey[] = ['SEG', 'QUA', 'SEX'];
 const LETTERS = 'ABCDEFG';
 
-const listPt = (items: string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} e ${items[items.length - 1]}`);
 
 export function ScratchPlanSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const run = useAppStore(s => s.run);

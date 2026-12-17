@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { DAY_KEYS } from '../../domain/ai-plan';
 import { activeMs, isExerciseDone, joinDay, joinKey, nextOpenExercise, pauseSession, resumeSession, sessionProgress, sessionToWorkout, type ActiveSession } from '../../domain/session';
 import { LeftoversNotice, WorkoutPreview } from './WorkoutExtras';
@@ -23,6 +23,45 @@ import { AddToWorkoutSheet } from './AddToWorkoutSheet';
 import { WeighInNotice } from './WeighInNotice';
 import { DailyFormNotice } from './DailyFormNotice';
 import { isDeloadDate } from '../../domain/deload';
+import { withoutWeekday } from '../../domain/text';
+
+/**
+ * Onde a tela do treino estava. Treino novo (ou que saiu da prévia) abre no topo, no exercício 1;
+ * o mesmo treino, ao voltar de outra aba, volta onde estava. Antes a página vinha com a rolagem da
+ * tela anterior e o treino abria lá no último exercício.
+ */
+let shown: { key: string; y: number; anchor: number | null; offset: number } | null = null;
+
+/** O primeiro exercício que aparece abaixo do cabeçalho, para voltar com ele no mesmo lugar. */
+function anchorOf(header: HTMLElement | null): { anchor: number | null; offset: number } {
+  const below = header?.getBoundingClientRect().bottom ?? 0;
+  for (const el of document.querySelectorAll<HTMLElement>('[data-workout] [id^="exercicio-"]')) {
+    const r = el.getBoundingClientRect();
+    if (r.bottom > below) return { anchor: Number(el.id.slice('exercicio-'.length)), offset: r.top };
+  }
+  return { anchor: null, offset: 0 };
+}
+/** Altura do cabeçalho aberto, guardada para o espaço reservado já nascer certo (senão a rolagem pula ao voltar). */
+let lastHeaderHeight = 0;
+
+/**
+ * Cabeçalho compacto depois de rolar um pouco (volta perto do topo). Os dois limites diferentes
+ * evitam que ele fique piscando na divisa.
+ */
+function useCompactHeader(): boolean {
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => setCompact(c => (c ? window.scrollY > 24 : window.scrollY > 96)));
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
+  }, []);
+  return compact;
+}
 
 export function ActiveWorkout({ session }: { session: ActiveSession }) {
   const now = useNow(1000);
@@ -59,6 +98,58 @@ export function ActiveWorkout({ session }: { session: ActiveSession }) {
   const resume = () => { update(s => resumeSession(s, new Date())); useRestStore.getState().resume(); };
 
   const pct = progress.setsTotal ? (progress.setsDone / progress.setsTotal) * 100 : 0;
+  const shownKey = `${session.id}${session.preview ? ':previa' : ''}`;
+  const headerRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const back = shown?.key === shownKey ? shown : null;
+    shown = back ?? { key: shownKey, y: 0, anchor: null, offset: 0 };
+    window.scrollTo({ top: back?.y ?? 0 });
+    // as figuras dos exercícios carregam depois e a página ainda cresce: até a pessoa mexer (ou 1,5 s),
+    // o exercício que estava no topo volta para o mesmo lugar
+    let settling = back?.anchor != null;
+    const align = () => {
+      const el = settling && back?.anchor != null ? document.getElementById(`exercicio-${back.anchor}`) : null;
+      if (el) window.scrollBy({ top: el.getBoundingClientRect().top - back!.offset });
+    };
+    const stop = () => { settling = false; };
+    align();
+    const ro = settling && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(align) : null;
+    const root = document.querySelector('[data-workout]');
+    if (ro && root) ro.observe(root);
+    const timer = setTimeout(() => { stop(); ro?.disconnect(); }, 1500);
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        if (shown?.key !== shownKey || settling) return;
+        shown.y = window.scrollY;
+        Object.assign(shown, anchorOf(headerRef.current));
+      });
+    };
+    const user = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+    for (const ev of user) window.addEventListener(ev, stop, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      clearTimeout(timer); ro?.disconnect(); cancelAnimationFrame(raf);
+      for (const ev of user) window.removeEventListener(ev, stop);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [shownKey]);
+  // cabeçalho fixo: encolhe ao rolar; o espaço reservado fica com a altura dele aberto, para a
+  // lista não pular quando ele encolhe
+  const compact = useCompactHeader();
+  const [headerHeight, setHeaderHeight] = useState(lastHeaderHeight);
+  useLayoutEffect(() => {
+    const el = headerRef.current;
+    if (!el || compact) return;
+    const measure = () => { lastHeaderHeight = el.offsetHeight; setHeaderHeight(el.offsetHeight); };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [compact, session.preview]);
+  const title = withoutWeekday(session.dayName || 'Treino');
   const deload = useAppStore(s => (s.data ? isDeloadDate(s.data, session.date) : false));
   // T3: "Próximo" vai ao próximo exercício pendente; com todos feitos, segue a ordem
   const pending = nextOpenExercise(session.exercises, at);
@@ -94,25 +185,39 @@ export function ActiveWorkout({ session }: { session: ActiveSession }) {
 
   return (
     <div data-workout="">
-      {/* N3: cabeçalho fixo com tempo, séries e o botão de concluir sempre à mão */}
-      <header className="safe-top sticky top-0 z-20 -mx-4 border-b border-line bg-page/95 px-4 pb-3 pt-3 backdrop-blur">
+      {/* N3: cabeçalho fixo com tempo, séries e o botão de concluir sempre à mão; compacto ao rolar */}
+      <header ref={headerRef} data-compacto={compact ? '' : undefined}
+        className="safe-top fixed inset-x-0 top-0 z-20 border-b border-line bg-page/95 backdrop-blur">
+      <div className={`mx-auto max-w-xl px-4 ${compact ? 'pb-2 pt-2' : 'pb-3 pt-3'}`}>
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
-            {/* até duas linhas: com o texto grande (W17) o nome cortava logo no começo ("Segun…") */}
-            <h1 className="line-clamp-2 break-words text-xl font-black leading-tight">{session.dayName || 'Treino'}</h1>
-            <p className="text-sm text-muted tabular-nums">
+            {/* sem o dia da semana ("Quarta: B: Costas" → "B: Costas"); aberto, até duas linhas (W17) */}
+            <h1 title={session.dayName || 'Treino'} className={`break-words font-black leading-tight ${compact ? 'truncate text-base' : 'line-clamp-2 text-xl'}`}>{title}</h1>
+            <p className={`text-muted tabular-nums ${compact ? 'truncate text-xs' : 'text-sm'}`}>
               {session.backdated ? `Treino de ${shortDate(session.date)} · ${session.backdated.durationMin} min` : `${paused ? 'Pausado · ' : ''}${formatClock(elapsed)}`} · {progress.setsDone}/{progress.setsTotal} séries{liveVolume > 0 ? ` · ${formatNumber(liveVolume)} kg` : ''}{deload ? ' · deload' : ''}
             </p>
           </div>
-          <button type="button" onClick={() => setSettingsOpen(true)} aria-label="Ajustes do treino"
-            className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-muted">
-            <Icon name="ajustes" />
-          </button>
-          <button type="button" onClick={() => run((d, t) => updateSettings(d, { focusMode: !focus }, t))} aria-pressed={focus}
-            aria-label={focus ? 'Ver todos os exercícios' : 'Um exercício por vez'}
-            className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-muted">
-            <Icon name={focus ? 'opcoes' : 'treino'} />
-          </button>
+          {compact ? (
+            // compacto: só pausar e concluir; ajustes, modo foco e trocar voltam ao subir
+            !session.backdated && (
+              <button type="button" onClick={paused ? resume : pause} aria-label={paused ? 'Continuar o treino' : 'Pausar o treino'}
+                className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-muted">
+                <Icon name={paused ? 'continuar' : 'pausar'} />
+              </button>
+            )
+          ) : (
+            <>
+              <button type="button" onClick={() => setSettingsOpen(true)} aria-label="Ajustes do treino"
+                className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-muted">
+                <Icon name="ajustes" />
+              </button>
+              <button type="button" onClick={() => run((d, t) => updateSettings(d, { focusMode: !focus }, t))} aria-pressed={focus}
+                aria-label={focus ? 'Ver todos os exercícios' : 'Um exercício por vez'}
+                className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-muted">
+                <Icon name={focus ? 'opcoes' : 'treino'} />
+              </button>
+            </>
+          )}
           <button type="button" onClick={() => setFinishing(true)}
             className="h-11 shrink-0 rounded-xl bg-primary px-4 font-bold text-white">
             Concluir
@@ -129,7 +234,7 @@ export function ActiveWorkout({ session }: { session: ActiveSession }) {
               <li key={`${ex.slotId}-${i}`} className="shrink-0">
                 <button type="button" onClick={() => goTo(i)} aria-label={`Ir para ${ex.name}${isDone ? ', concluído' : started ? ', em andamento' : ''}`}
                   aria-current={here ? 'step' : undefined}
-                  className={`flex size-9 items-center justify-center rounded-full text-sm font-bold tabular-nums ${
+                  className={`flex items-center justify-center rounded-full text-sm font-bold tabular-nums ${compact ? 'size-8' : 'size-9'} ${
                     isDone ? 'bg-success text-white' : started ? 'border-2 border-primary text-ink' : 'bg-surface-2 text-muted'
                   } ${here ? 'ring-2 ring-primary ring-offset-2 ring-offset-page' : ''}`}>
                   {i + 1}
@@ -138,7 +243,7 @@ export function ActiveWorkout({ session }: { session: ActiveSession }) {
             );
           })}
         </ol>
-        <div className="mt-1 flex items-center gap-4">
+        {!compact && <div className="mt-1 flex items-center gap-4">
           {/* W3: pausar o relógio e o descanso */}
           {!session.backdated && (
             <button type="button" onClick={paused ? resume : pause} aria-label={paused ? 'Continuar o treino' : 'Pausar o treino'}
@@ -149,8 +254,10 @@ export function ActiveWorkout({ session }: { session: ActiveSession }) {
           <button type="button" onClick={() => setSwitching(true)} className="h-9 text-sm font-semibold text-muted">
             Trocar ou cancelar treino
           </button>
-        </div>
+        </div>}
+      </div>
       </header>
+      <div aria-hidden="true" style={{ height: headerHeight }} />
 
       {/* W3: pausado: relógio e descanso parados até continuar (ou marcar uma série) */}
       {paused && (
@@ -192,7 +299,7 @@ export function ActiveWorkout({ session }: { session: ActiveSession }) {
       ) : (
         <div className="mt-4 space-y-3">
           {session.exercises.map((ex, i) => (
-            <div key={`${ex.slotId}-${i}`} id={`exercicio-${i}`} className="scroll-mt-48"><ExerciseCard session={session} index={i} /></div>
+            <div key={`${ex.slotId}-${i}`} id={`exercicio-${i}`} className="scroll-mt-[calc(8.5rem+env(safe-area-inset-top))]"><ExerciseCard session={session} index={i} /></div>
           ))}
         </div>
       )}

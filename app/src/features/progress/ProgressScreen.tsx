@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
+import { heartText } from '../../domain/watch';
 import { visibleCards, type ProgressCardId } from '../../domain/progress-layout';
 import { ProgressLayoutSheet, useProgressLayout } from './ProgressLayoutSheet';
 import { WeeklySetsCard } from './WeeklySetsCard';
@@ -344,7 +345,7 @@ function SetDetails({ w, entry }: { w: Workout; entry: WorkoutEntry }) {
 function WorkoutItem({ w, open, onToggle, onDelete, swipe, onSwipeDelete }: { w: Workout; open: boolean; onToggle: () => void; onDelete: () => void; swipe: boolean; onSwipeDelete: () => void }) {
   const [editing, setEditing] = useState<number | null>(null);
   const volume = workoutVolume(w, useVolumeOptions());
-  const meta = [plural(w.entries.length, 'exercício', 'exercícios'), w.durationMin ? `${w.durationMin} min` : '', volume ? `${formatNumber(volume)} kg` : '', w.deload ? 'deload' : '', w.light ? 'mais leve' : ''].filter(Boolean).join(' · ');
+  const meta = [plural(w.entries.length, 'exercício', 'exercícios'), w.durationMin ? `${w.durationMin} min` : '', w.heart ? `${w.heart.avg} bpm de média` : '', volume ? `${formatNumber(volume)} kg` : '', w.deload ? 'deload' : '', w.light ? 'mais leve' : ''].filter(Boolean).join(' · ');
   return (
     // N15: deslizar o treino para a esquerda apaga (com Desfazer); aberto, o gesto fica com o conteúdo
     <SwipeRow enabled={swipe && !open} onDelete={onSwipeDelete} outerClassName="rounded-2xl" className="rounded-2xl border border-line bg-surface">
@@ -373,6 +374,7 @@ function WorkoutItem({ w, open, onToggle, onDelete, swipe, onSwipeDelete }: { w:
               </li>
             ))}
           </ul>
+          {w.heart && <p className="mt-2 text-sm text-muted" data-testid="batimentos-do-treino">Relógio: {heartText(w.heart)} (mín. {w.heart.min}, {w.heart.n} medidas)</p>}
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <ReopenButton w={w} />
             <RepeatButton w={w} />

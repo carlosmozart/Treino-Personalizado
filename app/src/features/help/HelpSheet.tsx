@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { HELP_AREAS, HELP_NEEDS, HELP_TOPICS, searchHelp, type HelpTopic } from '../../data/help-topics';
 import { useAppStore } from '../../store';
 import { useUiStore, type Tab } from '../../store/ui-store';
@@ -22,8 +22,13 @@ export function HelpSheet() {
 function HelpBody({ start }: { start: Tab }) {
   const [area, setArea] = useState<Tab | 'todas'>(start);
   const [query, setQuery] = useState('');
-  const [openId, setOpenId] = useState<string | null>(null);
-  const close = () => useUiStore.setState({ help: null });
+  const [openId, setOpenId] = useState<string | null>(() => useUiStore.getState().helpTopic);
+  const close = () => useUiStore.setState({ help: null, helpTopic: null });
+  // aberta por um "Como funciona": o tópico já vem expandido e à vista
+  useEffect(() => {
+    const id = useUiStore.getState().helpTopic;
+    if (id) document.getElementById(`ajuda-${id}`)?.scrollIntoView({ block: 'start' });
+  }, []);
   const searching = query.trim().length > 0;
   const topics = useMemo(() => searchHelp(query, searching || area === 'todas' ? HELP_TOPICS : HELP_TOPICS.filter(t => t.area === area)), [query, area, searching]);
   const groups = HELP_AREAS.map(a => ({ ...a, topics: topics.filter(t => t.area === a.id) })).filter(g => g.topics.length);
@@ -74,7 +79,7 @@ function TopicItem({ topic, open, onToggle, onGo }: { topic: HelpTopic; open: bo
   const off = topic.needs && !on[topic.needs] ? HELP_NEEDS[topic.needs] : null;
   const target = off ? off.go : topic.go;
   return (
-    <li>
+    <li id={`ajuda-${topic.id}`} className="scroll-mt-4">
       <button type="button" aria-expanded={open} onClick={onToggle} className="flex min-h-12 w-full items-center justify-between gap-2 py-2 text-left font-semibold">
         {topic.title}
         <span aria-hidden="true" className="text-faint">{open ? '−' : '+'}</span>

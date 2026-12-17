@@ -16,6 +16,8 @@ test('o cronômetro da prancha não passa para o treino seguinte', async ({ page
   await page.getByRole('region', { name: 'Treino pausado' }).getByRole('button', { name: 'Continuar' }).click();
   // cancelar o treino com o cronômetro rodando e começar outro
   await plank.getByRole('button', { name: /^Começar a série 1/ }).click();
+  // rolado, o cabeçalho fica compacto; trocar ou cancelar aparece de volta no topo
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.getByRole('button', { name: 'Trocar ou cancelar treino' }).click();
   await page.getByRole('button', { name: 'Cancelar treino', exact: true }).click();
   await page.clock.fastForward('02:00');

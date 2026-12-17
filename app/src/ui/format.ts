@@ -53,3 +53,8 @@ export function dayTitle(day: PlanDay, key: DayKey): { title: string; optional: 
   const title = day.name.trim() || DAY_FULL_NAMES[key];
   return { title: title.replace(/\s*\(opcional\)\s*$/i, ''), optional: day.optional || /\(opcional\)\s*$/i.test(title) };
 }
+
+/** "a", "a e b", "a, b e c". */
+export function listPt(items: readonly string[]): string {
+  return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} e ${items[items.length - 1]}`;
+}

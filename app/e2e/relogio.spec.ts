@@ -1,0 +1,201 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// Health Connect de mentira: o APK de verdade usa o plugin nativo; aqui só o que ele responde.
+async function fakeHealthConnect(page: Page) {
+  await page.addInitScript(() => {
+    const g = globalThis as unknown as Record<string, unknown>;
+    const granted = new Set<string>();
+    const writes: unknown[] = [];
+    g.__hcWrites = writes;
+    g.__opened = [];
+    const ms = (iso: string) => new Date(iso).getTime();
+    g.Capacitor = {
+      isNativePlatform: () => true,
+      getPlatform: () => 'android',
+      Plugins: {
+        HealthConnect: {
+          status: async () => ({ status: 'available', granted: [...granted] }),
+          request: async ({ kinds }: { kinds: string[] }) => { kinds.forEach(k => granted.add(k)); return { granted: [...granted] }; },
+          openSettings: async () => {},
+          heartRate: async ({ start, end }: { start: string; end: string }) => {
+            const samples: [number, number][] = [];
+            for (let t = ms(start) + 60_000; t < ms(end); t += 60_000) samples.push([t, 110 + ((t / 60_000) % 40)]);
+            return { samples };
+          },
+          sleep: async () => {
+            const end = new Date(); end.setHours(7, 0, 0, 0);
+            const start = end.getTime() - 450 * 60_000;
+            return { sessions: [{ start, end: end.getTime(), origin: 'com.mi.health', stages: [[start, start + 20 * 60_000, 1], [start + 20 * 60_000, end.getTime(), 4]] }] };
+          },
+          steps: async ({ start }: { start: string }) => ({ days: [{ date: start, count: 6240 }] }),
+          exercises: async () => ({ sessions: [{ start: Date.now() - 86_400_000, end: Date.now() - 86_400_000 + 32 * 60_000, type: 56, title: null, origin: 'com.mi.health', clientId: null }] }),
+          writeWorkout: async (w: unknown) => { writes.push(w); },
+          deleteWorkouts: async () => {},
+          heartTotals: async () => ({ totals: { count: 0, avg: null, max: null, min: null, origins: [] } }),
+          sleepTotals: async () => ({ totals: { minutes: 0, origins: [] } }),
+          probe: async () => ({ result: { heart: { records: 0, origins: [] }, sleep: { records: 0, origins: [] }, steps: { records: 2, origins: ['com.mi.health'] }, exercise: { records: 0, origins: [] }, heartTotals: { count: 0, avg: null, origins: [] }, sleepTotals: { minutes: 0, origins: [] } } }),
+          watchApp: async () => ({ package: 'com.mi.health' }),
+          openWatchApp: async () => { (g.__opened as string[]).push('com.mi.health'); return { package: 'com.mi.health' }; }
+        }
+      }
+    };
+  });
+}
+
+test('relógio: ligar no Perfil, sono e passos no Início, treino gravado e batimentos no histórico', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+  await fakeHealthConnect(page);
+  await page.clock.install({ time: new Date(2026, 10, 30, 18) }); // segunda
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Dispensar o tour' }).click();
+  await page.getByRole('button', { name: 'Treino', exact: true }).click();
+  await page.getByRole('button', { name: 'Escolher um modelo' }).click();
+  await page.getByRole('button', { name: 'Usar ABC 3×' }).click();
+
+  await page.getByRole('button', { name: 'Perfil', exact: true }).click();
+  await page.getByRole('button', { name: /^Relógio \(Health Connect\)/ }).click();
+  await page.getByRole('switch', { name: /^Ler do relógio/ }).check();
+  await page.getByRole('switch', { name: 'Gravar os treinos no Health Connect' }).check();
+  await expect(page.getByText(/^Falta liberar/)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Ver o que chegou do relógio (7 dias)' }).click();
+  const arrived = page.getByRole('list', { name: 'O que chegou do relógio' });
+  await expect(arrived).toContainText('Sono: 1 noite (de Mi Fitness); esta noite 7 h 10 min');
+  await expect(arrived).toContainText(/Atividades: corrida \(Mi Fitness, \d{2}\/\d{2}\/\d{4}, \d{2}:\d{2}, 32 min\)/);
+  await expect(arrived).not.toContainText('Nada chegou ainda');
+  await expect(arrived).not.toContainText('permissão');
+  await arrived.screenshot({ path: 'test-results/relogio-perfil.png' });
+
+  await page.getByRole('button', { name: 'Início', exact: true }).click();
+  const card = page.getByRole('region', { name: 'Relógio' });
+  await expect(card.getByTestId('sono-da-noite')).toHaveText('7 h 10 min');
+  await expect(card.getByTestId('passos-de-hoje')).toHaveText('6240');
+  await expect(card.getByTestId('batimentos-24h')).toHaveText(/^Batimentos: \d+ medidas em 24 h · último \d+ bpm às \d\d:\d\d$/);
+  await card.screenshot({ path: 'test-results/relogio-inicio.png' });
+
+  // treino de 40 min: gravado no Health Connect e, com os batimentos, no histórico
+  await page.getByRole('button', { name: 'Treino', exact: true }).click();
+  await page.getByRole('button', { name: /^Começar / }).first().click();
+  const first = page.getByRole('article').first();
+  await first.getByRole('button', { name: /^Opções de / }).click();
+  await page.getByRole('button', { name: 'Marcar todas as séries' }).click();
+  await page.clock.fastForward('40:00');
+  await page.getByRole('button', { name: 'Concluir' }).click();
+  await page.getByRole('button', { name: 'Finalizar assim' }).click();
+  await expect(page.getByRole('heading', { name: 'Treino salvo' })).toBeVisible();
+  await page.clock.fastForward(3000);
+  await expect.poll(() => page.evaluate(() => ((globalThis as unknown as { __hcWrites: { title: string }[] }).__hcWrites).map(w => w.title))).toEqual([expect.stringMatching(/^Segunda: A:/)]);
+  await page.getByRole('button', { name: 'Fechar' }).click();
+  await page.getByRole('button', { name: 'Início', exact: true }).click();
+  await expect(page.getByText(/bpm de média, \d+ máx\./)).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('relógio: sem permissão, o diagnóstico explica em vez de vir vazio', async ({ page }) => {
+  await fakeHealthConnect(page);
+  await page.addInitScript(() => {
+    const hc = (globalThis as unknown as { Capacitor: { Plugins: { HealthConnect: Record<string, unknown> } } }).Capacitor.Plugins.HealthConnect;
+    hc.request = async () => ({ granted: [] }); // a pessoa negou tudo
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Dispensar o tour' }).click();
+  await page.getByRole('button', { name: 'Perfil', exact: true }).click();
+  await page.getByRole('button', { name: /^Relógio \(Health Connect\)/ }).click();
+  // Y55: a explicação longa foi para a Ajuda, que abre já no tópico
+  await page.getByRole('button', { name: 'Como ligar no relógio' }).click();
+  const help = page.getByRole('dialog', { name: 'Ajuda' });
+  await expect(help.getByRole('button', { name: /^Relógio \(Redmi Watch/ })).toHaveAttribute('aria-expanded', 'true');
+  await expect(help.getByText(/em Perfil › Health Connect, ligue o compartilhamento/)).toBeInViewport();
+  await page.keyboard.press('Escape');
+  await expect(help).toHaveCount(0);
+  await page.getByRole('switch', { name: /^Ler do relógio/ }).check();
+  await expect(page.getByRole('alert')).toContainText('O Health Connect não liberou tudo');
+  await expect(page.getByText(/^Falta liberar: batimentos, sono, passos, atividades/)).toBeVisible();
+  await page.getByRole('button', { name: 'Ver o que chegou do relógio (7 dias)' }).click();
+  await expect(page.getByRole('list', { name: 'O que chegou do relógio' })).toHaveText('Este app ainda não tem permissão para ler nada. Toque em "Liberar no Health Connect" acima.');
+});
+
+test('relógio: sem nada chegando, o Início explica, sincroniza e abre o Mi Fitness; erro à vista', async ({ page }) => {
+  await fakeHealthConnect(page);
+  await page.addInitScript(() => {
+    const hc = (globalThis as unknown as { Capacitor: { Plugins: { HealthConnect: Record<string, unknown> } } }).Capacitor.Plugins.HealthConnect;
+    let calls = 0;
+    hc.heartRate = async () => ({ samples: [] });
+    hc.steps = async () => ({ days: [] });
+    hc.sleep = async () => { calls++; if (calls === 1) throw Object.assign(new Error('Falhou a leitura'), { code: 'HC_ERROR' }); return { sessions: [] }; };
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Dispensar o tour' }).click();
+  await page.getByRole('button', { name: 'Perfil', exact: true }).click();
+  await page.getByRole('button', { name: /^Relógio \(Health Connect\)/ }).click();
+  await page.getByRole('switch', { name: /^Ler do relógio/ }).check();
+  await page.getByRole('button', { name: 'Início', exact: true }).click();
+  const card = page.getByRole('region', { name: 'Relógio' });
+  await expect(card.getByRole('alert', { name: 'Erros do relógio' })).toHaveText('Sono: Falhou a leitura (HC_ERROR)');
+  await card.getByRole('button', { name: 'Sincronizar com o relógio' }).click();
+  await expect(card.getByRole('alert', { name: 'Erros do relógio' })).toHaveCount(0);
+  await expect(card.getByTestId('passos-de-hoje')).toHaveText('0');
+  await expect(card.getByTestId('batimentos-24h')).toHaveText('Batimentos: nada nas últimas 24 h');
+  await expect(card.getByText(/^Nada chegou ainda\. Quem passa os dados do relógio para o Health Connect é o Mi Fitness/)).toBeVisible();
+  await card.getByRole('button', { name: 'Abrir o Mi Fitness para sincronizar o relógio' }).click();
+  await expect.poll(() => page.evaluate(() => (globalThis as unknown as { __opened: string[] }).__opened)).toEqual(['com.mi.health']);
+  await card.screenshot({ path: 'test-results/relogio-inicio-vazio.png' });
+});
+
+test('relógio: a leitura um a um vem vazia e os totais do Health Connect suprem (Mi Fitness)', async ({ page }) => {
+  await fakeHealthConnect(page);
+  await page.addInitScript(() => {
+    const hc = (globalThis as unknown as { Capacitor: { Plugins: { HealthConnect: Record<string, unknown> } } }).Capacitor.Plugins.HealthConnect;
+    hc.heartRate = async () => ({ samples: [] });
+    hc.sleep = async () => ({ sessions: [] });
+    hc.exercises = async () => ({ sessions: [] });
+    hc.heartTotals = async () => ({ totals: { count: 40, avg: 121.6, max: 158, min: 88, origins: ['com.mi.health'] } });
+    hc.sleepTotals = async () => ({ totals: { minutes: 430, origins: ['com.mi.health'] } });
+    hc.probe = async () => ({ result: { heart: { records: 0, origins: [] }, sleep: { records: 0, origins: [] }, steps: { records: 3, origins: ['com.mi.health'] }, exercise: { records: 0, origins: [] }, heartTotals: { count: 40, avg: 121.6, origins: ['com.mi.health'] }, sleepTotals: { minutes: 430, origins: ['com.mi.health'] } } });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Dispensar o tour' }).click();
+  await page.getByRole('button', { name: 'Perfil', exact: true }).click();
+  await page.getByRole('button', { name: /^Relógio \(Health Connect\)/ }).click();
+  await page.getByRole('switch', { name: /^Ler do relógio/ }).check();
+  await page.getByRole('button', { name: 'Ver o que chegou do relógio (7 dias)' }).click();
+  const arrived = page.getByRole('list', { name: 'O que chegou do relógio' });
+  await expect(arrived).toContainText('Teste de leitura, um a um: batimentos 0, sono 0, passos 3 (Mi Fitness), atividades 0');
+  await expect(arrived).toContainText('Teste de leitura, totais: batimentos 40 medidas, média 122 bpm (Mi Fitness); sono 430 min (Mi Fitness)');
+  await page.getByRole('button', { name: 'Início', exact: true }).click();
+  const card = page.getByRole('region', { name: 'Relógio' });
+  await expect(card.getByTestId('sono-da-noite')).toHaveText('7 h 10 min');
+  await expect(card.getByTestId('batimentos-24h')).toHaveText('Batimentos: 40 medidas em 24 h · média 122 bpm');
+});
+
+test('relógio: o diagnóstico mostra o último batimento do ano e libera o histórico (mais de 30 dias)', async ({ page }) => {
+  await fakeHealthConnect(page);
+  await page.addInitScript(() => {
+    const g = globalThis as unknown as { Capacitor: { Plugins: { HealthConnect: Record<string, unknown> } }; __asked: string[][] };
+    const hc = g.Capacitor.Plugins.HealthConnect;
+    g.__asked = [];
+    let history = false;
+    const request = hc.request as (o: { kinds: string[] }) => Promise<{ granted: string[] }>;
+    hc.request = async (o: { kinds: string[] }) => { g.__asked.push(o.kinds); if (o.kinds.includes('history') && g.__asked.length > 1) history = true; return request(o); };
+    hc.heartRate = async () => ({ samples: [] });
+    hc.probe = async () => ({ result: {
+      heart: { records: 0, origins: [] }, sleep: { records: 1, origins: ['com.mi.health'] }, steps: { records: 3, origins: ['com.mi.health'] }, exercise: { records: 0, origins: [] },
+      heartTotals: { count: 0, avg: null, origins: [] }, sleepTotals: { minutes: 0, origins: [] },
+      lastHeart: history ? { at: new Date(2026, 9, 2, 14, 5).getTime(), bpm: 74, origin: 'com.mi.health' } : null,
+      history: { available: true, granted: history }
+    } });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Dispensar o tour' }).click();
+  await page.getByRole('button', { name: 'Perfil', exact: true }).click();
+  await page.getByRole('button', { name: /^Relógio \(Health Connect\)/ }).click();
+  await page.getByRole('switch', { name: /^Ler do relógio/ }).check();
+  // ligar já pede o histórico junto
+  await expect.poll(() => page.evaluate(() => (globalThis as unknown as { __asked: string[][] }).__asked[0])).toContain('history');
+  await page.getByRole('button', { name: 'Ver o que chegou do relógio (7 dias)' }).click();
+  const arrived = page.getByRole('list', { name: 'O que chegou do relógio' });
+  await expect(arrived).toContainText('Último batimento no Health Connect: nenhum no último ano que este app possa ler');
+  await page.getByRole('button', { name: 'Liberar o histórico' }).click();
+  await expect(arrived).toContainText('Último batimento no Health Connect: 02/10/2026, 14:05, 74 bpm (Mi Fitness)');
+  await expect(page.getByRole('button', { name: 'Liberar o histórico' })).toHaveCount(0);
+});

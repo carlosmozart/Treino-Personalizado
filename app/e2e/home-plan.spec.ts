@@ -49,7 +49,7 @@ test('treino: trocar pelo treino de outro dia e cancelar sem salvar', async ({ p
   await page.getByRole('button', { name: 'Escolher um modelo' }).click();
   await page.getByRole('button', { name: 'Usar Superior / Inferior 4×' }).click();
   await page.getByRole('button', { name: 'Começar Segunda: Superior A' }).click();
-  await expect(page.getByRole('heading', { name: 'Segunda: Superior A', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Superior A', level: 1 })).toBeVisible();
   const first = page.getByRole('article').first();
   await first.getByRole('button', { name: 'Série 1 feita' }).click();
   await page.getByRole('button', { name: 'Pular' }).click();
@@ -59,7 +59,7 @@ test('treino: trocar pelo treino de outro dia e cancelar sem salvar', async ({ p
   await page.screenshot({ path: 'test-results/trocar-treino.png' });
   page.once('dialog', d => d.accept());
   await page.getByRole('button', { name: 'Trocar por Terça: Inferior A' }).click();
-  await expect(page.getByRole('heading', { name: 'Terça: Inferior A', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Inferior A', level: 1 })).toBeVisible();
   await expect(page.getByText(/0\/\d+ séries/)).toBeVisible();
 
   await page.getByRole('button', { name: 'Trocar ou cancelar treino' }).click();

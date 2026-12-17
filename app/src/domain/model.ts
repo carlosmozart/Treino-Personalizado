@@ -1,6 +1,7 @@
 // Formato dos dados do app novo. Detalhes e motivos: docs/dev/modelo-de-dados.md.
 import type { DateKey, WeekStart } from './dates';
 import type { DayKey } from './ai-plan';
+import type { WorkoutHeart } from './watch';
 import type { ActivityLevel, Sex, TmbFormulaId } from './health';
 import type { WeightGoal } from './body-goal';
 import type { CheckinXPRecord } from './gamification';
@@ -83,6 +84,8 @@ export interface Workout {
   skipped?: string[];
   /** W4: salvo sozinho, depois de ficar esquecido aberto (dá para reabrir). */
   autoFinished?: true;
+  /** Relógio: batimentos do treino, lidos do Health Connect pelo horário. */
+  heart?: WorkoutHeart;
 }
 
 /** W2: como o treino ficou mais leve: carga 10% menor ou uma série a menos por exercício. */
@@ -401,6 +404,11 @@ export interface Settings {
    * da máquina (T23). Ausente ou vazia = o passo de sempre.
    */
   dumbbells?: number[] | undefined;
+  /**
+   * Relógio pelo Health Connect (só no APK): `read` lê batimentos, sono e passos; `write` grava cada
+   * treino terminado como sessão de musculação (M50). Desligado por padrão.
+   */
+  watch?: { read?: boolean; write?: boolean } | undefined;
   /** M22: anotar o esforço de cada série em RIR ou RPE. Ausente = não anotar. */
   effortScale?: 'rir' | 'rpe' | undefined;
   /** T7: peso das outras barras (feminina, W/EZ, hexagonal). Ausentes = 15, 10 e 25 kg. A olímpica é o `barWeight`. */

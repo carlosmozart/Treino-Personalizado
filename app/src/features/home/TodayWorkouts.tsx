@@ -31,7 +31,7 @@ export function TodayWorkouts() {
         {list.map(w => {
           const title = w.dayName?.trim() || 'Treino livre';
           const kg = workoutVolume(w, opts);
-          const details = [plural(w.entries.length, 'exercício', 'exercícios'), kg > 0 ? `${formatNumber(kg)} kg` : '', w.durationMin ? `${w.durationMin} min` : ''].filter(Boolean).join(' · ');
+          const details = [plural(w.entries.length, 'exercício', 'exercícios'), kg > 0 ? `${formatNumber(kg)} kg` : '', w.durationMin ? `${w.durationMin} min` : '', w.heart ? `${w.heart.avg} bpm de média, ${w.heart.max} máx.${w.heart.watchMin ? ` (${w.heart.watchMin} min no relógio)` : ''}` : ''].filter(Boolean).join(' · ');
           return (
             <li key={w.id}>
               <button type="button" onClick={() => open(w.id)} aria-label={`Abrir ${title}`} className="flex min-h-14 w-full items-center gap-3 py-2 text-left">

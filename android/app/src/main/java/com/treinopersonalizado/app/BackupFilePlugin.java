@@ -16,6 +16,10 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -30,6 +34,8 @@ import java.util.List;
 @CapacitorPlugin(name = "BackupFile")
 public class BackupFilePlugin extends Plugin {
     private static final int MAX_CHARS = 16 * 1024 * 1024;
+    /** Onde o conteúdo espera enquanto a pessoa escolhe a pasta (no cache do app). */
+    private static final String PENDING_DIR = "backup-pendente";
 
     @PluginMethod
     public void save(PluginCall call) {
@@ -44,6 +50,26 @@ public class BackupFilePlugin extends Plugin {
             call.reject("Nome de arquivo inválido.", "BAD_NAME");
             return;
         }
+        // O conteúdo não pode ficar na chamada: ao abrir o seletor, o Android salva o estado da tela e o
+        // Capacitor põe junto tudo o que a chamada carrega. Passando de ~1 MB (um histórico grande, as
+        // fotos), o app fechava (TransactionTooLargeException). Vai para um arquivo temporário e a
+        // chamada leva só o caminho.
+        File pending;
+        try {
+            File dir = new File(getContext().getCacheDir(), PENDING_DIR);
+            if (!dir.isDirectory() && !dir.mkdirs()) throw new Exception("pasta indisponível");
+            File[] old = dir.listFiles();
+            if (old != null) for (File f : old) f.delete();
+            pending = new File(dir, fileName);
+            try (OutputStream out = new FileOutputStream(pending)) {
+                out.write(content.getBytes(StandardCharsets.UTF_8));
+            }
+        } catch (Exception e) {
+            call.reject("Não foi possível preparar o arquivo: " + e.getMessage(), "WRITE_FAILED");
+            return;
+        }
+        call.getData().remove("content");
+        call.getData().put("pending", pending.getAbsolutePath());
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType(fileName.endsWith(".csv") ? "text/csv" : "application/json");
@@ -55,22 +81,28 @@ public class BackupFilePlugin extends Plugin {
     private void onSaveResult(PluginCall call, ActivityResult result) {
         if (call == null) return;
         Uri uri = result.getData() != null ? result.getData().getData() : null;
+        String path = call.getString("pending", "");
+        File pending = path.isEmpty() ? null : new File(path);
         if (result.getResultCode() != Activity.RESULT_OK || uri == null) {
+            if (pending != null) pending.delete();
             call.reject("Salvamento cancelado.", "CANCELLED");
             return;
         }
-        String content = call.getString("content", "");
         new Thread(() -> {
             // "wt": se o usuário escolher um arquivo existente, substitui em vez de anexar
-            try (OutputStream out = getContext().getContentResolver().openOutputStream(uri, "wt")) {
+            try (InputStream in = new FileInputStream(pending);
+                 OutputStream out = getContext().getContentResolver().openOutputStream(uri, "wt")) {
                 if (out == null) throw new Exception("Destino indisponível.");
-                out.write(content.getBytes(StandardCharsets.UTF_8));
+                byte[] buf = new byte[64 * 1024];
+                for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
                 out.flush();
                 JSObject ret = new JSObject();
                 ret.put("uri", uri.toString());
                 call.resolve(ret);
             } catch (Exception e) {
                 call.reject("Não foi possível gravar o arquivo: " + e.getMessage(), "WRITE_FAILED");
+            } finally {
+                if (pending != null) pending.delete();
             }
         }).start();
     }

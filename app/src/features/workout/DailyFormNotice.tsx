@@ -1,11 +1,13 @@
 // W2: check-in do dia no começo do treino (Perfil → Treino liga). Num dia puxado, oferece ir mais
 // leve hoje: 10% a menos na carga ou uma série a menos; o treino fica fora da progressão.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { updateSettings } from '../../domain/actions';
 import { FORM_FIELDS, roughDay } from '../../domain/daily-form';
 import type { DailyForm, LightKind } from '../../domain/model';
 import { lightenSession, setSessionForm, type ActiveSession } from '../../domain/session';
 import { useAppStore } from '../../store';
+import { durationText, sleepScore } from '../../domain/watch';
+import { useWatch } from '../watch/watch-store';
 
 const LIGHT_TEXT: Record<LightKind, string> = {
   carga: '10% a menos na carga das séries que faltam',
@@ -18,6 +20,11 @@ export function DailyFormNotice({ session }: { session: ActiveSession }) {
   const update = useAppStore(s => s.updateSession);
   const [form, setForm] = useState<DailyForm>({});
   const [offer, setOffer] = useState(false);
+  // relógio: a noite dormida já marca o "Sono" (dá para mudar)
+  const night = useWatch(s => s.night);
+  useEffect(() => {
+    if (night) setForm(v => (v.sono === undefined ? { ...v, sono: sleepScore(night.asleepMin) } : v));
+  }, [night]);
   if (!data || session.backdated) return null;
 
   if (session.light) {
@@ -55,6 +62,7 @@ export function DailyFormNotice({ session }: { session: ActiveSession }) {
         {FORM_FIELDS.map(f => (
           <div key={f.key}>
             <p className="text-sm font-semibold">{f.label} <span className="font-normal text-faint">(1 {f.low}, 5 {f.high})</span></p>
+            {f.key === 'sono' && night && <p className="text-xs text-muted" data-testid="sono-do-relogio">Relógio: {durationText(night.asleepMin)} dormindo esta noite</p>}
             <div role="radiogroup" aria-label={f.label} className="mt-1 grid grid-cols-5 gap-1">
               {[1, 2, 3, 4, 5].map(n => {
                 const on = form[f.key] === n;
