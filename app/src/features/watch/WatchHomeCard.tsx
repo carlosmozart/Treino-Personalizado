@@ -110,8 +110,8 @@ export function WatchHomeCard() {
       </div>
       <p className="mt-2 text-sm text-muted" data-testid="batimentos-24h">
         {heart24h === null ? 'Batimentos: —'
-          : heart24h.last ? `Batimentos: ${heart24h.count} medidas em 24 h · último ${heart24h.last.bpm} bpm às ${clock(heart24h.last.at)}`
-            : heart24h.count ? `Batimentos: ${heart24h.count} medidas em 24 h${heart24h.avg !== null ? ` · média ${heart24h.avg} bpm` : ''}`
+          : heart24h.last ? `Batimentos: ${formatNumber(heart24h.count)} medidas em 24 h · último ${heart24h.last.bpm} bpm às ${clock(heart24h.last.at)}`
+            : heart24h.count ? `Batimentos: ${formatNumber(heart24h.count)} medidas em 24 h${heart24h.avg !== null ? ` · média ${heart24h.avg} bpm` : ''}`
               : 'Batimentos: nada nas últimas 24 h'}
       </p>
       <WatchActivities />

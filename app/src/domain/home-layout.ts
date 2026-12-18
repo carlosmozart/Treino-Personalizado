@@ -8,7 +8,7 @@ export const HOME_CARDS = [
   { id: 'hoje', label: 'Treino de hoje', fixed: true },
   { id: 'feitos', label: 'Feito hoje' },
   // relógio pelo Health Connect: só aparece com o relógio ligado (Perfil › Relógio)
-  { id: 'relogio', label: 'Relógio: sono e passos' },
+  { id: 'relogio', label: 'Relógio: sono, passos e atividades' },
   { id: 'doses', label: 'Doses de hoje (Protocolo)' },
   // calendário do advento, retrospectiva do ano e sugestão de deload
   { id: 'epoca', label: 'Destaques da época', fixed: true },

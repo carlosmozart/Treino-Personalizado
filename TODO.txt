@@ -450,7 +450,7 @@ Y51	✅ (17/12/2026) Atividades do relógio: corrida, caminhada e bicicleta regi
 Y53	✅ (15/12/2026, revisão da interface) Tela do treino: o treino novo abre no exercício 1 (antes vinha com a rolagem da lista e abria no último), voltar de outra aba volta ao mesmo exercício, e o cabeçalho encolhe ao rolar (nome sem o dia da semana numa linha, tempo, pausar, concluir e os números; ajustes, modo foco e trocar voltam no topo)	Alta
 Y54	✅ (15/12/2026) Lista de treinos: dias de descanso numa linha só ("Descanso: quinta, sábado e domingo") em vez de um cartão para cada; hoje, mesmo de descanso, segue com o cartão e "Hoje"	Média
 Y55	✅ (15/12/2026) Interruptores (role="switch") em formato de pílula em todo o app; as caixas de marcar seguem quadradas. No Perfil, a explicação longa do Relógio virou o link "Como ligar no relógio", que abre a Ajuda já no tópico (HelpTopicLink); os outros blocos já eram curtos	Média
-Y56	Separador de milhar nos números grandes (6.240 passos) e o guia de interface (docs/guia-interface.md) e as capturas do README em dia (o script quebra em "Backup restaurado")	Baixa
+Y56	🟡 (17/12/2026: separador de milhar feito em formatNumber, passos, medidas e XP) Separador de milhar nos números grandes (6.240 passos) e o guia de interface (docs/guia-interface.md) e as capturas do README em dia (o script quebra em "Backup restaurado")	Baixa
 Y52	Pesagens da balança (Xiaomi e outras) pelo Health Connect: ler o peso e oferecer trazer para as pesagens do app	Baixa
 
 Z. Protocolo: hormônios, peptídeos e medicamentos (17 e 18/11/2026)

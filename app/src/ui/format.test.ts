@@ -4,6 +4,10 @@ import { dayTitle, formatClock, formatNumber, plural, relativeDate, shortDate } 
 test('formata números, datas, relógio e plural', () => {
   expect(formatNumber(42.5)).toBe('42,5');
   expect(formatNumber(40)).toBe('40');
+  expect(formatNumber(11250)).toBe('11.250');
+  expect(formatNumber(1519.5)).toBe('1.519,5');
+  expect(formatNumber(-1250000)).toBe('-1.250.000');
+  expect(formatNumber(999)).toBe('999');
   expect(shortDate('2026-10-02')).toBe('2 out');
   expect(formatClock(65)).toBe('1:05');
   expect(formatClock(3725)).toBe('1:02:05');

@@ -97,11 +97,18 @@ export function heartTargets(workouts: readonly Workout[], sessions: readonly Wa
   const since = now.getTime() - HEART_LOOKBACK_DAYS * 86_400_000;
   const used = new Set<WatchSession>();
   const out: { id: string; start: number; end: number; watchMin?: number }[] = [];
-  const recent = workouts.filter(w => w.source === 'app' && !w.heart?.watchMin)
+  const recent = workouts.filter(w => w.source === 'app')
     .map(w => ({ w, win: workoutWindow(w) }))
     .filter((x): x is { w: Workout; win: { start: number; end: number } } => !!x.win && x.win.end >= since && x.win.end <= now.getTime())
     .sort((a, b) => a.win.start - b.win.start);
+  // a sessão de quem já tem os batimentos do relógio fica reservada (não vai para o outro treino do dia)
   for (const { w, win } of recent) {
+    if (!w.heart?.watchMin) continue;
+    const s = watchSessionFor(win, sessions, used);
+    if (s) used.add(s);
+  }
+  for (const { w, win } of recent) {
+    if (w.heart?.watchMin) continue;
     const s = watchSessionFor(win, sessions, used);
     if (s) { used.add(s); out.push({ id: w.id, start: s.start, end: s.end, watchMin: Math.round((s.end - s.start) / 60_000) }); }
     else if (!w.heart) out.push({ id: w.id, ...win });

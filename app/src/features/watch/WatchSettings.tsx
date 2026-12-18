@@ -7,6 +7,7 @@ import { hcExercises, hcHeartRate, hcOpenSettings, hcProbe, hcRequest, hcSleep, 
 import { useAppStore } from '../../store';
 import { SettingsGroup, Toggle } from '../profile/SettingsSection';
 import { HelpTopicLink } from '../help/HelpButton';
+import { formatNumber } from '../../ui/format';
 import { AHEAD_MS, errorText, kindsFor, useWatch } from './watch-store';
 
 const KIND_LABEL: Record<HcKind, string> = {
@@ -86,6 +87,7 @@ export function WatchSettings() {
 /** O que chegou do relógio nos últimos 7 dias: para conferir o que o app dele grava. */
 function WhatArrived({ busy, granted: start }: { busy: boolean; granted: HcKind[] }) {
   const [lines, setLines] = useState<string[] | null>(null);
+  const [techLines, setTechLines] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   // o Health Connect deste aparelho tem a permissão de histórico, ainda não liberada
   const [askHistory, setAskHistory] = useState(false);
@@ -95,6 +97,8 @@ function WhatArrived({ busy, granted: start }: { busy: boolean; granted: HcKind[
     const now = Date.now();
     const from = now - 7 * 86_400_000;
     const out: string[] = [];
+    // as linhas para achar defeito (leitura um a um x totais) ficam em "Detalhes técnicos"
+    const tech: string[] = [];
     const today = toDateKey(new Date());
     // sempre diz o que falta: sem permissão, a linha explica em vez de sumir
     const { granted } = await hcStatus().catch(() => ({ status: null, granted: start }));
@@ -108,7 +112,7 @@ function WhatArrived({ busy, granted: start }: { busy: boolean; granted: HcKind[
         const week = hr.filter(([t]) => t >= from).length;
         const last = hr[hr.length - 1];
         out.push(last
-          ? `Batimentos: ${week} medidas em 7 dias, ${hr.length} em 30; a última em ${when(last[0])}${last[0] > now + 5 * 60_000 ? ' (no futuro: confira o fuso do Mi Fitness)' : ''}`
+          ? `Batimentos: ${formatNumber(week)} medidas em 7 dias, ${formatNumber(hr.length)} em 30; a última em ${when(last[0])}${last[0] > now + 5 * 60_000 ? ' (no futuro: confira o fuso do Mi Fitness)' : ''}`
           : 'Batimentos: nada em 30 dias');
       }
       if (granted.includes('sleep')) {
@@ -118,7 +122,7 @@ function WhatArrived({ busy, granted: start }: { busy: boolean; granted: HcKind[
       }
       if (granted.includes('steps')) {
         const days = await hcSteps(addDays(today, -6), addDays(today, 1));
-        out.push(days.length ? `Passos: ${days.map(d => `${Number(d.date.slice(8))}/${Number(d.date.slice(5, 7))} ${d.count}`).join(' · ')}` : 'Passos: nada');
+        out.push(days.length ? `Passos: ${days.map(d => `${Number(d.date.slice(8))}/${Number(d.date.slice(5, 7))} ${formatNumber(d.count)}`).join(' · ')}` : 'Passos: nada');
       }
       if (granted.includes('exercise-read')) {
         const ex = await hcExercises(from, now + AHEAD_MS);
@@ -139,7 +143,7 @@ function WhatArrived({ busy, granted: start }: { busy: boolean; granted: HcKind[
       };
       const ht = r.heartTotals as { count?: number; avg?: number | null; origins?: string[] } | string | undefined;
       const st = r.sleepTotals as { minutes?: number; origins?: string[] } | string | undefined;
-      out.push(`Teste de leitura, um a um: batimentos ${one('heart')}, sono ${one('sleep')}, passos ${one('steps')}, atividades ${one('exercise')}`);
+      tech.push(`Leitura um a um:  batimentos ${one('heart')}, sono ${one('sleep')}, passos ${one('steps')}, atividades ${one('exercise')}`);
       // o batimento mais novo do último ano: diz se o app do relógio grava batimentos e de quando
       const lh = r.lastHeart as { at?: number; bpm?: number; origin?: string } | string | null | undefined;
       const hist = r.history as { available?: boolean; granted?: boolean } | undefined;
@@ -147,15 +151,16 @@ function WhatArrived({ busy, granted: start }: { busy: boolean; granted: HcKind[
         : lh?.at ? `Último batimento no Health Connect: ${when(lh.at)}, ${lh.bpm} bpm (${originName(lh.origin ?? '')})`
         : `Último batimento no Health Connect: nenhum no último ano${hist?.granted ? '' : ' que este app possa ler'}`);
       if (hist?.available && !hist.granted) setAskHistory(true);
-      out.push(`Teste de leitura, totais: batimentos ${typeof ht === 'string' ? ht : `${ht?.count ?? 0} medidas${ht?.avg != null ? `, média ${Math.round(ht.avg)} bpm` : ''}${ht?.origins?.length ? ` (${ht.origins.map(originName).join(', ')})` : ''}`}; sono ${typeof st === 'string' ? st : `${st?.minutes ?? 0} min${st?.origins?.length ? ` (${st.origins.map(originName).join(', ')})` : ''}`}`);
+      tech.push(`Totais do Health Connect: batimentos ${typeof ht === 'string' ? ht : `${ht?.count ?? 0} medidas${ht?.avg != null ? `, média ${Math.round(ht.avg)} bpm` : ''}${ht?.origins?.length ? ` (${ht.origins.map(originName).join(', ')})` : ''}`}; sono ${typeof st === 'string' ? st : `${st?.minutes ?? 0} min${st?.origins?.length ? ` (${st.origins.map(originName).join(', ')})` : ''}`}`);
     } catch (e) {
-      out.push(`Teste de leitura: ${errorText(e)}`);
+      tech.push(`Erro no teste de leitura: ${errorText(e)}`);
     }
     const found = out.some(l => /^(Batimentos|Sono|Passos|Atividades): (?!nada)/.test(l));
     if (!found && out.some(l => /: nada/.test(l))) {
       out.push('Nada chegou ainda. No Mi Fitness, confira Perfil › Health Connect (tudo liberado) e abra o app do relógio para sincronizar. No Health Connect, em Dados e acesso, dá para ver se os dados do Mi Fitness estão lá.');
     }
     setLines(out);
+    setTechLines(tech);
     setLoading(false);
   };
   return (
@@ -164,6 +169,12 @@ function WhatArrived({ busy, granted: start }: { busy: boolean; granted: HcKind[
         {loading ? 'Lendo…' : 'Ver o que chegou do relógio (7 dias)'}
       </button>
       {lines && <ul aria-label="O que chegou do relógio" className="mt-2 space-y-1 break-words text-sm text-muted">{lines.map(l => <li key={l}>{l}</li>)}</ul>}
+      {techLines.length > 0 && (
+        <details className="mt-2 text-sm text-muted">
+          <summary className="cursor-pointer font-semibold">Detalhes técnicos (para relatar um problema)</summary>
+          <ul aria-label="Detalhes técnicos do relógio" className="mt-1 space-y-1 break-words">{techLines.map(l => <li key={l}>{l}</li>)}</ul>
+        </details>
+      )}
       {askHistory && (
         <div className="mt-2 rounded-xl bg-surface-2 p-3 text-sm">
           <p>Sem o histórico, o Health Connect só deixa ler o que foi gravado a partir de 30 dias antes da primeira permissão.</p>

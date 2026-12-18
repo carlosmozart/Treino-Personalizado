@@ -4,6 +4,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { FIRST_CLASSES, RPG_CLASS_BY_ID, STATS, THEME_LABEL, secondClassesOf, type RpgClass } from '../../data/rpg-classes';
 import { CLASS_CAP, allocateRpgPoint, chooseRpgClass, className, rpgUnlocked, rpgView, setRpgEnabled, setRpgSex, setRpgSound, setRpgTheme, STAT_MAX, type RpgView } from '../../domain/rpg';
 import { useAppStore } from '../../store';
+import { formatNumber } from '../../ui/format';
 import { useToday } from '../../hooks/use-today';
 import { Sheet } from '../../ui/Sheet';
 import { Icon } from '../../ui/Icon';
@@ -87,7 +88,7 @@ function XpBar({ view }: { view: RpgView }) {
         <div className="h-full rounded-full" style={{ width: `${pct}%`, background: emblemColor(cls) }} />
       </div>
       <p className="mt-1 text-xs text-faint">
-        {level.capped ? 'Nível máximo da classe' : `${level.xpIntoLevel} / ${level.xpToNext} XP para o nível ${level.level + 1}`}
+        {level.capped ? 'Nível máximo da classe' : `${formatNumber(level.xpIntoLevel)} / ${formatNumber(level.xpToNext)} XP para o nível ${level.level + 1}`}
       </p>
     </div>
   );

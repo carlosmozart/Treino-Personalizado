@@ -34,7 +34,7 @@ export function ProfileScreen() {
   return (
     <>
       <ScreenTitle>{p.name.trim() || 'Perfil'}</ScreenTitle>
-      <p className="text-muted">{[h.age !== null ? `${h.age} anos` : '', `Nível ${level.level}`, `${data.gamification.totalXP} XP`].filter(Boolean).join(' · ')}</p>
+      <p className="text-muted">{[h.age !== null ? `${h.age} anos` : '', `Nível ${level.level}`, `${formatNumber(data.gamification.totalXP)} XP`].filter(Boolean).join(' · ')}</p>
 
       <RpgCard />
 

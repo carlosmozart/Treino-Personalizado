@@ -69,8 +69,8 @@ test('relógio: ligar no Perfil, sono e passos no Início, treino gravado e bati
   await page.getByRole('button', { name: 'Início', exact: true }).click();
   const card = page.getByRole('region', { name: 'Relógio' });
   await expect(card.getByTestId('sono-da-noite')).toHaveText('7 h 10 min');
-  await expect(card.getByTestId('passos-de-hoje')).toHaveText('6240');
-  await expect(card.getByTestId('batimentos-24h')).toHaveText(/^Batimentos: \d+ medidas em 24 h · último \d+ bpm às \d\d:\d\d$/);
+  await expect(card.getByTestId('passos-de-hoje')).toHaveText('6.240');
+  await expect(card.getByTestId('batimentos-24h')).toHaveText(/^Batimentos: [\d.]+ medidas em 24 h · último \d+ bpm às \d\d:\d\d$/);
   await card.screenshot({ path: 'test-results/relogio-inicio.png' });
 
   // treino de 40 min: gravado no Health Connect e, com os batimentos, no histórico
@@ -159,9 +159,13 @@ test('relógio: a leitura um a um vem vazia e os totais do Health Connect suprem
   await page.getByRole('button', { name: /^Relógio \(Health Connect\)/ }).click();
   await page.getByRole('switch', { name: /^Ler do relógio/ }).check();
   await page.getByRole('button', { name: 'Ver o que chegou do relógio (7 dias)' }).click();
-  const arrived = page.getByRole('list', { name: 'O que chegou do relógio' });
-  await expect(arrived).toContainText('Teste de leitura, um a um: batimentos 0, sono 0, passos 3 (Mi Fitness), atividades 0');
-  await expect(arrived).toContainText('Teste de leitura, totais: batimentos 40 medidas, média 122 bpm (Mi Fitness); sono 430 min (Mi Fitness)');
+  await expect(page.getByRole('list', { name: 'O que chegou do relógio' })).toContainText('Batimentos: nada em 30 dias');
+  // as linhas técnicas ficam fechadas em "Detalhes técnicos"
+  const tech = page.getByRole('list', { name: 'Detalhes técnicos do relógio' });
+  await expect(tech).toBeHidden();
+  await page.getByText('Detalhes técnicos (para relatar um problema)').click();
+  await expect(tech).toContainText('Leitura um a um: batimentos 0, sono 0, passos 3 (Mi Fitness), atividades 0');
+  await expect(tech).toContainText('Totais do Health Connect: batimentos 40 medidas, média 122 bpm (Mi Fitness); sono 430 min (Mi Fitness)');
   await page.getByRole('button', { name: 'Início', exact: true }).click();
   const card = page.getByRole('region', { name: 'Relógio' });
   await expect(card.getByTestId('sono-da-noite')).toHaveText('7 h 10 min');

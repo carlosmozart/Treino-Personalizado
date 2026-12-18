@@ -74,7 +74,13 @@ public class BackupFilePlugin extends Plugin {
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType(fileName.endsWith(".csv") ? "text/csv" : "application/json");
         intent.putExtra(Intent.EXTRA_TITLE, fileName);
-        startActivityForResult(call, intent, "onSaveResult");
+        try {
+            startActivityForResult(call, intent, "onSaveResult");
+        } catch (Exception e) {
+            // aparelho sem o seletor de arquivos do Android: avisa em vez de fechar o app
+            pending.delete();
+            call.reject("Este aparelho não abriu o seletor de pasta.", "NO_PICKER");
+        }
     }
 
     @ActivityCallback

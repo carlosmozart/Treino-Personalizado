@@ -99,7 +99,12 @@ class HealthConnectPlugin : Plugin() {
             call.reject("Nada para pedir.", "BAD_KINDS")
             return
         }
-        startActivityForResult(call, intent, "onPermissionResult")
+        try {
+            startActivityForResult(call, intent, "onPermissionResult")
+        } catch (e: Exception) {
+            // Health Connect desatualizado sem a tela de permissões: avisa em vez de fechar o app
+            call.reject("Não deu para abrir as permissões do Health Connect. Atualize o Health Connect.", "NO_ACTIVITY")
+        }
     }
 
     @ActivityCallback

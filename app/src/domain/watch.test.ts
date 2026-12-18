@@ -79,6 +79,8 @@ describe('sessão de musculação do relógio', () => {
     const second = { ...short, id: 'w2', startedAt: '2026-12-17T20:40:00', endedAt: '2026-12-17T20:45:00' };
     const got = heartTargets([short, second], [real], now);
     expect(got.map(g => [g.id, g.watchMin ?? null])).toEqual([['w1', 30], ['w2', null]]);
+    // o primeiro já tem os do relógio: o segundo não pega a sessão dele
+    expect(heartTargets([{ ...short, heart: { avg: 90, max: 100, min: 80, n: 6, watchMin: 30 } }, second], [real], now).map(g => [g.id, g.watchMin ?? null])).toEqual([['w2', null]]);
     expect(heartText({ avg: 112, max: 151, min: 70, n: 60, watchMin: 30 })).toBe('112 bpm de média · 151 máx. · 30 min no relógio');
   });
 });

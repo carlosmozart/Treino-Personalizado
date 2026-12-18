@@ -8,7 +8,10 @@ const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', '
 /** 42.5 → "42,5"; 40 → "40". */
 /** Número com vírgula, até duas casas (41,25 kg aparece como é). */
 export function formatNumber(n: number): string {
-  return String(Math.round(n * 100) / 100).replace('.', ',');
+  const r = Math.round(n * 100) / 100;
+  const [int = '0', dec] = String(Math.abs(r)).split('.');
+  // Y56: ponto nos milhares, como se escreve em português (11.250 passos, 1.519 kg)
+  return `${r < 0 ? '-' : ''}${int.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}${dec ? `,${dec}` : ''}`;
 }
 
 /** "2026-10-02" → "2 out". */
