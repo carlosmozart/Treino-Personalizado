@@ -5,7 +5,7 @@ import { create } from 'zustand';
 import { addDays, toDateKey } from '../../domain/dates';
 import type { AppData } from '../../domain/model';
 import {
-  HEART_LOOKBACK_DAYS, heartFromTotals, heartSummary, heartTargets, hcWritePlan, nightOf, READ_KINDS, setWorkoutHeart,
+  HEART_LOOKBACK_DAYS, heartFromTotals, heartSummary, heartTargets, hcWritePlan, nightOf, READ_KINDS, setWorkoutHeart, WATCH_ACTIVITY_DAYS,
   type HcKind, type SleepNight
 } from '../../domain/watch';
 import {
@@ -26,6 +26,8 @@ interface WatchState {
   steps: number | null;
   /** Batimentos das últimas 24 h: quantas medidas e a última (mostra que o relógio está chegando). */
   heart24h: { count: number; last: { bpm: number; at: number } | null; avg: number | null } | null;
+  /** As sessões de atividade dos últimos dias (para registrar as do relógio e achar a musculação). */
+  exercises: HcExercise[];
   /** O que deu errado na última leitura, com a mensagem do Health Connect. */
   errors: string[];
   /** Quando a última leitura terminou (ms). */
@@ -47,6 +49,7 @@ export const useWatch = create<WatchState>((set, get) => ({
   night: null,
   steps: null,
   heart24h: null,
+  exercises: [],
   errors: [],
   at: 0,
   busy: false,
@@ -61,7 +64,7 @@ export const useWatch = create<WatchState>((set, get) => ({
     try {
       const { status, granted } = await hcStatus();
       set({ status, granted });
-      if (!data || status !== 'available' || (!watch?.read && !watch?.write)) { set({ night: null, steps: null, heart24h: null }); return; }
+      if (!data || status !== 'available' || (!watch?.read && !watch?.write)) { set({ night: null, steps: null, heart24h: null, exercises: [] }); return; }
       if (watch.read) await readAll(data, granted, set, errors);
       if (watch.write && granted.includes('exercise-write')) await writeAll(data, errors);
     } catch (e) {
@@ -104,6 +107,12 @@ async function readAll(data: AppData, granted: HcKind[], set: (s: Partial<WatchS
     const days = await hcSteps(today, addDays(today, 1));
     set({ steps: days.find(d => d.date === today)?.count ?? 0 });
   });
+  // as sessões do relógio: viram atividade com um toque (Y51) e dão o horário da musculação
+  let sessions: HcExercise[] = [];
+  if (granted.includes('exercise-read')) await part('Atividades', errors, async () => {
+    sessions = await hcExercises(now.getTime() - (Math.max(HEART_LOOKBACK_DAYS, WATCH_ACTIVITY_DAYS) + 1) * 86_400_000, now.getTime() + AHEAD_MS);
+  });
+  set({ exercises: sessions });
   if (granted.includes('heart')) await part('Batimentos', errors, async () => {
     // até 12 h à frente: um app que grava no fuso errado deixa as medidas "no futuro"
     const samples = await hcHeartRate(now.getTime() - 86_400_000, now.getTime() + AHEAD_MS);
@@ -114,11 +123,6 @@ async function readAll(data: AppData, granted: HcKind[], set: (s: Partial<WatchS
       set({ heart24h: { count: t.count, last: null, avg: t.avg === null ? null : Math.round(t.avg) } });
     }
     // a sessão de musculação do relógio, quando houver, dá o horário de verdade do treino
-    let sessions: HcExercise[] = [];
-    if (granted.includes('exercise-read')) {
-      try { sessions = await hcExercises(now.getTime() - (HEART_LOOKBACK_DAYS + 1) * 86_400_000, now.getTime() + AHEAD_MS); }
-      catch (e) { errors.push(`Atividades: ${errorText(e)}`); }
-    }
     for (const target of heartTargets(data.workouts, sessions, now)) {
       const found = heartSummary(await hcHeartRate(target.start, target.end), target.start, target.end)
         ?? heartFromTotals(await hcHeartTotals(target.start, target.end));

@@ -28,7 +28,7 @@ async function fakeHealthConnect(page: Page) {
             return { sessions: [{ start, end: end.getTime(), origin: 'com.mi.health', stages: [[start, start + 20 * 60_000, 1], [start + 20 * 60_000, end.getTime(), 4]] }] };
           },
           steps: async ({ start }: { start: string }) => ({ days: [{ date: start, count: 6240 }] }),
-          exercises: async () => ({ sessions: [{ start: Date.now() - 86_400_000, end: Date.now() - 86_400_000 + 32 * 60_000, type: 56, title: null, origin: 'com.mi.health', clientId: null }] }),
+          exercises: async () => ({ sessions: [{ start: (g.__run ??= Date.now() - 86_400_000) as number, end: (g.__run as number) + 32 * 60_000, type: 56, title: null, origin: 'com.mi.health', clientId: null }] }),
           writeWorkout: async (w: unknown) => { writes.push(w); },
           deleteWorkouts: async () => {},
           heartTotals: async () => ({ totals: { count: 0, avg: null, max: null, min: null, origins: [] } }),
@@ -198,4 +198,54 @@ test('relógio: o diagnóstico mostra o último batimento do ano e libera o hist
   await page.getByRole('button', { name: 'Liberar o histórico' }).click();
   await expect(arrived).toContainText('Último batimento no Health Connect: 02/10/2026, 14:05, 74 bpm (Mi Fitness)');
   await expect(page.getByRole('button', { name: 'Liberar o histórico' })).toHaveCount(0);
+});
+
+test('relógio: a corrida que o relógio gravou entra como atividade com um toque (Y51)', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+  await fakeHealthConnect(page); // devolve uma corrida de 32 min de ontem (Mi Fitness)
+  await page.clock.install({ time: new Date(2026, 11, 17, 18) });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Dispensar o tour' }).click();
+  await page.getByRole('button', { name: 'Perfil', exact: true }).click();
+  await page.getByRole('button', { name: /^Relógio \(Health Connect\)/ }).click();
+  await page.getByRole('switch', { name: /^Ler do relógio/ }).check();
+
+  await page.getByRole('button', { name: 'Início', exact: true }).click();
+  const gravou = page.getByRole('region', { name: 'Relógio' }).getByTestId('atividades-do-relogio');
+  await expect(gravou).toContainText(/Corrida · 32 min · ontem \d\d:\d\d/);
+  await gravou.screenshot({ path: 'test-results/relogio-atividade.png' });
+  await gravou.getByRole('button', { name: 'Registrar Corrida de 32 min' }).click();
+  await expect(gravou).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Progresso', exact: true }).click();
+  await page.getByRole('tab', { name: 'Histórico' }).click();
+  await expect(page.getByRole('list', { name: 'Atividades de Dezembro de 2026' })).toContainText('Corrida · 32 min');
+  // registrada uma vez, não volta ao ler de novo
+  await page.getByRole('button', { name: 'Início', exact: true }).click();
+  await page.getByRole('button', { name: 'Sincronizar com o relógio' }).click();
+  await expect(page.getByRole('button', { name: 'Sincronizar com o relógio' })).toHaveText('Sincronizar');
+  await expect(gravou).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('relógio: "Agora não" dispensa a atividade do relógio', async ({ page }) => {
+  await fakeHealthConnect(page);
+  await page.clock.install({ time: new Date(2026, 11, 17, 18) });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Dispensar o tour' }).click();
+  await page.getByRole('button', { name: 'Perfil', exact: true }).click();
+  await page.getByRole('button', { name: /^Relógio \(Health Connect\)/ }).click();
+  await page.getByRole('switch', { name: /^Ler do relógio/ }).check();
+  await page.getByRole('button', { name: 'Início', exact: true }).click();
+  const gravou = page.getByTestId('atividades-do-relogio');
+  await gravou.getByRole('button', { name: 'Não registrar Corrida' }).click();
+  await expect(gravou).toHaveCount(0);
+  // o cartão monta de novo (outra aba e volta) e lê de novo: continua dispensada
+  await page.getByRole('button', { name: 'Perfil', exact: true }).click();
+  await page.getByRole('button', { name: 'Início', exact: true }).click();
+  await page.getByRole('button', { name: 'Sincronizar com o relógio' }).click();
+  await expect(page.getByRole('button', { name: 'Sincronizar com o relógio' })).toHaveText('Sincronizar');
+  await expect(gravou).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('treino-hc-atividades-dispensadas'))).toMatch(/^\["relogio-\d+-56"\]$/);
 });

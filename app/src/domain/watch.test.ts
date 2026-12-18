@@ -1,7 +1,7 @@
 // Relógio pelo Health Connect: batimentos do treino, noite de sono e o treino gravado (M50).
 import { describe, expect, it } from 'vitest';
 import {
-  heartFromTotals, heartSummary, heartTargets, heartText, hcWorkout, watchSessionFor, hcWritePlan, nightOf, setWorkoutHeart, sleepScore, workoutsNeedingHeart, workoutWindow, durationText
+  heartFromTotals, heartSummary, heartTargets, heartText, hcWorkout, watchActivities, watchSessionFor, hcWritePlan, nightOf, setWorkoutHeart, sleepScore, workoutsNeedingHeart, workoutWindow, durationText
 } from './watch';
 import type { Workout } from './model';
 import { sampleData } from './testing';
@@ -80,6 +80,35 @@ describe('sessão de musculação do relógio', () => {
     const got = heartTargets([short, second], [real], now);
     expect(got.map(g => [g.id, g.watchMin ?? null])).toEqual([['w1', 30], ['w2', null]]);
     expect(heartText({ avg: 112, max: 151, min: 70, n: 60, watchMin: 30 })).toBe('112 bpm de média · 151 máx. · 30 min no relógio');
+  });
+});
+
+describe('atividades do relógio (Y51)', () => {
+  const now = new Date('2026-12-17T21:00:00');
+  const s = (start: string, min: number, type: number, over: Record<string, unknown> = {}) =>
+    ({ start: at(start), end: at(start) + min * 60_000, type, origin: 'com.mi.health', title: null, ...over });
+  const none = { sync: { changed: {}, deleted: {} } };
+
+  it('corrida, caminhada e bicicleta viram atividade; musculação, deste app, curta ou antiga, não', () => {
+    const got = watchActivities([
+      s('2026-12-17T18:10:00', 17, 56), s('2026-12-16T07:00:00', 40, 79), s('2026-12-15T19:00:00', 25, 8),
+      s('2026-12-17T19:50:00', 30, 70), s('2026-12-17T07:00:00', 30, 56, { origin: 'com.treinopersonalizado.app.novo' }),
+      s('2026-12-17T08:00:00', 3, 56), s('2026-12-09T08:00:00', 30, 56)
+    ], none, new Set(), now);
+    expect(got.map(a => [a.kind, a.minutes, a.date])).toEqual([['corrida', 17, '2026-12-17'], ['caminhada', 40, '2026-12-16'], ['bicicleta', 25, '2026-12-15']]);
+    expect(got[0]!.id).toBe(`relogio-${at('2026-12-17T18:10:00')}-56`);
+  });
+
+  it('tipo sem par vira "Outra" com nome; já registrada, apagada, dispensada ou anotada à mão some', () => {
+    expect(watchActivities([s('2026-12-17T10:00:00', 30, 48)], none, new Set(), now)[0]).toMatchObject({ kind: 'outra', note: 'Pilates' });
+    expect(watchActivities([s('2026-12-17T10:00:00', 30, 999, { title: 'Corrida intervalada (básica)' })], none, new Set(), now)[0]).toMatchObject({ kind: 'outra', note: 'Corrida intervalada (básica)' });
+    const run = s('2026-12-17T18:10:00', 17, 56);
+    const id = `relogio-${run.start}-56`;
+    expect(watchActivities([run], { ...none, activities: { [id]: { id, date: '2026-12-17', kind: 'corrida', minutes: 17 } } }, new Set(), now)).toEqual([]);
+    expect(watchActivities([run], { sync: { changed: {}, deleted: { [`activity:${id}`]: 'x' } } }, new Set(), now)).toEqual([]);
+    expect(watchActivities([run], none, new Set([id]), now)).toEqual([]);
+    expect(watchActivities([run], { ...none, activities: { a: { id: 'a', date: '2026-12-17', kind: 'corrida', minutes: 20 } } }, new Set(), now)).toEqual([]);
+    expect(watchActivities([run], { ...none, activities: { a: { id: 'a', date: '2026-12-16', kind: 'corrida', minutes: 20 } } }, new Set(), now)).toHaveLength(1);
   });
 });
 

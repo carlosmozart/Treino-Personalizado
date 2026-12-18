@@ -2,7 +2,7 @@
 // no Health Connect pelo app dele (Mi Fitness, Samsung Health...), e daqui o app lê batimentos,
 // sono e passos, e grava o treino terminado (M50). Aqui ficam só as contas, sem tocar no aparelho.
 import { addDays, toDateKey, type DateKey } from './dates';
-import type { AppData, Workout } from './model';
+import type { Activity, ActivityKind, AppData, Workout } from './model';
 import type { ActionResult } from './actions';
 import { key, touch } from './sync';
 
@@ -107,6 +107,48 @@ export function heartTargets(workouts: readonly Workout[], sessions: readonly Wa
     else if (!w.heart) out.push({ id: w.id, ...win });
   }
   return out;
+}
+
+/** Y51: quantos dias para trás o Início oferece registrar as atividades do relógio. */
+export const WATCH_ACTIVITY_DAYS = 7;
+/** Sessão mais curta que isso não vira atividade (um toque sem querer no relógio). */
+export const MIN_WATCH_ACTIVITY_MIN = 5;
+
+/** O tipo de sessão do Health Connect como atividade do app; o que não tem tipo próprio vira "Outra" com nome. */
+const ACTIVITY_OF_TYPE: Record<number, { kind: ActivityKind; note?: string }> = {
+  56: { kind: 'corrida' }, 57: { kind: 'corrida' }, 79: { kind: 'caminhada' }, 8: { kind: 'bicicleta' }, 9: { kind: 'bicicleta' },
+  64: { kind: 'futebol' }, 73: { kind: 'natacao' }, 74: { kind: 'natacao' }, 16: { kind: 'danca' }, 11: { kind: 'luta' }, 44: { kind: 'luta' },
+  83: { kind: 'yoga' }, 71: { kind: 'alongamento' },
+  37: { kind: 'outra', note: 'Trilha' }, 48: { kind: 'outra', note: 'Pilates' }, 76: { kind: 'outra', note: 'Tênis' },
+  25: { kind: 'outra', note: 'Elíptico' }, 53: { kind: 'outra', note: 'Remo' }, 54: { kind: 'outra', note: 'Remo' },
+  68: { kind: 'outra', note: 'Escada' }, 69: { kind: 'outra', note: 'Escada' }, 36: { kind: 'outra', note: 'HIIT' }, 13: { kind: 'outra', note: 'Calistenia' }
+};
+
+export interface WatchActivity { id: string; date: DateKey; kind: ActivityKind; minutes: number; note?: string; start: number }
+
+/**
+ * Y51: as atividades que o relógio gravou (corrida, caminhada, bicicleta...) e que ainda não estão no
+ * app, para registrar com um toque. A id vem da sessão: registrada aqui ou em outro aparelho, não volta.
+ * Ficam de fora a musculação (essa dá os batimentos do treino), as sessões deste app, as curtas demais,
+ * as que a pessoa dispensou ou apagou depois de registrar, e as do dia em que ela já anotou o mesmo tipo à mão.
+ */
+export function watchActivities(sessions: readonly (WatchSession & { title?: string | null })[], data: Pick<AppData, 'activities' | 'sync'>, dismissed: ReadonlySet<string>, now: Date): WatchActivity[] {
+  const today = toDateKey(now), since = addDays(today, -(WATCH_ACTIVITY_DAYS - 1));
+  const mine = Object.values(data.activities ?? {}) as Activity[];
+  const out: WatchActivity[] = [];
+  for (const s of sessions) {
+    if (s.origin.startsWith('com.treinopersonalizado.app') || STRENGTH_TYPES.includes(s.type)) continue;
+    const minutes = Math.round((s.end - s.start) / 60_000);
+    const date = toDateKey(new Date(s.start));
+    if (minutes < MIN_WATCH_ACTIVITY_MIN || minutes > 600 || date < since || date > today) continue;
+    const id = `relogio-${s.start}-${s.type}`;
+    if (data.activities?.[id] || data.sync.deleted[key.activity(id)] || dismissed.has(id)) continue;
+    const as = ACTIVITY_OF_TYPE[s.type] ?? { kind: 'outra' as const, note: s.title?.trim() || 'Atividade do relógio' };
+    if (as.kind !== 'outra' && mine.some(a => a.date === date && a.kind === as.kind)) continue;
+    if (out.some(o => o.id === id)) continue;
+    out.push({ id, date, kind: as.kind, minutes, start: s.start, ...(as.note ? { note: as.note.slice(0, 80) } : {}) });
+  }
+  return out.sort((a, b) => b.start - a.start);
 }
 
 /**
