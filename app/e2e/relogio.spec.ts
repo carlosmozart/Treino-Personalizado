@@ -27,7 +27,10 @@ async function fakeHealthConnect(page: Page) {
             const start = end.getTime() - 450 * 60_000;
             return { sessions: [{ start, end: end.getTime(), origin: 'com.mi.health', stages: [[start, start + 20 * 60_000, 1], [start + 20 * 60_000, end.getTime(), 4]] }] };
           },
-          steps: async ({ start }: { start: string }) => ({ days: [{ date: start, count: 6240 }] }),
+          steps: async ({ start }: { start: string }) => {
+            const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            return { days: [{ date: start, count: 5000 }, { date: today, count: 6240 }] };
+          },
           exercises: async () => ({ sessions: [{ start: (g.__run ??= Date.now() - 86_400_000) as number, end: (g.__run as number) + 32 * 60_000, type: 56, title: null, origin: 'com.mi.health', clientId: null }] }),
           writeWorkout: async (w: unknown) => { writes.push(w); },
           deleteWorkouts: async () => {},
@@ -68,9 +71,11 @@ test('relógio: ligar no Perfil, sono e passos no Início, treino gravado e bati
 
   await page.getByRole('button', { name: 'Início', exact: true }).click();
   const card = page.getByRole('region', { name: 'Relógio' });
-  await expect(card.getByTestId('sono-da-noite')).toHaveText('7 h 10 min');
+  await expect(card.getByTestId('sono-da-noite')).toHaveText('7 h 10');
   await expect(card.getByTestId('passos-de-hoje')).toHaveText('6.240');
-  await expect(card.getByTestId('batimentos-24h')).toHaveText(/^Batimentos: [\d.]+ medidas em 24 h · último \d+ bpm às \d\d:\d\d$/);
+  await expect(card).toContainText('média 5.000');
+  await expect(card.getByTestId('batimentos-24h')).toHaveText(/^\d+\sbpm$/);
+  await expect(card.getByTestId('relogio-quando')).toHaveText(/^último dado /);
   await card.screenshot({ path: 'test-results/relogio-inicio.png' });
 
   // treino de 40 min: gravado no Health Connect e, com os batimentos, no histórico
@@ -135,7 +140,8 @@ test('relógio: sem nada chegando, o Início explica, sincroniza e abre o Mi Fit
   await card.getByRole('button', { name: 'Sincronizar com o relógio' }).click();
   await expect(card.getByRole('alert', { name: 'Erros do relógio' })).toHaveCount(0);
   await expect(card.getByTestId('passos-de-hoje')).toHaveText('0');
-  await expect(card.getByTestId('batimentos-24h')).toHaveText('Batimentos: nada nas últimas 24 h');
+  await expect(card.getByTestId('batimentos-24h')).toHaveText('—');
+  await expect(card).toContainText('nada em 24 h');
   await expect(card.getByText(/^Nada chegou ainda\. Quem passa os dados do relógio para o Health Connect é o Mi Fitness/)).toBeVisible();
   await card.getByRole('button', { name: 'Abrir o Mi Fitness para sincronizar o relógio' }).click();
   await expect.poll(() => page.evaluate(() => (globalThis as unknown as { __opened: string[] }).__opened)).toEqual(['com.mi.health']);
@@ -168,8 +174,9 @@ test('relógio: a leitura um a um vem vazia e os totais do Health Connect suprem
   await expect(tech).toContainText('Totais do Health Connect: batimentos 40 medidas, média 122 bpm (Mi Fitness); sono 430 min (Mi Fitness)');
   await page.getByRole('button', { name: 'Início', exact: true }).click();
   const card = page.getByRole('region', { name: 'Relógio' });
-  await expect(card.getByTestId('sono-da-noite')).toHaveText('7 h 10 min');
-  await expect(card.getByTestId('batimentos-24h')).toHaveText('Batimentos: 40 medidas em 24 h · média 122 bpm');
+  await expect(card.getByTestId('sono-da-noite')).toHaveText('7 h 10');
+  await expect(card.getByTestId('batimentos-24h')).toHaveText('122 bpm');
+  await expect(card).toContainText('média em 24 h');
 });
 
 test('relógio: o diagnóstico mostra o último batimento do ano e libera o histórico (mais de 30 dias)', async ({ page }) => {
@@ -217,7 +224,7 @@ test('relógio: a corrida que o relógio gravou entra como atividade com um toqu
 
   await page.getByRole('button', { name: 'Início', exact: true }).click();
   const gravou = page.getByRole('region', { name: 'Relógio' }).getByTestId('atividades-do-relogio');
-  await expect(gravou).toContainText(/Corrida · 32 min · ontem \d\d:\d\d/);
+  await expect(gravou).toContainText(/Corrida · 32\smin · ontem\s\d\d:\d\d/);
   await gravou.screenshot({ path: 'test-results/relogio-atividade.png' });
   await gravou.getByRole('button', { name: 'Registrar Corrida de 32 min' }).click();
   await expect(gravou).toHaveCount(0);
@@ -252,4 +259,45 @@ test('relógio: "Agora não" dispensa a atividade do relógio', async ({ page })
   await expect(page.getByRole('button', { name: 'Sincronizar com o relógio' })).toHaveText('Sincronizar');
   await expect(gravou).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('treino-hc-atividades-dispensadas'))).toMatch(/^\["relogio-\d+-56"\]$/);
+});
+
+test('relógio: o Início mostra o que o relógio gravou hoje e avisa quando ele para de sincronizar', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+  await fakeHealthConnect(page);
+  await page.clock.install({ time: new Date(2026, 11, 18, 21) });
+  // o dia do Carlos em 18/12: musculação às 13:03 e elíptico às 13:30; o relógio parou de passar às 16:50
+  await page.addInitScript(() => {
+    const hc = (globalThis as unknown as { Capacitor: { Plugins: { HealthConnect: Record<string, unknown> } } }).Capacitor.Plugins.HealthConnect;
+    const at = (h: number, m: number, day = 18) => new Date(2026, 11, day, h, m).getTime();
+    hc.exercises = async () => ({ sessions: [
+      { start: at(18, 0, 17), end: at(18, 32, 17), type: 56, title: null, origin: 'com.mi.health', clientId: null },
+      { start: at(13, 3), end: at(13, 29), type: 70, title: null, origin: 'com.mi.health', clientId: null },
+      { start: at(13, 30), end: at(13, 43), type: 25, title: 'Corrida intervalada (básica)', origin: 'com.mi.health', clientId: null }
+    ] });
+    hc.heartRate = async ({ start }: { start: string }) => {
+      const samples: [number, number][] = [];
+      for (let t = new Date(start).getTime(); t <= at(17, 0); t += 600_000) samples.push([t, 70 + (t / 600_000) % 30]);
+      return { samples };
+    };
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Dispensar o tour' }).click();
+  await page.getByRole('button', { name: 'Perfil', exact: true }).click();
+  await page.getByRole('button', { name: /^Relógio \(Health Connect\)/ }).click();
+  await page.getByRole('switch', { name: /^Ler do relógio/ }).check();
+  await page.getByRole('button', { name: 'Início', exact: true }).click();
+
+  const card = page.getByRole('region', { name: 'Relógio' });
+  const today = card.getByRole('list', { name: 'Hoje no relógio' });
+  await expect(today).toContainText(/Musculação · 26\smin · 13:03\s*sem treino no app/);
+  await expect(today).toContainText(/Elíptico · 13\smin · 13:30/);
+  await expect(card.getByRole('list', { name: 'Atividades do relógio para registrar' })).toContainText(/Corrida · 32\smin · ontem\s18:00/);
+  await expect(card.getByRole('status')).toHaveText('O relógio não passa dados desde 16:50. Abra o Mi Fitness para sincronizar.');
+  await expect(card.getByRole('button', { name: 'Abrir o Mi Fitness para sincronizar o relógio' })).toBeVisible();
+  await card.screenshot({ path: 'test-results/relogio-inicio-novo.png' });
+
+  await today.getByRole('button', { name: 'Registrar Elíptico de 13 min' }).click();
+  await expect(today).toContainText('✓ registrada');
+  expect(errors).toEqual([]);
 });

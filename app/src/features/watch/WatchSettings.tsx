@@ -151,7 +151,7 @@ function WhatArrived({ busy, granted: start }: { busy: boolean; granted: HcKind[
         : lh?.at ? `Último batimento no Health Connect: ${when(lh.at)}, ${lh.bpm} bpm (${originName(lh.origin ?? '')})`
         : `Último batimento no Health Connect: nenhum no último ano${hist?.granted ? '' : ' que este app possa ler'}`);
       if (hist?.available && !hist.granted) setAskHistory(true);
-      tech.push(`Totais do Health Connect: batimentos ${typeof ht === 'string' ? ht : `${ht?.count ?? 0} medidas${ht?.avg != null ? `, média ${Math.round(ht.avg)} bpm` : ''}${ht?.origins?.length ? ` (${ht.origins.map(originName).join(', ')})` : ''}`}; sono ${typeof st === 'string' ? st : `${st?.minutes ?? 0} min${st?.origins?.length ? ` (${st.origins.map(originName).join(', ')})` : ''}`}`);
+      tech.push(`Totais do Health Connect: batimentos ${typeof ht === 'string' ? ht : `${formatNumber(ht?.count ?? 0)} medidas${ht?.avg != null ? `, média ${Math.round(ht.avg)} bpm` : ''}${ht?.origins?.length ? ` (${ht.origins.map(originName).join(', ')})` : ''}`}; sono ${typeof st === 'string' ? st : `${formatNumber(st?.minutes ?? 0)} min${st?.origins?.length ? ` (${st.origins.map(originName).join(', ')})` : ''}`}`);
     } catch (e) {
       tech.push(`Erro no teste de leitura: ${errorText(e)}`);
     }

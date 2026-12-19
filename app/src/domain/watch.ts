@@ -131,6 +131,15 @@ const ACTIVITY_OF_TYPE: Record<number, { kind: ActivityKind; note?: string }> = 
   68: { kind: 'outra', note: 'Escada' }, 69: { kind: 'outra', note: 'Escada' }, 36: { kind: 'outra', note: 'HIIT' }, 13: { kind: 'outra', note: 'Calistenia' }
 };
 
+/** A sessão do relógio como atividade do app (tipo e, em "Outra", o nome). */
+export function sessionActivity(s: { type: number; title?: string | null }): { kind: ActivityKind; note?: string } {
+  return ACTIVITY_OF_TYPE[s.type] ?? { kind: 'outra', note: s.title?.trim() || 'Atividade do relógio' };
+}
+/** A id da atividade que vem de uma sessão do relógio (a mesma em todo aparelho). */
+export const watchActivityId = (s: { start: number; type: number }) => `relogio-${s.start}-${s.type}`;
+/** A sessão foi gravada por este app (o treino que ele grava no Health Connect)? */
+export const isOwnSession = (s: { origin: string }) => s.origin.startsWith('com.treinopersonalizado.app');
+
 export interface WatchActivity { id: string; date: DateKey; kind: ActivityKind; minutes: number; note?: string; start: number }
 
 /**
@@ -144,13 +153,13 @@ export function watchActivities(sessions: readonly (WatchSession & { title?: str
   const mine = Object.values(data.activities ?? {}) as Activity[];
   const out: WatchActivity[] = [];
   for (const s of sessions) {
-    if (s.origin.startsWith('com.treinopersonalizado.app') || STRENGTH_TYPES.includes(s.type)) continue;
+    if (isOwnSession(s) || STRENGTH_TYPES.includes(s.type)) continue;
     const minutes = Math.round((s.end - s.start) / 60_000);
     const date = toDateKey(new Date(s.start));
     if (minutes < MIN_WATCH_ACTIVITY_MIN || minutes > 600 || date < since || date > today) continue;
-    const id = `relogio-${s.start}-${s.type}`;
+    const id = watchActivityId(s);
     if (data.activities?.[id] || data.sync.deleted[key.activity(id)] || dismissed.has(id)) continue;
-    const as = ACTIVITY_OF_TYPE[s.type] ?? { kind: 'outra' as const, note: s.title?.trim() || 'Atividade do relógio' };
+    const as = sessionActivity(s);
     if (as.kind !== 'outra' && mine.some(a => a.date === date && a.kind === as.kind)) continue;
     if (out.some(o => o.id === id)) continue;
     out.push({ id, date, kind: as.kind, minutes, start: s.start, ...(as.note ? { note: as.note.slice(0, 80) } : {}) });

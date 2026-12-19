@@ -24,6 +24,8 @@ interface WatchState {
   granted: HcKind[];
   night: SleepNight | null;
   steps: number | null;
+  /** Média de passos dos 7 dias antes de hoje (só os dias com passos). */
+  stepsAvg: number | null;
   /** Batimentos das últimas 24 h: quantas medidas e a última (mostra que o relógio está chegando). */
   heart24h: { count: number; last: { bpm: number; at: number } | null; avg: number | null } | null;
   /** As sessões de atividade dos últimos dias (para registrar as do relógio e achar a musculação). */
@@ -48,6 +50,7 @@ export const useWatch = create<WatchState>((set, get) => ({
   granted: [],
   night: null,
   steps: null,
+  stepsAvg: null,
   heart24h: null,
   exercises: [],
   errors: [],
@@ -64,7 +67,7 @@ export const useWatch = create<WatchState>((set, get) => ({
     try {
       const { status, granted } = await hcStatus();
       set({ status, granted });
-      if (!data || status !== 'available' || (!watch?.read && !watch?.write)) { set({ night: null, steps: null, heart24h: null, exercises: [] }); return; }
+      if (!data || status !== 'available' || (!watch?.read && !watch?.write)) { set({ night: null, steps: null, stepsAvg: null, heart24h: null, exercises: [] }); return; }
       if (watch.read) await readAll(data, granted, set, errors);
       if (watch.write && granted.includes('exercise-write')) await writeAll(data, errors);
     } catch (e) {
@@ -104,8 +107,9 @@ async function readAll(data: AppData, granted: HcKind[], set: (s: Partial<WatchS
     set({ night });
   });
   if (granted.includes('steps')) await part('Passos', errors, async () => {
-    const days = await hcSteps(today, addDays(today, 1));
-    set({ steps: days.find(d => d.date === today)?.count ?? 0 });
+    const days = await hcSteps(addDays(today, -7), addDays(today, 1));
+    const before = days.filter(d => d.date < today && d.count > 0);
+    set({ steps: days.find(d => d.date === today)?.count ?? 0, stepsAvg: before.length ? Math.round(before.reduce((t, d) => t + d.count, 0) / before.length) : null });
   });
   // as sessões do relógio: viram atividade com um toque (Y51) e dão o horário da musculação
   let sessions: HcExercise[] = [];
