@@ -6,6 +6,19 @@ Todas as mudanças relevantes do app ficam registradas aqui. Ao lançar uma nova
    atualizar o app instalado
 3. Adicione uma entrada aqui, nesse formato
 
+## [3.43.0] - 2026-12-18
+
+- Relógio pelo Health Connect (só no app do Android, desligado até você ligar em Perfil › Relógio): o sono da noite, os passos de hoje e os batimentos no Início, o sono já marcado no check-in e a média e a máxima dos batimentos de cada treino no histórico. Funciona com o Redmi Watch e a Mi Band pelo Mi Fitness, com o Galaxy Watch pelo Samsung Health e com outros relógios que gravam no Health Connect. Os dados ficam só no celular.
+- Quem grava a musculação no relógio e anota as séries no fim tem os batimentos do treino inteiro, pelo horário que o relógio gravou. Corrida, caminhada, elíptico e outras atividades do relógio aparecem no Início para registrar com um toque, e o cartão do relógio mostra o sono, os passos (com a sua média) e o último batimento lado a lado, o que o relógio gravou hoje e um aviso quando ele para de sincronizar. E cada treino terminado pode ir para o Health Connect (aparece no Google Fit e no Samsung Health).
+- Sono e passos no Progresso: o sono de cada noite e os passos de cada dia das últimas 4 semanas, com as médias, e o volume do treino depois de noites curtas e de noites boas, comparado ao normal de cada treino.
+- Séries novas no plano: back-off (uma série principal e as outras numa porcentagem dela), até a falha nas séries que você escolher e segurar cada repetição alguns segundos, com um guia no treino. Na evolução do exercício, a faixa do 1RM estimado entre sete fórmulas.
+- Halteres que você tem (Perfil › Treino › Carga e progressão): a progressão, os botões de halter mais leve ou mais pesado e o back-off andam só nos halteres que existem.
+- Mais treinos numa data: na folha de hoje ou de um dia que vem, junte até 3 treinos do plano só naquele dia. Na faixa da semana, atividade e recuperação ganharam pontos de cores diferentes.
+- Tela do treino mais limpa: abre sempre no primeiro exercício, volta ao mesmo exercício vindo de outra aba e o cabeçalho encolhe ao rolar. Na lista de treinos, os dias de descanso viram uma linha.
+- Menores: quando o descanso acaba, a barra mostra há quanto tempo ele passou; a prévia do treino mostra a figura de cada exercício; a busca acha os exercícios de um braço ou uma perna; ao pesar, as últimas pesagens; liga/desliga em forma de pílula; números grandes com ponto (11.250).
+- O conteúdo não passa mais por baixo do relógio e dos ícones da barra de status ao rolar (Android 15 ou mais novo).
+- Correção: salvar o backup fechava o app para quem tem histórico grande. Agora salva normalmente (vale também para exportar o plano, a planilha e as fotos).
+
 ## [3.42.0] - 2026-12-12
 
 - Registrar falta: no cartão de hoje, "Hoje não vou treinar: registrar falta", e no dia da semana (também nos que ainda vêm, como um feriado), com o motivo: doente, feriado, viajando, lesão, trabalho ou outro. A falta não quebra a sequência e o lembrete de treino não toca.

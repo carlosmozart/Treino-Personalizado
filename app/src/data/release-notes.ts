@@ -3,6 +3,19 @@ export interface ReleaseNote { version: string; date: string; items: string[] }
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: '3.43.0',
+    date: '2026-12',
+    items: [
+      'Relógio: sono, passos e os batimentos de cada treino (Perfil › Relógio).',
+      'Corrida, elíptico e outras atividades do relógio entram com um toque.',
+      'Sono e passos no Progresso, e o treino depois de noites curtas e boas.',
+      'Back-off, falha nas séries que você escolher e segurar cada repetição.',
+      'Halteres que você tem: a progressão anda nos pesos que existem.',
+      'Tela do treino mais limpa e mais treinos numa data.',
+      'O backup não fecha mais o app, e nada passa por baixo da barra de status.'
+    ]
+  },
+  {
     version: '3.42.0',
     date: '2026-12',
     items: [
