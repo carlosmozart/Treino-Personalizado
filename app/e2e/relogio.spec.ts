@@ -301,3 +301,36 @@ test('relógio: o Início mostra o que o relógio gravou hoje e avisa quando ele
   await expect(today).toContainText('✓ registrada');
   expect(errors).toEqual([]);
 });
+
+test('relógio: sono e passos das últimas 4 semanas no Progresso', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+  await fakeHealthConnect(page);
+  await page.clock.install({ time: new Date(2026, 11, 18, 21) });
+  await page.addInitScript(() => {
+    const hc = (globalThis as unknown as { Capacitor: { Plugins: { HealthConnect: Record<string, unknown> } } }).Capacitor.Plugins.HealthConnect;
+    const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    // 28 noites: de 5 h 30 a 8 h, uma de cada vez; passos de 4.000 a 13.000
+    hc.sleep = async () => ({ sessions: Array.from({ length: 28 }, (_, i) => {
+      const end = new Date(2026, 11, 18 - i, 7, 0).getTime();
+      return { start: end - (330 + (i % 6) * 30) * 60_000, end, origin: 'com.mi.health', stages: [] };
+    }) });
+    hc.steps = async () => ({ days: Array.from({ length: 28 }, (_, i) => ({ date: key(new Date(2026, 11, 18 - i)), count: 4000 + (i % 10) * 1000 })) });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Dispensar o tour' }).click();
+  await page.getByRole('button', { name: 'Perfil', exact: true }).click();
+  await page.getByRole('button', { name: /^Relógio \(Health Connect\)/ }).click();
+  await page.getByRole('switch', { name: /^Ler do relógio/ }).check();
+  await page.getByRole('button', { name: 'Progresso', exact: true }).click();
+
+  const card = page.getByRole('region', { name: 'Sono e passos' });
+  await expect(card.getByTestId('sono-media')).toHaveText(/^Média de 6 h \d\d por noite em 28 noites · \d+ com menos de 6 h \(em laranja\)$/);
+  await expect(card.getByTestId('passos-media')).toHaveText(/^Média de [\d.]+ por dia · melhor: 13\.000 em \d\d\/\d\d$/);
+  await expect(card.getByRole('img', { name: /^Sono por noite/ })).toBeVisible();
+  await expect(card.getByRole('img', { name: /^Passos por dia/ })).toBeVisible();
+  await expect(card.getByTestId('sono-e-treino')).toHaveText('Para comparar, faltam treinos com o sono da noite anterior gravado pelo relógio (0 de 4).');
+  await card.scrollIntoViewIfNeeded();
+  await card.screenshot({ path: 'test-results/relogio-progresso.png' });
+  expect(errors).toEqual([]);
+});

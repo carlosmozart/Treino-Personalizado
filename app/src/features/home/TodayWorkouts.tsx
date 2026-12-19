@@ -1,4 +1,5 @@
 import { toDateKey } from '../../domain/dates';
+import { withoutWeekday } from '../../domain/text';
 import { volumeOptions, workoutVolume } from '../../domain/workouts';
 import { useAppStore } from '../../store';
 import { useUiStore } from '../../store/ui-store';
@@ -29,7 +30,7 @@ export function TodayWorkouts() {
       <p className="text-xs font-semibold text-muted">Feito hoje</p>
       <ul className="mt-1 divide-y divide-line">
         {list.map(w => {
-          const title = w.dayName?.trim() || 'Treino livre';
+          const title = withoutWeekday(w.dayName ?? '') || 'Treino livre';
           const kg = workoutVolume(w, opts);
           const details = [plural(w.entries.length, 'exercício', 'exercícios'), kg > 0 ? `${formatNumber(kg)} kg` : '', w.durationMin ? `${w.durationMin} min` : '', w.heart ? `${w.heart.avg} bpm de média, ${w.heart.max} máx.${w.heart.watchMin ? ` (${w.heart.watchMin} min no relógio)` : ''}` : ''].filter(Boolean).join(' · ');
           return (

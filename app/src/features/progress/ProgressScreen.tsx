@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
+import { withoutWeekday } from '../../domain/text';
 import { heartText } from '../../domain/watch';
 import { visibleCards, type ProgressCardId } from '../../domain/progress-layout';
 import { ProgressLayoutSheet, useProgressLayout } from './ProgressLayoutSheet';
@@ -38,6 +39,7 @@ import { WorkoutMoreActions } from './WorkoutMoreActions';
 import { formatNumber, plural, shortDate } from '../../ui/format';
 import { ProtocolView } from '../protocol/ProtocolView';
 import { ScreenTitle } from '../help/HelpButton';
+import { WatchTrendsCard } from '../watch/WatchTrendsCard';
 
 const MONTH_NAMES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const monthTitle = (ym: string) => `${MONTH_NAMES[Number(ym.slice(5, 7)) - 1]} de ${ym.slice(0, 4)}`;
@@ -104,7 +106,8 @@ function Stats() {
     exercicio: <ExerciseProgressCard />,
     grupos: <GroupsCard />,
     recuperacao: <RecoveryCard />,
-    equilibrio: <LiftBalanceCard />
+    equilibrio: <LiftBalanceCard />,
+    relogio: <WatchTrendsCard />
   };
   const hidden = layout.hidden.length;
   return (
@@ -355,7 +358,7 @@ function WorkoutItem({ w, open, onToggle, onDelete, swipe, onSwipeDelete }: { w:
           <span className="text-xs text-muted">{WEEKDAYS[fromDateKey(w.date).getDay()]}</span>
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-semibold">{w.dayName || 'Treino'}</span>
+          <span className="block truncate font-semibold">{withoutWeekday(w.dayName ?? '') || 'Treino'}</span>
           <span className="block text-sm text-muted">{meta}</span>
         </span>
         <Icon name={open ? 'subir' : 'descer'} className="size-5 shrink-0 text-faint" />

@@ -1,4 +1,5 @@
 import { activityLabel } from '../../domain/activities';
+import { withoutWeekday } from '../../domain/text';
 import { monthGrid, shiftMonth } from '../../domain/calendar';
 import { toDateKey, type DateKey } from '../../domain/dates';
 import { weekStartSetting, type Activity, type Workout } from '../../domain/model';
@@ -54,7 +55,7 @@ export function HistoryCalendar({ workouts, activities, month, onMonth, selected
           const day = Number(c.date.slice(8, 10));
           const vol = ws.reduce((t, w) => t + workoutVolume(w, opts), 0);
           const min = ws.reduce((t, w) => t + (w.durationMin ?? 0), 0);
-          const title = ws.length > 1 ? `${ws.length} treinos` : ws[0] ? ws[0].dayName || 'Treino' : '';
+          const title = ws.length > 1 ? `${ws.length} treinos` : ws[0] ? withoutWeekday(ws[0].dayName ?? '') || 'Treino' : '';
           const metric = vol ? liftedShort(vol) : min ? `${min} min` : '';
           const act = c.activities[0];
           const has = ws.length > 0 || !!act;

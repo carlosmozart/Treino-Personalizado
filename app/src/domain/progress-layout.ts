@@ -10,7 +10,9 @@ export const PROGRESS_CARDS = [
   { id: 'exercicio', label: 'Evolução por exercício' },
   { id: 'grupos', label: 'Séries por grupo' },
   { id: 'recuperacao', label: 'Recuperação por músculo' },
-  { id: 'equilibrio', label: 'Equilíbrio entre exercícios' }
+  { id: 'equilibrio', label: 'Equilíbrio entre exercícios' },
+  // só aparece com o relógio ligado (Perfil › Relógio)
+  { id: 'relogio', label: 'Sono e passos (relógio)' }
 ] as const;
 
 export type ProgressCardId = (typeof PROGRESS_CARDS)[number]['id'];

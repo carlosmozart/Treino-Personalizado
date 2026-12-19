@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
+import { withoutWeekday } from '../../domain/text';
 import { ReopenButton } from './WorkoutExtras';
 import { DAY_FULL_NAMES, type Workout } from '../../domain/model';
 import { addedEntries, addEntriesToPlan, editPlan } from '../../domain/plan-edit';
@@ -31,7 +32,7 @@ export function WorkoutSummary({ id }: { id: string }) {
   return (
     <section aria-label="Resumo do treino" className="pt-6">
       <h1 className="text-3xl font-black">Treino salvo</h1>
-      <p className="mt-1 text-muted">{workout.dayName}</p>
+      <p className="mt-1 text-muted">{withoutWeekday(workout.dayName ?? '')}</p>
       {/* W4: salvo sozinho depois de ficar esquecido aberto */}
       {workout.autoFinished && (
         <div role="note" className="mt-3 rounded-2xl border border-warning/60 bg-surface p-4 text-sm">
