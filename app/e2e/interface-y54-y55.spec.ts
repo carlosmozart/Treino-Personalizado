@@ -27,3 +27,22 @@ test('Y55: liga/desliga em formato de pílula; caixas de marcar seguem quadradas
   await sw.click();
   await expect(sw).toBeChecked({ checked: !before });
 });
+
+test('a faixa atrás da barra de status do Android cobre o que rola por baixo dela', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Dispensar o tour' }).click();
+  const strip = page.getByTestId('faixa-da-barra-de-status');
+  // no navegador a área segura é 0; no Android 15+ ela tem a altura da barra de status
+  await expect(strip).toHaveCSS('position', 'fixed');
+  await expect(strip).toHaveCSS('height', '0px');
+  // simula a barra de status de 32 px e rola: o conteúdo some por baixo da faixa
+  await strip.evaluate(el => { el.style.height = '32px'; });
+  await page.mouse.wheel(0, 400);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  // continua presa no topo e acima dos cartões (z-30; o cabeçalho do treino é z-20)
+  expect(await strip.boundingBox()).toMatchObject({ y: 0, height: 32 });
+  await expect(strip).toHaveCSS('z-index', '30');
+  const bg = await strip.evaluate(el => getComputedStyle(el).backgroundColor);
+  const page_bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(bg).toBe(page_bg);
+});

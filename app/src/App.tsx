@@ -35,6 +35,11 @@ export function App() {
 
   return (
     <div className="safe-top relative min-h-dvh pb-44">
+      {/* Android 15+ desenha o app de ponta a ponta: sem esta faixa, o conteúdo rola por baixo do relógio e dos ícones da barra de status */}
+      <div aria-hidden="true" data-testid="faixa-da-barra-de-status" className="pointer-events-none fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top)] bg-page">
+        {/* o conteúdo some aos poucos em vez de ser cortado reto; sem barra de status (navegador), não aparece */}
+        <div className="absolute inset-x-0 top-full h-[min(0.5rem,env(safe-area-inset-top))] bg-linear-to-b from-page to-transparent" />
+      </div>
       <main data-today={today} className="mx-auto max-w-xl px-4">
         {status === 'ready' && tab in SCREENS ? <Suspense fallback={<div className="pt-6" aria-busy="true" />}>{SCREENS[tab as keyof typeof SCREENS]()}</Suspense> : (
           <>
