@@ -46,7 +46,8 @@ offline, não tem anúncios nem cadastro, e os dados ficam no seu aparelho.
   No iPhone, use Compartilhar → "Adicionar à Tela de Início" para abrir como app. No iPhone o
   alarme do descanso não toca com a tela bloqueada.
 
-Os dados ficam só no aparelho. Em **Perfil → Dados e backup**, faça um backup de vez em quando e
+Os dados ficam no aparelho; no Android, o app pergunta se você também quer uma cópia na sua conta
+Google. Em **Perfil → Dados e backup**, faça um backup de vez em quando e
 guarde o arquivo em um lugar seguro, principalmente antes de trocar de celular.
 
 ## Novidades

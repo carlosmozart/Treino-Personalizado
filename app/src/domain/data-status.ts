@@ -7,6 +7,8 @@ export interface DataStatusInput {
   native: boolean;
   /** Backup automático disponível (APK) e ligado. */
   autoBackup: boolean;
+  /** A pessoa aceitou o backup do Android na conta Google. */
+  systemBackup?: boolean;
   lastBackupAt: string | null | undefined;
   now: Date;
 }
@@ -19,8 +21,10 @@ export interface DataStatus {
   stale: boolean;
 }
 
-export function dataStatus({ native, autoBackup, lastBackupAt, now }: DataStatusInput): DataStatus {
-  const where = native
+export function dataStatus({ native, autoBackup, systemBackup, lastBackupAt, now }: DataStatusInput): DataStatus {
+  const where = native && systemBackup
+    ? 'Neste celular, dentro do app, e na cópia que o Android guarda na sua conta Google.'
+    : native
     ? 'Neste celular, dentro do app. Nada vai para a internet.'
     : 'Neste navegador, neste aparelho. Nada vai para a internet; limpar os dados do site apaga tudo.';
   const copy = native && autoBackup

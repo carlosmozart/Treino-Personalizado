@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { usePhotos, type StoredPhoto } from '../../../storage/photos';
+import { useInGoogleBackup } from '../../../platform/system-backup';
 import { useUiStore } from '../../../store/ui-store';
 import { shortDate } from '../../../ui/format';
 import { PhotosSheet } from './PhotosSheet';
@@ -12,6 +13,7 @@ export function PhotosCard() {
   const [open, setOpen] = useState(false);
   const asked = useUiStore(s => s.openPhotos);
   useEffect(() => { if (!loaded) void usePhotos.getState().load().catch(() => undefined); }, [loaded]);
+  const inGoogle = useInGoogleBackup();
   // o lembrete do Início pede para abrir a galeria
   useEffect(() => { if (asked) { setOpen(true); useUiStore.setState({ openPhotos: false }); } }, [asked]);
 
@@ -24,7 +26,7 @@ export function PhotosCard() {
         </button>
       </div>
       {photos.length === 0 ? (
-        <p className="mt-2 text-sm text-muted">O espelho engana, a foto não. Uma foto a cada duas ou quatro semanas, sempre na mesma luz e pose, mostra a mudança. As fotos ficam só neste aparelho.</p>
+        <p className="mt-2 text-sm text-muted">O espelho engana, a foto não. Uma foto a cada duas ou quatro semanas, sempre na mesma luz e pose, mostra a mudança. {inGoogle ? 'As fotos ficam neste aparelho e na cópia da sua conta Google.' : 'As fotos ficam só neste aparelho.'}</p>
       ) : (
         <>
           <p className="mt-1 text-sm text-muted">{photos.length === 1 ? '1 foto' : `${photos.length} fotos`} · a última em {shortDate(photos[0]!.date)}</p>

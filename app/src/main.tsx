@@ -7,6 +7,7 @@ import { flushOnHide, repo, syncController, useAppStore } from './store';
 import { listenBack } from './store/ui-store';
 import { installGlobalErrorHandlers, useErrorLog } from './platform/error-log';
 import { startAutoBackup } from './platform/auto-backup';
+import { loadSystemBackup } from './platform/system-backup';
 import { keepFocusedFieldVisible } from './platform/keyboard';
 import { useUpdate } from './platform/app-update';
 import { startRemindersSync } from './features/plan/reminders-sync';
@@ -70,6 +71,7 @@ flushOnHide();
 listenBack();
 if (isNative()) keepFocusedFieldVisible();
 if (canAutoBackup()) {
+  void loadSystemBackup();
   startAutoBackup({
     subscribe: listener => useAppStore.subscribe((s, p) => { if (s.data !== p.data) listener(s.data, p.data); }),
     save: (name, content) => autoSaveBackupFile(name, content),

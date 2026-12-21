@@ -15,6 +15,7 @@ import { useAppStore } from '../../store';
 import { useUiStore } from '../../store/ui-store';
 import { askRestAlarmPermission } from '../workout/rest-alarm-instance';
 import { HomeNotices } from './HomeNotices';
+import { SystemBackupNotice } from './SystemBackupNotice';
 import { HelpButton } from '../help/HelpButton';
 import { homeLayout, type HomeCardId } from '../../domain/home-layout';
 import { CardLayoutSheet, useCardLayout } from '../../ui/CardLayoutSheet';
@@ -90,6 +91,7 @@ export function HomeScreen() {
       {planFirst && today}
       <IosInstallNotice />
       <HomeNotices />
+      <SystemBackupNotice />
       <TourInvite />
       {/* Y5: o resto na ordem que a pessoa escolheu (Organizar o Início, no fim da tela) */}
       {homeLayout.visible(layout).map(id => <Fragment key={id}>{cards[id]}</Fragment>)}

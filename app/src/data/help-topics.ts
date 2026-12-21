@@ -210,7 +210,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'fotos', area: 'progresso', title: 'Fotos de progresso',
     where: 'Progresso › Metas › Fotos de progresso',
-    what: 'Tire ou escolha fotos do corpo (frente, lado, costas) e compare duas datas lado a lado ou deslizando, com zoom nas duas. As fotos ficam só neste aparelho; para trocar de celular, use "Salvar cópia das fotos". Dá para ligar um lembrete a cada 2, 4 ou 8 semanas.',
+    what: 'Tire ou escolha fotos do corpo (frente, lado, costas) e compare duas datas lado a lado ou deslizando, com zoom nas duas. As fotos não vão para o backup comum; para trocar de celular, use "Salvar cópia das fotos". Dá para ligar um lembrete a cada 2, 4 ou 8 semanas.',
     keywords: 'foto corpo antes depois comparar câmera espelho', go: { tab: 'progresso', view: 'goals', anchor: 'fotos' }
   },
   {
@@ -260,7 +260,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'relogio', area: 'perfil', title: 'Relógio (Redmi Watch, Mi Band e outros)',
     where: 'Perfil › Treino › Relógio (Health Connect), só no app do Android',
-    what: 'O relógio grava no Health Connect do Android pelo app dele: no Mi Fitness (Redmi Watch, Mi Band), em Perfil › Health Connect, ligue o compartilhamento de batimentos, sono e passos. Com "Ler do relógio", o app mostra a média e a máxima dos batimentos de cada treino (no histórico e em Feito hoje), o sono da noite e os passos no Início, e já marca o Sono do check-in. Com "Gravar os treinos", cada treino terminado vira uma sessão de musculação no Health Connect (aparece no Google Fit, Samsung Health e outros). Se você grava a musculação no relógio, os batimentos vêm do horário que ele gravou. Corrida, caminhada, bicicleta e outras atividades gravadas no relógio aparecem no Início para registrar com um toque. Em Progresso › Estatísticas, o cartão Sono e passos mostra as últimas 4 semanas e compara o volume do treino depois de noites curtas e boas. Os batimentos chegam quando o relógio sincroniza com o celular, não ao vivo. Os dados ficam só no aparelho.',
+    what: 'O relógio grava no Health Connect do Android pelo app dele: no Mi Fitness (Redmi Watch, Mi Band), em Perfil › Health Connect, ligue o compartilhamento de batimentos, sono e passos. Com "Ler do relógio", o app mostra a média e a máxima dos batimentos de cada treino (no histórico e em Feito hoje), o sono da noite e os passos no Início, e já marca o Sono do check-in. Com "Gravar os treinos", cada treino terminado vira uma sessão de musculação no Health Connect (aparece no Google Fit, Samsung Health e outros). Se você grava a musculação no relógio, os batimentos vêm do horário que ele gravou. Corrida, caminhada, bicicleta e outras atividades gravadas no relógio aparecem no Início para registrar com um toque. Em Progresso › Estatísticas, o cartão Sono e passos mostra as últimas 4 semanas e compara o volume do treino depois de noites curtas e boas. Os batimentos chegam quando o relógio sincroniza com o celular, não ao vivo. Os dados ficam no aparelho.',
     keywords: 'smartwatch relógio xiaomi redmi watch mi band mi fitness health connect google fit samsung health batimentos frequência cardíaca sono passos'
   },
   {
@@ -284,7 +284,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'backup', area: 'perfil', title: 'Backup dos dados',
     where: 'Perfil › Dados e backup',
-    what: 'Os dados ficam só no aparelho. Faça um backup antes de trocar de celular; dá para pôr senha. No Android há backup automático.',
+    what: 'Os dados ficam no aparelho. Faça um backup antes de trocar de celular; dá para pôr senha. No Android há backup automático e, se você aceitar, uma cópia na sua conta Google.',
     keywords: 'salvar exportar importar restaurar celular novo senha', go: { tab: 'perfil', anchor: 'backup' }
   },
   {

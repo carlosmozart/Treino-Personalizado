@@ -3,6 +3,7 @@ import { updateSettings } from '../../../domain/actions';
 import { toDateKey } from '../../../domain/dates';
 import { PHOTO_POSES, PHOTO_REMINDER_WEEKS, photosByMonth, photosFileName, photosFileParts, readPhotosFile, type PhotoPose } from '../../../domain/photos';
 import { saveLargeFile, textChunks } from '../../../platform/backup-file';
+import { useInGoogleBackup } from '../../../platform/system-backup';
 import { useErrorLog } from '../../../platform/error-log';
 import { blobToDataUrl, dataUrlToBlob } from '../../../platform/image';
 import { usePhotos, type StoredPhoto } from '../../../storage/photos';
@@ -20,6 +21,7 @@ export function PhotosSheet({ open, onClose }: { open: boolean; onClose: () => v
   const run = useAppStore(s => s.run);
   const [pose, setPose] = useState<PhotoPose>('frente');
   const [busy, setBusy] = useState(false);
+  const inGoogle = useInGoogleBackup();
   const [message, setMessage] = useState('');
   /** O que está sendo feito, na cópia e na restauração (podem demorar com muitas fotos). */
   const [progress, setProgress] = useState('');
@@ -153,7 +155,7 @@ export function PhotosSheet({ open, onClose }: { open: boolean; onClose: () => v
               {PHOTO_REMINDER_WEEKS.map(w => <option key={w} value={w}>{w ? `A cada ${w} semanas` : 'Não lembrar'}</option>)}
             </select>
           </label>
-          <p className="text-xs text-faint">As fotos ficam só neste aparelho: não vão para o backup comum, para a nuvem nem para lugar nenhum. Para trocar de celular, salve uma cópia e restaure no novo.</p>
+          <p className="text-xs text-faint">{inGoogle ? 'As fotos não vão para o backup comum. Elas entram na cópia da sua conta Google, que só cabe até 25 MB.' : 'As fotos ficam só neste aparelho: não vão para o backup comum, para a nuvem nem para lugar nenhum.'} Para trocar de celular, salve uma cópia e restaure no novo.</p>
           <div className="grid grid-cols-2 gap-2">
             <button type="button" disabled={busy || !photos.length} onClick={() => void saveCopy()} className="h-11 rounded-xl bg-surface-2 text-sm font-bold disabled:opacity-50">Salvar cópia das fotos</button>
             <button type="button" disabled={busy} onClick={() => restore.current?.click()} className="h-11 rounded-xl bg-surface-2 text-sm font-bold disabled:opacity-50">Restaurar fotos</button>

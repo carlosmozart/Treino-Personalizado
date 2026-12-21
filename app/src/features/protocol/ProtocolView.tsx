@@ -8,6 +8,7 @@ import {
 } from '../../domain/protocol';
 import { updateSettings } from '../../domain/actions';
 import { useAppStore } from '../../store';
+import { useInGoogleBackup } from '../../platform/system-backup';
 import { useNow } from '../../hooks/use-now';
 import { Icon } from '../../ui/Icon';
 import { formatNumber, plural, relativeDate, shortDate } from '../../ui/format';
@@ -23,6 +24,7 @@ const CARD = 'rounded-2xl border border-line bg-surface p-4';
 const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 
 export function ProtocolView() {
+  const inGoogle = useInGoogleBackup();
   const data = useAppStore(s => s.data);
   const run = useAppStore(s => s.run);
   const today = toDateKey(new Date(useNow(60_000)));
@@ -161,7 +163,7 @@ export function ProtocolView() {
           <Icon name="lixo" className="size-5" />Apagar todos os dados do protocolo
         </button>
       )}
-      <p className="text-xs text-faint">Fica só neste aparelho e nos backups que você fizer. Para esconder esta aba, desligue em Perfil → Saúde.</p>
+      <p className="text-xs text-faint">{inGoogle ? 'Fica neste aparelho, nos backups que você fizer e na cópia da sua conta Google.' : 'Fica só neste aparelho e nos backups que você fizer.'} Para esconder esta aba, desligue em Perfil → Saúde.</p>
 
       {editing && <ProtocolEditor {...(editing !== 'new' ? { initial: editing } : {})} onClose={() => setEditing(null)} />}
       {dose && <DoseSheet {...(dose !== 'avulsa' ? { target: dose } : {})} onClose={() => setDose(null)} />}

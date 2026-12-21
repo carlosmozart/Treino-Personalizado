@@ -4,6 +4,7 @@ import { updateSettings } from '../../domain/actions';
 import { durationText, nightOf, READ_KINDS, type HcKind } from '../../domain/watch';
 import { addDays, toDateKey } from '../../domain/dates';
 import { hcExercises, hcHeartRate, hcOpenSettings, hcProbe, hcRequest, hcSleep, hcStatus, hcSteps, healthConnectExists } from '../../platform/health-connect';
+import { useInGoogleBackup } from '../../platform/system-backup';
 import { useAppStore } from '../../store';
 import { SettingsGroup, Toggle } from '../profile/SettingsSection';
 import { HelpTopicLink } from '../help/HelpButton';
@@ -24,6 +25,7 @@ const originName = (p: string) => ORIGIN[p] ?? (p.startsWith('com.android.health
 const when = (ms: number) => new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 
 export function WatchSettings() {
+  const inGoogle = useInGoogleBackup();
   const watch = useAppStore(s => s.data?.settings.watch);
   const run = useAppStore(s => s.run);
   const { status, granted, busy, refresh } = useWatch();
@@ -52,7 +54,7 @@ export function WatchSettings() {
 
   return (
     <SettingsGroup id="relogio" title="Relógio (Health Connect)" summary={summary}>
-      <p className="pt-1 text-sm text-muted">Pelo Health Connect, com os dados só neste aparelho.</p>
+      <p className="pt-1 text-sm text-muted">Pelo Health Connect, com os dados {inGoogle ? 'neste aparelho e na cópia da sua conta Google' : 'só neste aparelho'}.</p>
       <HelpTopicLink topic="relogio">Como ligar no relógio</HelpTopicLink>
       {status === 'not-installed' || status === 'update-required' ? (
         <div className="py-2">

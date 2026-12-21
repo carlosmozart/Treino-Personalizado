@@ -26,3 +26,11 @@ test('N14: backup de mais de duas semanas fica marcado; APK com a cópia desliga
   expect(st.copy).toBe('Cópia automática desligada.');
   expect(dataStatus({ native: true, autoBackup: true, lastBackupAt: NOW.toISOString(), now: NOW }).backup).toMatch(/hoje/);
 });
+
+test('com o backup do Android aceito, não diz que nada vai para a internet', () => {
+  const base = { native: true, autoBackup: true, lastBackupAt: null, now: NOW };
+  expect(dataStatus(base).where).toContain('Nada vai para a internet');
+  const where = dataStatus({ ...base, systemBackup: true }).where;
+  expect(where).toContain('conta Google');
+  expect(where).not.toContain('Nada vai');
+});

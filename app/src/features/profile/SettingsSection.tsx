@@ -26,6 +26,7 @@ import { searchSettings, type SettingEntry } from '../../data/settings-index';
 import { flashFirst } from '../help/help-nav';
 import { formatClock, plural } from '../../ui/format';
 import { Icon } from '../../ui/Icon';
+import { setSystemBackup, useSystemBackup } from '../../platform/system-backup';
 import { AutoBackupPassword } from './AutoBackupPassword';
 import { Card, INPUT } from './profile-ui';
 import { AlarmSettings } from './AlarmSettings';
@@ -342,6 +343,7 @@ export function Toggle({ label, checked, onChange }: { label: string; checked: b
 }
 
 function BackupCard() {
+  const systemBackup = useSystemBackup(s => s.choice);
   const run = useAppStore(s => s.run);
   const fileRef = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<{ text: string; needsPassword: boolean } | null>(null);
@@ -413,7 +415,7 @@ function BackupCard() {
     <Card title="Dados e backup" help="backup">
       {/* N14: onde os dados estão, se há cópia automática e quando foi o último backup */}
       {(() => {
-        const st = dataStatus({ native: isNative(), autoBackup: canAutoBackup() && (settings?.autoBackup ?? true), lastBackupAt, now: new Date() });
+        const st = dataStatus({ native: isNative(), autoBackup: canAutoBackup() && (settings?.autoBackup ?? true), systemBackup: systemBackup === 'allowed', lastBackupAt, now: new Date() });
         return (
           <div aria-label="Onde ficam seus dados" role="group" className="space-y-1 rounded-xl bg-surface-2 p-3 text-sm">
             <p className="font-semibold">Onde ficam seus dados</p>
@@ -467,6 +469,13 @@ function BackupCard() {
           <Toggle label="Backup automático" checked={settings.autoBackup ?? true} onChange={v => run((d, t) => updateSettings(d, { autoBackup: v }, t))} />
           <p className="text-xs text-faint">Depois de cada treino, pesagem, mudança no plano ou outro registro, uma cópia do dia vai para Downloads/TreinoPersonalizado (as 7 mais recentes). Fica no aparelho mesmo se o app for desinstalado.</p>
           {(settings.autoBackup ?? true) && <AutoBackupPassword />}
+        </>
+      )}
+      {systemBackup !== 'unavailable' && (
+        <>
+          <Toggle label="Cópia na conta Google" checked={systemBackup === 'allowed'}
+            onChange={async v => { if (!(await setSystemBackup(v))) setMessage('Não foi possível mudar a cópia na conta Google.'); }} />
+          <p className="text-xs text-faint">O Android copia os dados do app, com saúde, Protocolo e fotos, para a sua conta e traz de volta num celular novo. Ele escolhe a hora e aceita até 25 MB: com muitas fotos, pode não copiar nada. Ao desligar, uma cópia já feita pode continuar na conta.</p>
         </>
       )}
     </Card>

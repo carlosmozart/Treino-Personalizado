@@ -26,8 +26,8 @@ public class HealthRationaleActivity extends AppCompatActivity {
             + "• Passos: os passos do dia, no Início.\n"
             + "• Atividades: para mostrar o que o relógio registrou.\n"
             + "• Gravar treinos: cada treino terminado vira uma sessão de musculação no Health Connect.\n\n"
-            + "Os dados ficam só no seu aparelho (e no seu backup, se você fizer um). O app não manda nada "
-            + "para a internet e não compartilha com ninguém. Dá para desligar a qualquer hora em "
+            + "Os dados ficam no seu aparelho e nos backups que você fizer. Se você aceitar a cópia na conta "
+            + "Google, o Android os inclui nela. O app não compartilha com ninguém. Dá para desligar a qualquer hora em "
             + "Perfil › Relógio ou nas permissões do Health Connect."
         );
         ScrollView scroll = new ScrollView(this);
