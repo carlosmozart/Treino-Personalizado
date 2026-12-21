@@ -1,8 +1,16 @@
 // Y20: fotos de progresso (regras puras).
 import { describe, expect, it } from 'vitest';
-import { clampView, coverRect, daysBetween, defaultPair, NO_ZOOM, parsePhotosFile, photoReminderDue, photosByMonth, PHOTOS_FILE_TYPE, type PhotoMeta } from './photos';
+import { clampView, coverRect, daysBetween, defaultPair, NO_ZOOM, photoReminderDue, photosByMonth, photosFileParts, PHOTOS_FILE_TYPE, readPhotosFile, type PhotoMeta, type PhotosFileItem } from './photos';
 
 const p = (id: string, date: string, pose: PhotoMeta['pose'] = 'frente'): PhotoMeta => ({ id, date, pose, createdAt: `${date}T10:00:00.000Z`, w: 960, h: 1280 });
+
+async function* from<T>(list: readonly T[]) { yield* list; }
+async function read(text: string, size = text.length || 1) {
+  const items: PhotosFileItem[] = [];
+  const chunks = Array.from({ length: Math.ceil(text.length / size) }, (_, i) => text.slice(i * size, (i + 1) * size));
+  const result = await readPhotosFile(from(chunks), async x => { items.push(x); });
+  return { items, result };
+}
 
 describe('fotos de progresso', () => {
   it('galeria por mês, da mais nova para a mais antiga', () => {
@@ -28,18 +36,33 @@ describe('fotos de progresso', () => {
     expect(photoReminderDue(4, '2026-11-01', '2026-11-29', '2026-12-06')).toBe(false);
   });
 
-  it('a cópia em arquivo: só o que é válido', () => {
+  it('a cópia em arquivo: só o que é válido', async () => {
     const file = { type: PHOTOS_FILE_TYPE, version: 1, photos: [
       { ...p('a', '2026-11-01'), data: 'data:image/jpeg;base64,AAAA' },
       { ...p('b', '2026-11-02'), pose: 'xyz', data: 'data:image/png;base64,BBBB' },
       { id: 'c', date: 'ontem', data: 'data:image/jpeg;base64,CCCC' },
       { ...p('d', '2026-11-03'), data: 'data:text/html;base64,DDDD' }
     ] };
-    const items = parsePhotosFile(JSON.stringify(file))!;
+    const { items, result } = await read(JSON.stringify(file)); // uma linha só: o formato até a 3.43
+    expect(result).toEqual({ complete: true });
     expect(items.map(x => x.id)).toEqual(['a', 'b']);
     expect(items[1]!.pose).toBe('outra');
-    expect(parsePhotosFile('{"type":"outro"}')).toBeNull();
-    expect(parsePhotosFile('não é json')).toBeNull();
+    expect((await read('{"type":"outro"}')).result).toBeNull();
+    expect((await read('não é json')).result).toBeNull();
+    expect((await read('')).result).toBeNull();
+  });
+
+  it('a cópia é um JSON comum, lida foto a foto com qualquer corte, e avisa quando veio pela metade', async () => {
+    const photos: PhotosFileItem[] = ['a', 'b', 'c'].map(id => ({ ...p(id, '2026-11-01'), data: `data:image/jpeg;base64,${id.repeat(8)}` }));
+    let text = '';
+    for await (const part of photosFileParts(from(photos), '2026-12-21T10:00:00.000Z')) text += part;
+    expect(JSON.parse(text)).toEqual({ type: PHOTOS_FILE_TYPE, version: 1, exportedAt: '2026-12-21T10:00:00.000Z', photos });
+    expect(await read(text, 7)).toEqual({ items: photos, result: { complete: true } });
+    // cortado no meio da última foto: ficam as duas inteiras
+    expect(await read(text.slice(0, text.indexOf('cccc')))).toEqual({ items: photos.slice(0, 2), result: { complete: false } });
+    let empty = '';
+    for await (const part of photosFileParts(from([]), 'x')) empty += part;
+    expect(JSON.parse(empty).photos).toEqual([]);
   });
 
   it('zoom: de 1 a 4 vezes, sem sobrar borda vazia; sem zoom, sem deslocamento', () => {

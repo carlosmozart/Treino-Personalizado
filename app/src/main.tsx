@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { App } from './App';
 import { isNative } from './platform/platform';
-import { flushOnHide, syncController, useAppStore } from './store';
+import { flushOnHide, repo, syncController, useAppStore } from './store';
 import { listenBack } from './store/ui-store';
 import { installGlobalErrorHandlers, useErrorLog } from './platform/error-log';
 import { startAutoBackup } from './platform/auto-backup';
@@ -73,6 +73,7 @@ if (canAutoBackup()) {
   startAutoBackup({
     subscribe: listener => useAppStore.subscribe((s, p) => { if (s.data !== p.data) listener(s.data, p.data); }),
     save: (name, content) => autoSaveBackupFile(name, content),
+    loadKey: () => repo.loadAutoBackupKey(),
     onError: e => useErrorLog.getState().report(e, 'Backup automático'),
     appVersion: __APP_VERSION__
   });

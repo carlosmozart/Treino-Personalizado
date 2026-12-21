@@ -37,16 +37,44 @@ public class BackupFilePlugin extends Plugin {
     /** Onde o conteúdo espera enquanto a pessoa escolhe a pasta (no cache do app). */
     private static final String PENDING_DIR = "backup-pendente";
 
+    /**
+     * Recebe o conteúdo em partes, para arquivos grandes demais para uma chamada só (a cópia das
+     * fotos). `first` começa um arquivo novo; depois da última parte, `save` com `staged` pergunta
+     * onde guardar.
+     */
+    @PluginMethod
+    public void stage(PluginCall call) {
+        String fileName = call.getString("fileName", "");
+        String chunk = call.getString("chunk");
+        if (chunk == null || chunk.length() > MAX_CHARS) {
+            call.reject("Parte vazia ou grande demais.", "BAD_CONTENT");
+            return;
+        }
+        if (!isValidName(fileName)) {
+            call.reject("Nome de arquivo inválido.", "BAD_NAME");
+            return;
+        }
+        try {
+            boolean first = Boolean.TRUE.equals(call.getBoolean("first", false));
+            File pending = first ? newPending(fileName) : new File(pendingDir(), fileName);
+            if (!first && !pending.isFile()) throw new Exception("a cópia foi interrompida");
+            append(pending, chunk);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("Não foi possível preparar o arquivo: " + e.getMessage(), "WRITE_FAILED");
+        }
+    }
+
     @PluginMethod
     public void save(PluginCall call) {
         String fileName = call.getString("fileName", "");
         String content = call.getString("content");
-        if (content == null || content.isEmpty() || content.length() > MAX_CHARS) {
+        boolean staged = Boolean.TRUE.equals(call.getBoolean("staged", false));
+        if (!staged && (content == null || content.isEmpty() || content.length() > MAX_CHARS)) {
             call.reject("Backup vazio ou grande demais.", "BAD_CONTENT");
             return;
         }
-        // o backup em JSON ou o histórico em planilha (T9: CSV)
-        if (!fileName.matches("[A-Za-z0-9._-]{1,120}\\.(json|csv)")) {
+        if (!isValidName(fileName)) {
             call.reject("Nome de arquivo inválido.", "BAD_NAME");
             return;
         }
@@ -56,13 +84,12 @@ public class BackupFilePlugin extends Plugin {
         // chamada leva só o caminho.
         File pending;
         try {
-            File dir = new File(getContext().getCacheDir(), PENDING_DIR);
-            if (!dir.isDirectory() && !dir.mkdirs()) throw new Exception("pasta indisponível");
-            File[] old = dir.listFiles();
-            if (old != null) for (File f : old) f.delete();
-            pending = new File(dir, fileName);
-            try (OutputStream out = new FileOutputStream(pending)) {
-                out.write(content.getBytes(StandardCharsets.UTF_8));
+            if (staged) {
+                pending = new File(pendingDir(), fileName);
+                if (!pending.isFile() || pending.length() == 0) throw new Exception("a cópia foi interrompida");
+            } else {
+                pending = newPending(fileName);
+                append(pending, content);
             }
         } catch (Exception e) {
             call.reject("Não foi possível preparar o arquivo: " + e.getMessage(), "WRITE_FAILED");
@@ -80,6 +107,31 @@ public class BackupFilePlugin extends Plugin {
             // aparelho sem o seletor de arquivos do Android: avisa em vez de fechar o app
             pending.delete();
             call.reject("Este aparelho não abriu o seletor de pasta.", "NO_PICKER");
+        }
+    }
+
+    /** O backup e as fotos em JSON, ou o histórico em planilha (T9: CSV). */
+    private static boolean isValidName(String fileName) {
+        return fileName.matches("[A-Za-z0-9._-]{1,120}\\.(json|csv)");
+    }
+
+    private File pendingDir() throws Exception {
+        File dir = new File(getContext().getCacheDir(), PENDING_DIR);
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new Exception("pasta indisponível");
+        return dir;
+    }
+
+    /** O lugar de um arquivo novo; o que sobrou de um salvamento anterior é apagado. */
+    private File newPending(String fileName) throws Exception {
+        File dir = pendingDir();
+        File[] old = dir.listFiles();
+        if (old != null) for (File f : old) f.delete();
+        return new File(dir, fileName);
+    }
+
+    private static void append(File file, String text) throws Exception {
+        try (OutputStream out = new FileOutputStream(file, true)) {
+            out.write(text.getBytes(StandardCharsets.UTF_8));
         }
     }
 

@@ -38,11 +38,24 @@ async function keyFromPassword(password: string, salt: Uint8Array<ArrayBuffer>, 
     { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
 
+/**
+ * A chave tirada da senha, para cifrar sem pedir a senha de novo (backup automático). Não dá para
+ * exportar a chave nem voltar dela para a senha.
+ */
+export interface BackupKey { key: CryptoKey; salt: Uint8Array<ArrayBuffer>; iterations: number }
+
+export async function createBackupKey(password: string, iterations = DEFAULT_PBKDF2_ITERATIONS): Promise<BackupKey> {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  return { key: await keyFromPassword(password, salt, iterations), salt, iterations };
+}
+
 export async function encryptBackup(backup: { exportedAt?: string }, password: string, appVersion: string,
   iterations = DEFAULT_PBKDF2_ITERATIONS): Promise<EncryptedBackup> {
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const key = await keyFromPassword(password, salt, iterations);
+  return encryptWithKey(backup, await createBackupKey(password, iterations), appVersion);
+}
+
+export async function encryptWithKey(backup: { exportedAt?: string }, { key, salt, iterations }: BackupKey, appVersion: string): Promise<EncryptedBackup> {
+  const iv = crypto.getRandomValues(new Uint8Array(12)); // um novo a cada arquivo: a chave se repete
   const ciphertext = await subtle().encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(backup)));
   return {
     app: 'treino-personalizado', backupVersion: 2, encrypted: true, appVersion, exportedAt: backup.exportedAt,

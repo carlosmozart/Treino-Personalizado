@@ -114,7 +114,7 @@ function Plot({ curve, unit, active, setActive }: { curve: NonNullable<ReturnTyp
         {curve.now !== null && (
           <g>
             <line x1={x(curve.now)} x2={x(curve.now)} y1={T - 4} y2={y(0)} stroke="var(--color-ink)" strokeDasharray="3 3" strokeWidth={1} />
-            <text x={x(curve.now)} y={T - 5} textAnchor={x(curve.now) > W - 30 ? 'end' : x(curve.now) < 30 ? 'start' : 'middle'} fontSize={10} fill="var(--color-muted)">hoje</text>
+            <text x={x(curve.now)} y={T - 5} textAnchor={x(curve.now) > W - 30 ? 'end' : x(curve.now) < 30 ? 'start' : 'middle'} fontSize={12} fill="var(--color-muted)">hoje</text>
           </g>
         )}
         {shown && (

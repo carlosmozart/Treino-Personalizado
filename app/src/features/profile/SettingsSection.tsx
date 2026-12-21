@@ -26,6 +26,7 @@ import { searchSettings, type SettingEntry } from '../../data/settings-index';
 import { flashFirst } from '../help/help-nav';
 import { formatClock, plural } from '../../ui/format';
 import { Icon } from '../../ui/Icon';
+import { AutoBackupPassword } from './AutoBackupPassword';
 import { Card, INPUT } from './profile-ui';
 import { AlarmSettings } from './AlarmSettings';
 import { UpdateControls } from './UpdateOffer';
@@ -464,7 +465,8 @@ function BackupCard() {
       {canAutoBackup() && settings && (
         <>
           <Toggle label="Backup automático" checked={settings.autoBackup ?? true} onChange={v => run((d, t) => updateSettings(d, { autoBackup: v }, t))} />
-          <p className="text-xs text-faint">Depois de cada treino ou pesagem, uma cópia do dia vai para Downloads/TreinoPersonalizado (as 7 mais recentes). Fica no aparelho mesmo se o app for desinstalado.</p>
+          <p className="text-xs text-faint">Depois de cada treino, pesagem, mudança no plano ou outro registro, uma cópia do dia vai para Downloads/TreinoPersonalizado (as 7 mais recentes). Fica no aparelho mesmo se o app for desinstalado.</p>
+          {(settings.autoBackup ?? true) && <AutoBackupPassword />}
         </>
       )}
     </Card>

@@ -47,7 +47,7 @@ function Bars({ days, values, max, tone, label, guide }: {
       <div className="relative mt-2 flex h-20 items-end gap-[2px]" role="img" aria-label={label}>
         {guide && (
           <div className="pointer-events-none absolute inset-x-0 border-t border-dashed border-faint/60" style={{ bottom: `${(guide.at / max) * 80}px` }}>
-            <span className="absolute -top-4 right-0 text-[10px] text-faint">{guide.text}</span>
+            <span className="absolute -top-4 right-0 text-xs text-faint">{guide.text}</span>
           </div>
         )}
         {values.map((v, i) => (
@@ -55,7 +55,7 @@ function Bars({ days, values, max, tone, label, guide }: {
             style={{ height: `${v ? Math.max(3, (Math.min(v, max) / max) * 80) : 3}px` }} />
         ))}
       </div>
-      <div className="mt-1 flex justify-between text-[10px] text-faint">
+      <div className="mt-1 flex justify-between text-xs text-faint">
         <span>{dm(days[0]!)}</span><span>{dm(days[Math.floor(days.length / 2)]!)}</span><span>hoje</span>
       </div>
     </div>

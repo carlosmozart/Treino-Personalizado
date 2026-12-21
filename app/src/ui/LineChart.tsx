@@ -35,7 +35,7 @@ export function LineChart({ points: all, unit, summary, reference }: { points: P
     <div role="group" aria-label="Período do gráfico" className="mb-2 flex gap-1">
       {RANGES.map(r => (
         <button key={r.id} type="button" aria-pressed={range === r.id} onClick={() => { setRange(r.id); setActive(null); }}
-          className={`h-9 rounded-lg px-3 text-xs font-semibold ${range === r.id ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`}>
+          className={`h-11 rounded-lg px-3 text-xs font-semibold ${range === r.id ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`}>
           {r.label}
         </button>
       ))}

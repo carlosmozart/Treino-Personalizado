@@ -56,6 +56,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
-    setupFiles: ['src/test-setup.ts']
+    setupFiles: ['src/test-setup.ts'],
+    // o teste de contraste lê as cores do index.css (sem isto, o Vitest entrega o CSS vazio)
+    css: { include: [/index\.css/] }
   }
 });

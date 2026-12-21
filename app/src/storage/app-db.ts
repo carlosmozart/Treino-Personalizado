@@ -1,5 +1,6 @@
 // Banco do app novo: o documento AppData e a cópia bruta dos dados antigos.
 import { SCHEMA_VERSION, type AppData } from '../domain/model';
+import type { BackupKey } from '../domain/backup-crypto';
 import { normalizeAppData } from '../domain/sync';
 import type { ActiveSession } from '../domain/session';
 import { INITIAL_CLOUD_STATE, type CloudState } from '../sync/controller';
@@ -16,6 +17,9 @@ const CLOUD_STATE_KEY = 'cloud-state';
 
 /** Os dados que o app não conseguiu abrir, guardados antes de restaurar um backup por cima. */
 const UNREADABLE_KEY = 'unreadable';
+
+/** A chave da senha do backup automático: só neste aparelho, nunca nos dados nem nos backups. */
+const AUTO_BACKUP_KEY = 'auto-backup-key';
 
 export interface LegacySnapshot {
   takenAt: string;
@@ -47,6 +51,14 @@ export async function replaceUnreadable(db: IDBDatabase, data: AppData): Promise
 
 export function saveAppData(db: IDBDatabase, data: AppData): Promise<void> {
   return idbPut(db, STORE, DATA_KEY, data);
+}
+
+export async function loadAutoBackupKey(db: IDBDatabase): Promise<BackupKey | null> {
+  return (await idbGet<BackupKey>(db, STORE, AUTO_BACKUP_KEY)) ?? null;
+}
+
+export function saveAutoBackupKey(db: IDBDatabase, key: BackupKey | null): Promise<void> {
+  return key ? idbPut(db, STORE, AUTO_BACKUP_KEY, key) : idbDelete(db, STORE, AUTO_BACKUP_KEY);
 }
 
 export function loadLegacySnapshot(db: IDBDatabase): Promise<LegacySnapshot | undefined> {

@@ -4,7 +4,7 @@ import { loadOrMigrate } from '../storage/startup';
 import { createAppStore } from './app-store';
 import { createSyncController } from '../sync/controller';
 
-const repo = idbRepository();
+export const repo = idbRepository();
 
 export const useAppStore = createAppStore({
   load: () => loadOrMigrate({ storage: localStorage, idb: indexedDB }),

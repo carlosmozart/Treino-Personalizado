@@ -93,7 +93,7 @@ export function ExerciseProgressCard({ initialKey }: { initialKey?: string }) {
         <div role="group" aria-label="Exercícios principais" className="mt-2 flex gap-1 overflow-x-auto pb-1">
           {pinned.map(e => (
             <button key={e.key} type="button" aria-pressed={selected.key === e.key} onClick={() => setKey(e.key)}
-              className={`h-9 shrink-0 rounded-full px-3 text-xs font-semibold ${selected.key === e.key ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`}>{e.name}</button>
+              className={`h-11 shrink-0 rounded-full px-3 text-xs font-semibold ${selected.key === e.key ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`}>{e.name}</button>
           ))}
         </div>
       )}
@@ -111,7 +111,7 @@ export function ExerciseProgressCard({ initialKey }: { initialKey?: string }) {
       {remember && (
         <button type="button" aria-pressed={isPinned} disabled={!isPinned && pinned.length >= MAX_KEY_LIFTS}
           onClick={() => run((d, now) => toggleKeyLift(d, selected.key, now))}
-          className="mt-2 h-10 rounded-xl bg-surface-2 px-3 text-sm font-semibold disabled:opacity-50">
+          className="mt-2 h-11 rounded-xl bg-surface-2 px-3 text-sm font-semibold disabled:opacity-50">
           {isPinned ? '★ Principal (tocar para soltar)' : pinned.length >= MAX_KEY_LIFTS ? `Já são ${MAX_KEY_LIFTS} principais` : '☆ Fixar como principal'}
         </button>
       )}
@@ -121,7 +121,7 @@ export function ExerciseProgressCard({ initialKey }: { initialKey?: string }) {
         <div role="group" aria-label="Medida do gráfico" className="mt-3 flex flex-wrap gap-1">
           {available.map(id => (
             <button key={id} type="button" aria-pressed={shown === id} onClick={() => setMetric(id)}
-              className={`h-9 rounded-lg px-3 text-xs font-semibold ${shown === id ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`}>{METRICS[id].label}</button>
+              className={`h-11 rounded-lg px-3 text-xs font-semibold ${shown === id ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`}>{METRICS[id].label}</button>
           ))}
         </div>
       )}

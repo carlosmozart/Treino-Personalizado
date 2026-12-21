@@ -81,23 +81,71 @@ export interface PhotosFile { type: typeof PHOTOS_FILE_TYPE; version: 1; exporte
 const isDate = (v: unknown): v is DateKey => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const POSES = new Set(PHOTO_POSES.map(p => p.id));
 
-/** Lê o arquivo de cópia; fica só o que é válido (foto sem imagem JPEG/PNG/WebP é ignorada). */
-export function parsePhotosFile(text: string): PhotosFileItem[] | null {
-  let v: unknown;
-  try { v = JSON.parse(text); } catch { return null; }
-  if (!v || typeof v !== 'object' || (v as { type?: unknown }).type !== PHOTOS_FILE_TYPE) return null;
-  const list = (v as { photos?: unknown }).photos;
-  if (!Array.isArray(list)) return null;
-  return list.flatMap((p: unknown): PhotosFileItem[] => {
-    if (!p || typeof p !== 'object') return [];
-    const o = p as Record<string, unknown>;
-    if (typeof o.id !== 'string' || !o.id || !isDate(o.date) || typeof o.data !== 'string' || !/^data:image\/(jpeg|png|webp);base64,/.test(o.data)) return [];
-    return [{
-      id: o.id, date: o.date, pose: POSES.has(o.pose as PhotoPose) ? (o.pose as PhotoPose) : 'outra',
-      createdAt: typeof o.createdAt === 'string' ? o.createdAt : `${o.date}T12:00:00.000Z`,
-      w: typeof o.w === 'number' ? o.w : 0, h: typeof o.h === 'number' ? o.h : 0, data: o.data
-    }];
-  });
+/** Uma foto do arquivo; null se faltar o essencial ou a imagem não for JPEG, PNG ou WebP. */
+function parsePhoto(p: unknown): PhotosFileItem | null {
+  if (!p || typeof p !== 'object') return null;
+  const o = p as Record<string, unknown>;
+  if (typeof o.id !== 'string' || !o.id || !isDate(o.date) || typeof o.data !== 'string' || !/^data:image\/(jpeg|png|webp);base64,/.test(o.data)) return null;
+  return {
+    id: o.id, date: o.date, pose: POSES.has(o.pose as PhotoPose) ? (o.pose as PhotoPose) : 'outra',
+    createdAt: typeof o.createdAt === 'string' ? o.createdAt : `${o.date}T12:00:00.000Z`,
+    w: typeof o.w === 'number' ? o.w : 0, h: typeof o.h === 'number' ? o.h : 0, data: o.data
+  };
+}
+
+const FILE_END = ']}';
+
+/**
+ * O arquivo de cópia, em partes. É um JSON comum (as versões antigas leem), mas com uma foto por
+ * linha: assim ele é gravado e lido foto a foto, sem juntar tudo na memória.
+ */
+export async function* photosFileParts(items: AsyncIterable<PhotosFileItem>, exportedAt: string): AsyncGenerator<string> {
+  const header: Omit<PhotosFile, 'photos'> = { type: PHOTOS_FILE_TYPE, version: 1, exportedAt };
+  yield `${JSON.stringify(header).slice(0, -1)},"photos":[\n`;
+  let first = true;
+  for await (const item of items) {
+    yield `${first ? '' : ',\n'}${JSON.stringify(item)}`;
+    first = false;
+  }
+  yield `\n${FILE_END}\n`;
+}
+
+async function* linesOf(chunks: AsyncIterable<string>): AsyncGenerator<string> {
+  let rest = '';
+  for await (const chunk of chunks) {
+    const lines = (rest + chunk).split('\n');
+    rest = lines.pop()!;
+    yield* lines;
+  }
+  if (rest) yield rest;
+}
+
+/**
+ * Lê o arquivo de cópia entregando uma foto por vez; fotos inválidas são puladas. Devolve null se
+ * não for uma cópia das fotos; senão, se ela está inteira. Aceita também o formato de uma linha só
+ * (até a 3.43).
+ */
+export async function readPhotosFile(chunks: AsyncIterable<string>, onPhoto: (p: PhotosFileItem) => Promise<void>): Promise<{ complete: boolean } | null> {
+  let started = false;
+  let complete = false;
+  for await (const line of linesOf(chunks)) {
+    if (!started) {
+      started = true;
+      const header = line.endsWith('"photos":[') ? `${line}${FILE_END}` : line;
+      let v: { type?: unknown; photos?: unknown } | null;
+      try { v = JSON.parse(header) as typeof v; } catch { return null; }
+      if (v?.type !== PHOTOS_FILE_TYPE || !Array.isArray(v.photos)) return null;
+      if (header !== line) continue;
+      for (const p of v.photos) { const photo = parsePhoto(p); if (photo) await onPhoto(photo); }
+      return { complete: true };
+    }
+    if (line.trim() === FILE_END) { complete = true; break; }
+    let item: unknown;
+    try { item = JSON.parse(line.replace(/,\s*$/, '')); } catch { continue; }
+    const photo = parsePhoto(item);
+    if (photo) await onPhoto(photo);
+  }
+  return started ? { complete } : null;
 }
 
 export const photosFileName = (today: DateKey) => `treino-fotos-${today}.json`;

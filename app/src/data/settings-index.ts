@@ -74,6 +74,7 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
   { label: 'Restaurar backup', where: 'Perfil › Dados e backup', anchor: 'backup', keywords: 'importar recuperar celular novo' },
   { label: 'Proteger o backup com senha', where: 'Perfil › Dados e backup', anchor: 'backup', keywords: 'senha segurança' },
   { label: 'Backup automático', where: 'Perfil › Dados e backup', anchor: 'backup', keywords: 'automático downloads' },
+  { label: 'Senha no backup automático', where: 'Perfil › Dados e backup', anchor: 'backup', keywords: 'proteger cópia automática downloads privacidade' },
   { label: 'Exportar o histórico em planilha (CSV)', where: 'Perfil › Dados e backup', anchor: 'backup', keywords: 'excel planilha csv' },
   { label: 'Importar treinos do Strong ou do Hevy', where: 'Perfil › Dados e backup', anchor: 'backup', keywords: 'importar outro app strong hevy csv histórico trocar' },
   // Sobre

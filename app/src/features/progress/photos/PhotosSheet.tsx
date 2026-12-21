@@ -1,12 +1,14 @@
 import { useRef, useState } from 'react';
 import { updateSettings } from '../../../domain/actions';
 import { toDateKey } from '../../../domain/dates';
-import { parsePhotosFile, PHOTO_POSES, PHOTO_REMINDER_WEEKS, photosByMonth, photosFileName, PHOTOS_FILE_TYPE, type PhotoPose, type PhotosFile } from '../../../domain/photos';
-import { saveBackupFile } from '../../../platform/backup-file';
+import { PHOTO_POSES, PHOTO_REMINDER_WEEKS, photosByMonth, photosFileName, photosFileParts, readPhotosFile, type PhotoPose } from '../../../domain/photos';
+import { saveLargeFile, textChunks } from '../../../platform/backup-file';
+import { useErrorLog } from '../../../platform/error-log';
 import { blobToDataUrl, dataUrlToBlob } from '../../../platform/image';
 import { usePhotos, type StoredPhoto } from '../../../storage/photos';
 import { useAppStore } from '../../../store';
 import { Sheet } from '../../../ui/Sheet';
+import { plural } from '../../../ui/format';
 import { CompareView } from './CompareView';
 import { PhotoViewer } from './PhotoViewer';
 import { Thumb } from './PhotosCard';
@@ -19,6 +21,10 @@ export function PhotosSheet({ open, onClose }: { open: boolean; onClose: () => v
   const [pose, setPose] = useState<PhotoPose>('frente');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  /** O que está sendo feito, na cópia e na restauração (podem demorar com muitas fotos). */
+  const [progress, setProgress] = useState('');
+  /** A última mensagem fala de algo que faltou ou falhou. */
+  const [incomplete, setIncomplete] = useState(false);
   const [viewing, setViewing] = useState<StoredPhoto | null>(null);
   const [comparing, setComparing] = useState(false);
   const camera = useRef<HTMLInputElement>(null);
@@ -29,11 +35,13 @@ export function PhotosSheet({ open, onClose }: { open: boolean; onClose: () => v
     if (!files?.length) return;
     setBusy(true);
     setMessage('');
+    setIncomplete(false);
     try {
       // da galeria, a data é a do arquivo (a foto antiga entra no dia em que foi tirada)
       const n = await usePhotos.getState().add([...files], pose, f => (fromCamera ? toDateKey(new Date()) : toDateKey(new Date((f as File).lastModified || Date.now()))));
       setMessage(n === 1 ? 'Foto guardada.' : `${n} fotos guardadas.`);
     } catch {
+      setIncomplete(true);
       setMessage('Não foi possível ler essa foto. Tente outra.');
     } finally {
       setBusy(false);
@@ -43,20 +51,32 @@ export function PhotosSheet({ open, onClose }: { open: boolean; onClose: () => v
   const saveCopy = async () => {
     setBusy(true);
     setMessage('');
-    try {
+    setIncomplete(false);
+    let count = 0;
+    const total = photos.length;
+    async function* items() {
       const store = usePhotos.getState();
-      const items: PhotosFile['photos'] = [];
       for (const { thumb: _t, ...meta } of store.photos) {
         const full = await store.full(meta.id);
-        if (full) items.push({ ...meta, data: await blobToDataUrl(full) });
+        if (!full) continue;
+        setProgress(`Preparando a foto ${count + 1} de ${total}…`);
+        yield { ...meta, data: await blobToDataUrl(full) };
+        count++;
       }
-      const file: PhotosFile = { type: PHOTOS_FILE_TYPE, version: 1, exportedAt: new Date().toISOString(), photos: items };
-      const result = await saveBackupFile(photosFileName(toDateKey(new Date())), JSON.stringify(file));
-      if (result === 'saved') setMessage(`Cópia salva com ${items.length === 1 ? '1 foto' : `${items.length} fotos`}. Guarde o arquivo junto com o backup.`);
-    } catch {
-      setMessage('Não foi possível salvar a cópia.');
+    }
+    try {
+      const result = await saveLargeFile(photosFileName(toDateKey(new Date())), photosFileParts(items(), new Date().toISOString()));
+      if (result === 'saved') {
+        setIncomplete(count < total);
+        setMessage(`Cópia salva com ${plural(count, 'foto', 'fotos')}${count < total ? ` de ${total}: não deu para ler as outras` : ''}. Guarde o arquivo junto com o backup.`);
+      }
+    } catch (e) {
+      useErrorLog.getState().report(e, 'Cópia das fotos');
+      setIncomplete(true);
+      setMessage('Não foi possível salvar a cópia. Confira se o celular tem espaço livre e tente de novo.');
     } finally {
       setBusy(false);
+      setProgress('');
     }
   };
 
@@ -64,17 +84,28 @@ export function PhotosSheet({ open, onClose }: { open: boolean; onClose: () => v
     if (!file) return;
     setBusy(true);
     setMessage('');
+    setIncomplete(false);
+    let read = 0, added = 0;
+    const summary = () => {
+      const skipped = read - added;
+      return `${added === 1 ? '1 foto restaurada' : `${added} fotos restauradas`}${skipped ? ` (${skipped} já estava${skipped === 1 ? '' : 'm'} aqui)` : ''}.`;
+    };
     try {
-      const items = parsePhotosFile(await file.text());
-      if (!items) { setMessage('Esse arquivo não é uma cópia das fotos do app.'); return; }
-      let added = 0;
-      for (const { data, ...meta } of items) if (await usePhotos.getState().importOne(meta, await dataUrlToBlob(data))) added++;
-      const skipped = items.length - added;
-      setMessage(`${added === 1 ? '1 foto restaurada' : `${added} fotos restauradas`}${skipped ? ` (${skipped} já estava${skipped === 1 ? '' : 'm'} aqui)` : ''}.`);
-    } catch {
-      setMessage('Não foi possível ler esse arquivo.');
+      const result = await readPhotosFile(textChunks(file), async ({ data, ...meta }) => {
+        setProgress(`Restaurando a foto ${read + 1}…`);
+        if (await usePhotos.getState().importOne(meta, await dataUrlToBlob(data))) added++;
+        read++;
+      });
+      setIncomplete(!result?.complete);
+      if (!result) setMessage('Esse arquivo não é uma cópia das fotos do app.');
+      else setMessage(`${summary()}${result.complete ? '' : ' O arquivo está incompleto: pode faltar alguma foto.'}`);
+    } catch (e) {
+      useErrorLog.getState().report(e, 'Restaurar fotos');
+      setIncomplete(true);
+      setMessage(`Não foi possível ler o arquivo até o fim.${read ? ` ${summary()}` : ''}`);
     } finally {
       setBusy(false);
+      setProgress('');
     }
   };
 
@@ -98,8 +129,8 @@ export function PhotosSheet({ open, onClose }: { open: boolean; onClose: () => v
           onChange={e => { void add(e.target.files, true); e.target.value = ''; }} />
         <input ref={gallery} type="file" accept="image/*" multiple hidden aria-label="Escolher fotos de progresso"
           onChange={e => { void add(e.target.files, false); e.target.value = ''; }} />
-        {busy && <p role="status" className="text-sm text-muted">Guardando…</p>}
-        {!busy && message && <p role="status" className="text-sm font-semibold text-success">{message}</p>}
+        {busy && <p role="status" className="text-sm text-muted">{progress || 'Guardando…'}</p>}
+        {!busy && message && <p role="status" className={`text-sm font-semibold ${incomplete ? 'text-warning' : 'text-success'}`}>{message}</p>}
 
         {photos.length >= 2 && (
           <button type="button" onClick={() => setComparing(true)} className="h-12 w-full rounded-xl border border-primary font-bold text-info">Comparar duas fotos</button>

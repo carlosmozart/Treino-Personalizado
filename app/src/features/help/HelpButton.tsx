@@ -8,7 +8,7 @@ export function HelpTopicLink({ topic, children = 'Como funciona' }: { topic: st
   if (!t) return null;
   return (
     <button type="button" onClick={() => useUiStore.setState({ help: t.area, helpTopic: t.id })}
-      className="h-9 text-sm font-semibold text-info underline-offset-2 hover:underline">
+      className="h-11 text-sm font-semibold text-info underline-offset-2 hover:underline">
       {children}
     </button>
   );
@@ -19,7 +19,7 @@ export function HelpButton() {
   return (
     <button type="button" data-help="ajuda" aria-label="Ajuda: onde fica cada função"
       onClick={() => useUiStore.setState({ help: useUiStore.getState().tab })}
-      className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-base font-black text-muted">
+      className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-2 text-base font-black text-muted">
       ?
     </button>
   );

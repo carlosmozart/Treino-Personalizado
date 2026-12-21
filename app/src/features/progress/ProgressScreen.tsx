@@ -148,7 +148,7 @@ function GroupsCard() {
           {balance.map(g => (
             <li key={g.group}>
               <button type="button" onClick={() => setLibraryGroup(g.group)} aria-label={`${g.group}: ${plural(g.sets, 'série', 'séries')}. Ver exercícios`}
-                className="grid min-h-9 w-full grid-cols-[8rem_1fr_2.5rem] items-center gap-2 text-left text-sm">
+                className="grid min-h-11 w-full grid-cols-[8rem_1fr_2.5rem] items-center gap-2 text-left text-sm">
                 <span className="font-semibold">{g.group}</span>
                 <span className="h-3 rounded-full bg-surface-2"><span className="block h-3 rounded-full bg-primary" style={{ width: `${(g.sets / max) * 100}%` }} /></span>
                 <span className="text-right text-muted">{g.sets}</span>
@@ -163,7 +163,7 @@ function GroupsCard() {
           <div className="mt-1 flex flex-wrap gap-2">
             {untrained.map(g => (
               <button key={g} type="button" onClick={() => setLibraryGroup(g)} aria-label={`${g}: sem treino. Ver exercícios`}
-                className="h-10 rounded-full border border-dashed border-line px-3 text-sm font-semibold text-muted">{g}</button>
+                className="h-11 rounded-full border border-dashed border-line px-3 text-sm font-semibold text-muted">{g}</button>
             ))}
           </div>
         </div>
@@ -429,10 +429,11 @@ function WeeklyVolume() {
       </p>
       <div className="mt-3 flex h-24 items-end gap-1.5" role="img"
         aria-label={`Volume das últimas 8 semanas: ${weeks.map(w => kg(w.volume)).join(', ')}`}>
-        {weeks.map(w => (
-          <div key={w.start} className="flex flex-1 flex-col items-center gap-1">
+        {/* uma data sim, outra não, até a semana atual: com 12 px, as oito não cabem lado a lado */}
+        {weeks.map((w, i) => (
+          <div key={w.start} className="flex w-0 flex-1 flex-col items-center gap-1">
             <span className={`w-full rounded-t ${w === current ? 'bg-primary' : 'bg-primary/40'}`} style={{ height: `${Math.max(2, (w.volume / max) * 80)}px` }} />
-            <span className="text-[10px] text-faint">{w.start.slice(8, 10)}/{w.start.slice(5, 7)}</span>
+            <span className="h-4 whitespace-nowrap text-xs text-faint">{i % 2 ? `${w.start.slice(8, 10)}/${w.start.slice(5, 7)}` : ''}</span>
           </div>
         ))}
       </div>

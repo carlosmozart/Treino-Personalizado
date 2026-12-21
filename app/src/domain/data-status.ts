@@ -24,7 +24,7 @@ export function dataStatus({ native, autoBackup, lastBackupAt, now }: DataStatus
     ? 'Neste celular, dentro do app. Nada vai para a internet.'
     : 'Neste navegador, neste aparelho. Nada vai para a internet; limpar os dados do site apaga tudo.';
   const copy = native && autoBackup
-    ? 'Cópia automática em Downloads/TreinoPersonalizado depois de cada treino ou pesagem.'
+    ? 'Cópia automática em Downloads/TreinoPersonalizado depois de cada treino, pesagem ou mudança no plano.'
     : native ? 'Cópia automática desligada.' : 'Sem cópia automática na versão web: faça backups de vez em quando.';
   if (!lastBackupAt) return { where, copy, backup: 'Você ainda não fez nenhum backup.', stale: true };
   const days = Math.round((fromDateKey(toDateKey(now)).getTime() - fromDateKey(toDateKey(new Date(lastBackupAt))).getTime()) / 86_400_000);
