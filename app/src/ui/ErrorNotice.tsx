@@ -14,7 +14,7 @@ export function ErrorNotice() {
     return (
       <div role="alert" className="fixed inset-x-0 bottom-36 z-50 mx-auto max-w-xl px-4">
         <p className="rounded-2xl border border-danger/60 bg-surface px-4 py-3 text-sm shadow-lg">
-          <strong>Não foi possível salvar no aparelho.</strong> Libere espaço e não feche o app; ele tenta de novo a cada mudança. ({saveError})
+          <strong>Não foi possível salvar no aparelho.</strong> Libere espaço e não feche o app; ele continua tentando sozinho. ({saveError})
         </p>
       </div>
     );

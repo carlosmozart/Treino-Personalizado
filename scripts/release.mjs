@@ -124,7 +124,7 @@ async function publish() {
   const sha = git('rev-parse', 'HEAD');
   run('Enviando para o GitHub', 'git push');
   const before = new Date(Date.now() - 5000).toISOString();
-  run('Disparando o APK', `gh workflow run ${WORKFLOW} --ref main -f app=novo -f publish=true`);
+  run('Disparando o APK', `gh workflow run ${WORKFLOW} --ref main -f publish=true`);
   let id;
   for (let i = 0; i < 12 && !id; i++) {
     await sleep(5000);

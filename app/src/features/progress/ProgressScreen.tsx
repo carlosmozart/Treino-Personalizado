@@ -148,7 +148,7 @@ function GroupsCard() {
           {balance.map(g => (
             <li key={g.group}>
               <button type="button" onClick={() => setLibraryGroup(g.group)} aria-label={`${g.group}: ${plural(g.sets, 'série', 'séries')}. Ver exercícios`}
-                className="grid min-h-9 w-full grid-cols-[6rem_1fr_2.5rem] items-center gap-2 text-left text-sm">
+                className="grid min-h-9 w-full grid-cols-[8rem_1fr_2.5rem] items-center gap-2 text-left text-sm">
                 <span className="font-semibold">{g.group}</span>
                 <span className="h-3 rounded-full bg-surface-2"><span className="block h-3 rounded-full bg-primary" style={{ width: `${(g.sets / max) * 100}%` }} /></span>
                 <span className="text-right text-muted">{g.sets}</span>

@@ -14,6 +14,9 @@ const SESSION_KEY = 'session';
 /** O que o aparelho lembra da nuvem (revisão, última sincronização, pendências). */
 const CLOUD_STATE_KEY = 'cloud-state';
 
+/** Os dados que o app não conseguiu abrir, guardados antes de restaurar um backup por cima. */
+const UNREADABLE_KEY = 'unreadable';
+
 export interface LegacySnapshot {
   takenAt: string;
   raw: Record<string, string>;
@@ -28,6 +31,18 @@ export async function loadAppData(db: IDBDatabase): Promise<AppData | null> {
   if (!data) return null;
   if (data.schemaVersion !== SCHEMA_VERSION) throw new Error(`Versão de dados desconhecida: ${String(data.schemaVersion)}`);
   return normalizeAppData(data, new Date());
+}
+
+/** O que está gravado, sem conferir nada: para salvar uma cópia quando os dados não abrem. */
+export async function loadRaw(db: IDBDatabase): Promise<{ data: unknown; session: unknown }> {
+  return { data: await idbGet(db, STORE, DATA_KEY), session: await idbGet(db, STORE, SESSION_KEY) };
+}
+
+/** Troca dados que não abrem pelos de um backup; os antigos continuam no aparelho, à parte. */
+export async function replaceUnreadable(db: IDBDatabase, data: AppData): Promise<void> {
+  const old = await loadRaw(db);
+  if (old.data !== undefined) await idbPut(db, STORE, UNREADABLE_KEY, old);
+  await saveAppData(db, data);
 }
 
 export function saveAppData(db: IDBDatabase, data: AppData): Promise<void> {

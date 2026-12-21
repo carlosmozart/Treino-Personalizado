@@ -104,3 +104,43 @@ test('cada mudança avisa a sincronização; dados vindos da nuvem são gravados
   await store.getState().flush();
   expect((await savedData(idb))!.water['2026-10-05']).toBe(900);
 });
+
+test('concluir com a gravação falhando não perde o treino, nem começando outro em seguida', async () => {
+  const { deps, idb, setClock } = await setup();
+  const saveData = deps.repo.saveData;
+  const store = createAppStore(deps);
+  await store.getState().init();
+  store.getState().startWorkout('p1', 'SEG');
+  store.getState().updateSession(s => completeExercise(completeExercise(s, 0), 1));
+  await store.getState().flush();
+  const id = store.getState().session!.id;
+
+  deps.repo.saveData = () => Promise.reject(new Error('QuotaExceededError'));
+  setClock(new Date(MONDAY.getTime() + 45 * 60000));
+  expect(store.getState().finishWorkout()).toBe('saved');
+  await store.getState().flush();
+  // fechar o app agora: o histórico não foi salvo, mas o treino continua guardado
+  expect((await savedData(idb))!.workouts).toHaveLength(0);
+  expect((await deps.repo.loadSession())?.id).toBe(id);
+  store.getState().startWorkout('p1', 'SEG');
+  await store.getState().flush();
+  expect((await deps.repo.loadSession())?.id).toBe(id);
+  expect(store.getState().saveError).toBe('QuotaExceededError');
+
+  // o espaço voltou: grava o histórico, depois troca a sessão, e o aviso some
+  deps.repo.saveData = saveData;
+  await store.getState().flush();
+  expect((await savedData(idb))!.workouts.map(w => w.id)).toEqual([id]);
+  expect((await deps.repo.loadSession())?.id).toBe(store.getState().session!.id);
+  expect(store.getState().saveError).toBeNull();
+});
+
+test('depois de uma falha ao abrir, tentar de novo abre os dados', async () => {
+  const { deps } = await setup();
+  let tries = 0;
+  const store = createAppStore({ ...deps, load: () => { if (++tries === 1) throw new Error('banco ocupado'); return deps.load(); } });
+  await store.getState().init();
+  expect(store.getState()).toMatchObject({ status: 'error', error: 'banco ocupado' });
+  await store.getState().init();
+  expect(store.getState()).toMatchObject({ status: 'ready', error: null });
+});

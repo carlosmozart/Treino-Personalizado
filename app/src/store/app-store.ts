@@ -33,6 +33,7 @@ export interface AppState {
   /** Recompensas ainda não mostradas, em ordem. */
   events: RewardEvent[];
 
+  /** Abre os dados. Depois de uma falha, chamar de novo tenta outra vez. */
   init(): Promise<void>;
   /** Aplica uma ação pura do domínio aos dados. */
   run(action: (data: AppData, now: Date) => actions.ActionResult): void;
@@ -63,8 +64,22 @@ export function createAppStore(deps: AppStoreDeps) {
 
   const store = create<AppState>()((set, get) => {
     const onError = (error: unknown) => set({ saveError: message(error) });
-    dataPersister = createPersister(value => deps.repo.saveData(value).then(() => { if (get().saveError) set({ saveError: null }); }), { delay: deps.saveDelay ?? 250, onError });
-    sessionPersister = createPersister(value => deps.repo.saveSession(value), { delay: deps.saveDelay ?? 250, onError });
+    // o aviso só some quando nem os dados nem o treino em andamento têm falha pendente
+    const onSaved = () => { if (get().saveError && !dataPersister.failure && !sessionPersister.failure) set({ saveError: null }); };
+    const options = { delay: deps.saveDelay ?? 250, onError, onSaved };
+    /** Há um treino concluído que ainda pode não estar no histórico gravado. */
+    let finishedUnsaved = false;
+    dataPersister = createPersister(value => deps.repo.saveData(value), options);
+    sessionPersister = createPersister(async value => {
+      // a sessão gravada é a única cópia do treino concluído até o histórico ser salvo: só depois
+      // disso ela pode ser apagada (ou dar lugar a outro treino)
+      if (finishedUnsaved) {
+        await dataPersister.flush();
+        if (dataPersister.failure) throw dataPersister.failure.error;
+        finishedUnsaved = false;
+      }
+      await deps.repo.saveSession(value);
+    }, options);
 
     function commit(data: AppData, events: RewardEvent[]) {
       set(state => ({ data, events: events.length ? [...state.events, ...events] : state.events }));
@@ -83,6 +98,7 @@ export function createAppStore(deps: AppStoreDeps) {
 
       init() {
         initializing ??= (async () => {
+          if (get().status === 'error') set({ status: 'loading', error: null });
           try {
             const result = await deps.load();
             const session = await deps.repo.loadSession();
@@ -97,6 +113,8 @@ export function createAppStore(deps: AppStoreDeps) {
             set({ status: 'error', error: message(error) });
           }
         })();
+        // a tela de erro pode tentar de novo
+        void initializing.then(() => { if (get().status === 'error') initializing = null; });
         return initializing;
       },
 
@@ -169,6 +187,7 @@ export function createAppStore(deps: AppStoreDeps) {
         if (result.kind === 'empty') return 'empty';
         const unlocked = unlockAchievements(result.data, t);
         commit(unlocked.data, [...result.events, ...unlocked.events]);
+        finishedUnsaved = true;
         set({ session: null });
         sessionPersister.schedule(null);
         return 'saved';

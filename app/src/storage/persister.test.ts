@@ -42,3 +42,37 @@ test('erro na gravação é avisado e não trava as próximas', async () => {
   expect(errors).toHaveLength(1);
   expect(writes).toEqual([2]);
 });
+
+test('o que falhou continua pendente e é gravado sozinho depois, sem outra mudança', async () => {
+  vi.useFakeTimers();
+  let broken = true;
+  let saved = 0;
+  const writes: number[] = [];
+  const p = createPersister<number>(async v => { if (broken) throw new Error('sem espaço'); writes.push(v); }, { delay: 10, retryDelay: 100, onSaved: () => { saved++; } });
+  p.schedule(1);
+  await vi.advanceTimersByTimeAsync(10);
+  expect(p.pending).toBe(true);
+  expect(p.failure?.error).toBeInstanceOf(Error);
+  await vi.advanceTimersByTimeAsync(100); // segunda falha: a próxima espera dobra
+  broken = false;
+  await vi.advanceTimersByTimeAsync(199);
+  expect(writes).toEqual([]);
+  await vi.advanceTimersByTimeAsync(1);
+  expect(writes).toEqual([1]);
+  expect([p.pending, p.failure, saved]).toEqual([false, null, 1]);
+  vi.useRealTimers();
+});
+
+test('uma versão mais nova que chega durante a falha não é trocada pela antiga', async () => {
+  let fail!: () => void;
+  const writes: number[] = [];
+  const p = createPersister<number>(async v => { if (v === 1) await new Promise<void>((_, no) => { fail = () => no(new Error('caiu')); }); writes.push(v); }, { delay: 10_000 });
+  p.schedule(1);
+  const first = p.flush();
+  await Promise.resolve();
+  p.schedule(2);
+  fail();
+  await first;
+  await p.flush();
+  expect(writes).toEqual([2]);
+});

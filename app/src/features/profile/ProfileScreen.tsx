@@ -62,7 +62,7 @@ export function ProfileScreen() {
               onChange={n => set(p.weightGoal ? { weightGoal: { ...p.weightGoal, targetWeight: n } } : { targetWeightKg: n > 0 ? n : null })} />
           </Field>
           <div className="text-sm font-semibold text-muted">Peso atual
-            <div className="flex h-12 items-center justify-between gap-2 text-ink">
+            <div className="flex min-h-12 flex-wrap items-center justify-between gap-2 text-ink">
               <span className="text-base">{h.weightKg ? `${formatNumber(h.weightKg)} kg` : '—'}</span>
               <button type="button" onClick={() => setWeighing(true)} aria-label="Registrar peso" className="h-10 shrink-0 rounded-xl bg-surface-2 px-3 text-sm font-bold">+ Registrar</button>
             </div>

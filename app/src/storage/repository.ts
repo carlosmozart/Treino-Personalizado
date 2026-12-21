@@ -1,7 +1,8 @@
-// Acesso ao banco do app novo usado pela store, com a conexão aberta uma vez só.
+// Acesso ao banco do app novo usado pela store, com a conexão reaproveitada (e refeita se cair).
 import type { AppData } from '../domain/model';
 import type { ActiveSession } from '../domain/session';
 import { loadCloudState, loadSession, openAppDb, saveAppData, saveCloudState, saveSession } from './app-db';
+import { idbConnection } from './idb';
 import type { CloudState } from '../sync/controller';
 
 export interface Repository {
@@ -14,16 +15,12 @@ export interface Repository {
 
 /** O banco só é aberto no primeiro uso (importar o módulo não toca no IndexedDB). */
 export function idbRepository(factory?: IDBFactory): Repository {
-  let db: Promise<IDBDatabase> | null = null;
-  const open = () => (db ??= openAppDb(factory ?? indexedDB).then(conn => {
-    conn.onversionchange = () => { conn.close(); db = null; };
-    return conn;
-  }));
+  const run = idbConnection(() => openAppDb(factory ?? indexedDB));
   return {
-    saveData: async data => saveAppData(await open(), data),
-    loadSession: async () => (await loadSession(await open())) ?? null,
-    saveSession: async session => saveSession(await open(), session),
-    loadCloudState: async () => loadCloudState(await open()),
-    saveCloudState: async state => saveCloudState(await open(), state)
+    saveData: data => run(db => saveAppData(db, data)),
+    loadSession: async () => (await run(loadSession)) ?? null,
+    saveSession: session => run(db => saveSession(db, session)),
+    loadCloudState: () => run(loadCloudState),
+    saveCloudState: state => run(db => saveCloudState(db, state))
   };
 }

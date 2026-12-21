@@ -9,6 +9,43 @@ export function openDb(name: string, version: number, upgrade: (db: IDBDatabase)
   });
 }
 
+/** Executa uma operação no banco, com a conexão reaproveitada entre as chamadas. */
+export type IdbRunner = <T>(work: (db: IDBDatabase) => Promise<T>) => Promise<T>;
+
+/**
+ * Conexão aberta no primeiro uso (criar não toca no IndexedDB) e refeita quando se perde: se a
+ * abertura falha ou o sistema fecha o banco, a próxima operação abre de novo.
+ */
+export function idbConnection(openConnection: () => Promise<IDBDatabase>): IdbRunner {
+  let current: Promise<IDBDatabase> | null = null;
+  const connect = () => {
+    if (current) return current;
+    const opening: Promise<IDBDatabase> = openConnection().then(db => {
+      const forget = () => { if (current === opening) current = null; };
+      db.onversionchange = () => { db.close(); forget(); };
+      db.onclose = forget;
+      return db;
+    });
+    current = opening;
+    opening.catch(() => { if (current === opening) current = null; });
+    return opening;
+  };
+  return async work => {
+    const used = connect();
+    const db = await used;
+    try {
+      return await work(db);
+    } catch (error) {
+      // a conexão pode ter sido a causa: a próxima operação usa outra
+      if (current === used) current = null;
+      db.close();
+      // fechada antes de começar: nada foi gravado, dá para repetir já
+      if ((error as { name?: string } | null)?.name === 'InvalidStateError') return work(await connect());
+      throw error;
+    }
+  };
+}
+
 export function idbGet<T>(db: IDBDatabase, store: string, key: IDBValidKey): Promise<T | undefined> {
   return new Promise((resolve, reject) => {
     const request = db.transaction(store, 'readonly').objectStore(store).get(key);
