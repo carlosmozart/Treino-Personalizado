@@ -56,8 +56,12 @@ aparecem uma vez depois de cada atualização e ficam em **Perfil → Sobre → 
 
 ## Desenvolvimento
 
+O plano de evolução para Android está na [fila de migração gradual para Kotlin](docs/dev/migracao-kotlin/README.md).
+Ela relaciona os achados da [auditoria 3.43.0](docs/auditoria-3.43.0/README.md) às correções,
+aos testes de aceitação e à transição para Room e Compose. O APK continua recebendo atualizações pelo GitHub.
+
 O app fica na pasta [`app/`](app/): React 19, TypeScript, Tailwind 4 e Zustand, com Capacitor para
-o Android. Requer Node.js 22 ou mais novo.
+o Android. A auditoria validou Node.js 24.22.3 e JDK 21. O Node.js 22.11 ficou abaixo dos requisitos de dependências.
 
 ```bash
 npm --prefix app ci
@@ -69,7 +73,7 @@ Testes de navegador (sobre o build de produção) e capturas de tela deste READM
 
 ```bash
 npm --prefix app run build
-npx --prefix app playwright test
+npm --prefix app run test:e2e
 npm --prefix app run screenshots   # regrava docs/screenshots/ com dados fictícios
 ```
 

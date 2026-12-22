@@ -1,5 +1,8 @@
 # Modelo de dados por treino e migração (P3)
 
+Esta nota registra a conversão da versão 2.x para a 3.x. A passagem do IndexedDB para Room está
+no [plano de dados e recuperação](migracao-kotlin/dados.md), incluindo a atualização de quem pular versões.
+
 Nota de projeto (TODO P3/P9). Descreve o formato do app novo (`app/`) e como os dados do app
 atual são convertidos sem perda. O código fica em `app/src/domain/model.ts`,
 `app/src/domain/legacy/` e `app/src/storage/`.

@@ -1,5 +1,8 @@
 # Progressão automática de carga (M10–M12)
 
+Esta nota descreve as regras originais. Consultar os [casos de regressão e critérios para o motor Kotlin](migracao-kotlin/motor.md)
+antes de alterar a implementação. As correções planejadas ainda precisam ser validadas.
+
 Nota de projeto escrita antes do código (prática P9). A regra mora em
 `app/src/domain/progression.ts`, é uma função pura e nada é gravado: a sugestão é recalculada a
 partir do histórico toda vez que um treino começa.
