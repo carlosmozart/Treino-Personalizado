@@ -1,6 +1,11 @@
 Bloco de Notas — Treino Personalizado (Melhorias)
 Organizado a partir da análise de 13/09/2026. Itens marcados com prioridade.
 
+Plano vigente para Android (22/12/2026) — docs/dev/migracao-kotlin/README.md
+Registrar o andamento de KT01 a KT21 na fila desse documento. Começar por KT01, conclusão de treino sem perda do rascunho.
+As decisões antigas de H e J ficam como histórico. O destino agora é Kotlin, Room e Jetpack Compose em etapas.
+O atualizador do GitHub continua até a entrada na Play Store. A auditoria está em docs/auditoria-3.43.0/README.md.
+
 A. Testes e Qualidade
 #	Sugestão	Prioridade
 A1	✅ Testes unitários para funções puras: datas, sessões, parser, MET, dias de descanso e sequência	Alta
@@ -85,8 +90,8 @@ L11	✅ Histórico de peso com média móvel de até 7 registros, linha tracejad
 L10	✅ Meta de peso com início e data próprios; reinício confirmado preserva histórico, alteração do alvo inicia novo ciclo e backups antigos continuam compatíveis	Média
 L9	✅ Meta com checkpoints de 25%, 50%, 75% e 100%, incentivo contextual e progresso acessível; histórico mostra variação do período	Média
 L8	✅ Validar números antes de salvar cadastro/perfil: altura e pesos positivos, gordura entre 0 e 100%; erro visível e preservação do perfil/histórico em caso de entrada inválida	Alta
-J. Decisão Tecnológica: Composer vs Kotlin
-Resposta curta: continue com Capacitor. Kotlin puro não compensa para este projeto.
+J. Comparação histórica entre Capacitor e Kotlin
+Decisão da época, substituída pelo plano gradual em docs/dev/migracao-kotlin/README.md.
 
 Comparação
 Critério	Capacitor	Kotlin Nativo

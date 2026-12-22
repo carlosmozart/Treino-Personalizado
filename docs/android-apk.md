@@ -1,8 +1,31 @@
 # Gerar o APK Android
 
+## Versão 3.x e migração gradual
+
+**Na 3.43.0, os atalhos de build da raiz ainda copiam o app 2.x.** Até concluir
+[KT02](dev/migracao-kotlin/android.md#kt02--um-build-da-versão-certa), usar estes fluxos em GitHub Actions.
+
+- Para instalar em paralelo, o workflow [APK de teste do app novo](../.github/workflows/android-app-novo-apk.yml)
+  gera um artefato com sufixo `.novo` e dados separados. Não valida atualização sobre a instalação principal.
+- Para o mesmo pacote, escolher **app = novo** em [Android release APK](../.github/workflows/android-release-apk.yml).
+  A opção padrão `atual` seleciona o legado. Em um ensaio, desmarcar **Publicar como Release**.
+  A publicação efetiva continua usando o GitHub e o atualizador do APK.
+- Preservar `com.treinopersonalizado.app`, assinatura compatível e um código de versão crescente.
+  O projeto `android/` já existe. A [transição para a Play Store](dev/migracao-kotlin/android.md#kt21--passagem-do-github-para-a-play-store)
+  tem critérios próprios e ocorre apenas quando esse canal for adotado.
+
 O projeto usa [Capacitor](https://capacitorjs.com/docs), que põe o app compilado de `app/dist`
 dentro de um aplicativo Android. Os dados de treino ficam no aparelho; não há servidor nem conta
 obrigatória.
+
+## Referência histórica da versão 2.x
+
+Os procedimentos a seguir, até a seção de atualização pelo GitHub, descrevem o empacotamento antigo.
+Não os executar para gerar a versão 3.x.
+
+O projeto usa [Capacitor](https://capacitorjs.com/docs), que empacota os mesmos arquivos HTML,
+CSS e JavaScript do PWA dentro de um aplicativo Android. Os dados de treino continuam locais no
+aparelho; não há servidor nem conta obrigatória.
 
 ## Pré-requisitos
 
@@ -83,19 +106,21 @@ reconhecida como atualização da anterior.
 
 ## Atualização dentro do app
 
-O APK verifica, no máximo uma vez por dia e também pelo botão "Procurar atualização" em Perfil › Sobre,
-a release mais recente de `carlosmozart/Treino-Personalizado` na API pública do GitHub. Se a tag
-(`vX.Y.Z`) for maior que a versão instalada, o app oferece a atualização:
+Na 3.43.0, o APK consulta a última release do GitHub ao abrir e ao voltar para a tela,
+com [intervalo automático de dois minutos](../app/src/domain/app-update.ts). Também é possível
+usar **Perfil → Sobre → Procurar atualização**. Quando a versão publicada é mais recente
+que `__APP_VERSION__`, o aplicativo oferece a atualização.
 
-1. `AppUpdatePlugin` (Java) baixa o `.apk` só de `github.com/carlosmozart/Treino-Personalizado/releases/download/`.
+1. `AppUpdatePlugin` (Java) baixa o APK da release do repositório. Se o link falhar, o app pode tentar o mesmo arquivo pela API do GitHub.
 2. O SHA-256 é obrigatório: vem do campo `digest` do asset ou da linha `SHA-256: <hex>` nas notas
    da release. Sem hash ou com hash diferente, nada é instalado.
 3. O instalador do Android é aberto; na primeira vez ele pede a permissão "instalar apps desconhecidos".
    O Android também recusa um APK assinado com outra chave, então os dados do app são preservados.
 
-Esta é a única chamada de rede do app, e só existe no APK (a versão web não consulta nada).
+A versão web não consulta o GitHub em busca de atualizações do APK.
 
-O workflow **Android release APK**, disparado pelo script de lançamento, cria a tag `vX.Y.Z`, anexa o
-`.apk` e o `.apk.sha256` e usa a seção da versão do CHANGELOG como notas, com a linha `SHA-256:` no
-fim. Se a release já existir, o workflow falha em vez de sobrescrever. Releases marcadas como
+Para publicar uma atualização da 3.x, suba a versão (e a entrada do CHANGELOG) e rode o workflow
+**Android release APK** com **app = novo** e "Publicar como Release" marcado. Ele cria a tag `vX.Y.Z`, anexa o
+`.apk` e o `.apk.sha256` e usa a seção da versão do CHANGELOG como notas, com a linha `SHA-256:`
+no fim. Se a release já existir, o workflow falha em vez de sobrescrever. Releases marcadas como
 *pre-release* ou rascunho são ignoradas pelo app.

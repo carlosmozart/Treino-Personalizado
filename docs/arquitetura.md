@@ -1,7 +1,19 @@
 # Arquitetura e manutenção
 
+## Direção atual do Android
+
+Desde a 3.0 o app ativo está em [app/](../app/), com React, TypeScript, Zustand e Capacitor.
+O Android já usa Kotlin no Health Connect. O [plano de migração](dev/migracao-kotlin/README.md)
+define a ordem de entrada de Room, domínio Kotlin e Compose, com testes e recuperação por etapa.
+As instruções de build da raiz abaixo descrevem a versão 2.x. Para a 3.x, consultar o
+[guia Android](android-apk.md) antes de preparar qualquer pacote.
+
 O app roda inteiro no aparelho: não há servidor nem coleta automática de dados. O Android é a versão
 principal; a versão web sai do mesmo código e recebe o que vier de graça.
+
+## Arquitetura histórica da versão 2.x
+
+O projeto é uma aplicação web local, empacotada no Android com Capacitor. Não há servidor nem coleta automática de dados: o estado do usuário fica no armazenamento local do navegador/WebView e é transferido entre instalações por backup JSON.
 
 ## Onde fica cada coisa
 
