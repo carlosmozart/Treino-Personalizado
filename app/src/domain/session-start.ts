@@ -10,6 +10,7 @@ import { repRange, suggestProgression, type Progression } from './progression';
 import { rotationTitle } from './rotation';
 import { isDeloadDate, progressionWorkouts } from './deload';
 import { isCompound, warmupConfig, warmupRamp } from './warmup';
+import { loadStep } from './load-step';
 import { ownedLoads, snapStack } from './stack';
 import { type SessionSet, type SessionExercise, type ActiveSession } from './session-types';
 import { applyFinisher } from './finisher';
@@ -38,6 +39,9 @@ export function markToFailure(sets: SessionSet[], on: PlanExercise['toFailure'])
 export function initialSets(data: AppData, name: string, mode: ExerciseMode, plan: PlanTarget | null, date: DateKey): { sets: SessionSet[]; progression?: Progression } {
   if (mode === 'cardio') return { sets: [] };
   const key = normalizeExerciseName(name);
+  // Y63: o passo escolhido para o exercício vale em qualquer plano
+  const step = plan && loadStep(name, plan, data.settings);
+  if (plan && step) plan = { ...plan, increment: step };
   // M32: a carga sugerida vem dos treinos normais; na semana de deload, sem subir carga
   const last = lastSessionBefore(progressionWorkouts(data.workouts), key, date);
   const lastSets = last ? workSets(last.entry) : [];

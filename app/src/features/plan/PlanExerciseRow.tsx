@@ -6,10 +6,12 @@ import { useAppStore } from '../../store';
 import { Icon } from '../../ui/Icon';
 import { LockMark } from '../../ui/LockMark';
 import { NumberField } from '../../ui/NumberField';
-import { INCREMENTS, editRange, rangeFields, repRange, settleRange } from '../../domain/progression';
+import { editRange, rangeFields, repRange, settleRange } from '../../domain/progression';
 import { SwipeRow } from '../../ui/SwipeRow';
 import { formatClock, formatNumber } from '../../ui/format';
 import { RestSheet, restLabel } from '../../ui/RestSheet';
+import { LoadStepSheet } from '../../ui/LoadStepSheet';
+import { loadStep } from '../../domain/load-step';
 import { StackField } from './StackField';
 import { WendlerField } from './WendlerField';
 import { FINISHER_MAX, finisherSummary } from '../../domain/finisher';
@@ -54,6 +56,9 @@ export interface RowProps {
 export function ExerciseRow({ ex, open, first, last, swipe, superset, linkedToNext, onToggleSuperset, onSwipeRemove, onDuplicate, onToggle, onChange, onMove, onRemove, onRest, onAddAlt, onRemoveAlt, onSwap }: RowProps) {
   const [alt, setAlt] = useState('');
   const [restOpen, setRestOpen] = useState(false);
+  const [stepOpen, setStepOpen] = useState(false);
+  const settings = useAppStore(s => s.data?.settings);
+  const step = settings && loadStep(ex.name, ex, settings);
   const defaultRest = useAppStore(s => s.data?.settings.restSeconds ?? 90);
   // faixa de reps (M10): cada campo grava o seu número a cada tecla; inversão só se acerta ao sair do campo
   const settle = (side: 'min' | 'max') => { const patch = settleRange(ex, side); if (patch) onChange(patch); };
@@ -99,14 +104,10 @@ export function ExerciseRow({ ex, open, first, last, swipe, superset, linkedToNe
             {ex.mode === 'reps' && (
               <>
                 {field('Carga (kg)', ex.weight, weight => onChange({ weight }), true)}
-                <label className="text-xs font-semibold text-muted">Subir (kg)
-                  <select value={ex.increment || ''} onChange={e => onChange(e.target.value ? { increment: Number(e.target.value) } : { increment: 0 })} aria-label={`Quanto subir a carga de ${ex.name}`}
-                    className="mt-1 h-11 w-full rounded-xl border border-line bg-surface-2 px-2 text-base text-ink">
-                    {/* Auto: 1 kg abaixo de 20 kg e 2,5 kg a partir daí (incrementFor) */}
-                    <option value="">Auto</option>
-                    {INCREMENTS.map(n => <option key={n} value={n}>{formatNumber(n)}</option>)}
-                  </select>
-                </label>
+                <div className="text-xs font-semibold text-muted">Subir (kg)
+                  <button type="button" onClick={() => setStepOpen(true)} aria-label={`Quanto subir a carga de ${ex.name}: ${step ? `${formatNumber(step)} kg` : 'Auto'}. Mudar`}
+                    className="mt-1 h-11 w-full rounded-xl border border-line bg-surface-2 px-2 text-base font-normal tabular-nums text-ink">{step ? formatNumber(step) : 'Auto'}</button>
+                </div>
               </>
             )}
             <div className="text-xs font-semibold text-muted">Descanso
@@ -115,6 +116,7 @@ export function ExerciseRow({ ex, open, first, last, swipe, superset, linkedToNe
                 <Icon name="relogio" className="size-4 text-muted" />{ex.restSeconds === undefined ? formatClock(defaultRest) : ex.restSeconds === 0 ? 'Sem' : formatClock(ex.restSeconds)}
               </button>
             </div>
+            <LoadStepSheet open={stepOpen} onClose={() => setStepOpen(false)} name={ex.name} plan={ex} />
             <RestSheet open={restOpen} title={ex.name} seconds={ex.restSeconds} fallback={defaultRest} onClose={() => setRestOpen(false)} onSave={s => onRest(s)} />
           </div>
           <label className="mt-2 block text-xs font-semibold text-muted">Dica
@@ -143,7 +145,7 @@ export function ExerciseRow({ ex, open, first, last, swipe, superset, linkedToNe
             </div>
           )}
           {/* Y36: 5/3/1 pela carga máxima de treino */}
-          {ex.mode === 'reps' && <WendlerField ex={ex} onChange={onChange} />}
+          {ex.mode === 'reps' && <WendlerField ex={{ ...ex, increment: step ?? 0 }} onChange={onChange} />}
           {/* Y40, Y41 e Y42: back-off, séries até a falha e segurar cada repetição */}
           {ex.mode === 'reps' && !ex.tm && <SetSchemeFields ex={ex} onChange={onChange} />}
           <label className="flex min-h-11 items-center gap-3">

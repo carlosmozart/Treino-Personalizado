@@ -1,5 +1,6 @@
 // M23: compartilhar um plano por arquivo. Só as rotinas: nada de histórico, peso ou perfil.
 // O arquivo vem de outra pessoa, então a leitura confere tudo e recria os ids.
+import { MAX_STEP } from './load-step';
 import { DAY_KEYS, type DayKey } from './ai-plan';
 import type { DateKey } from './dates';
 import { MAX_ROTATION_SLOTS, REST_SLOT, type RotationSlot } from './rotation';
@@ -65,7 +66,8 @@ export function readPlanFile(text: string, today: DateKey, makeId: (prefix: stri
       if (typeof e.restSeconds === 'number') ex.restSeconds = Math.round(num(e.restSeconds, 15, 600, 90));
       if (typeof e.repMin === 'number') ex.repMin = Math.round(num(e.repMin, 1, 100, ex.reps));
       if (typeof e.repMax === 'number') ex.repMax = Math.round(num(e.repMax, 1, 100, ex.reps));
-      if (typeof e.increment === 'number') ex.increment = num(e.increment, 0.5, 10, 2.5);
+      // 0 = Auto: fica de fora
+      if (typeof e.increment === 'number' && e.increment > 0) ex.increment = num(e.increment, 0.1, MAX_STEP, 2.5);
       if (typeof e.superset === 'string' && e.superset) ex.superset = str(e.superset, 40);
       if (ex.mode === 'reps') {
         // Y41: a última, todas ou as escolhidas

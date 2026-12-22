@@ -81,6 +81,12 @@ test('relógio: ligar no Perfil, sono e passos no Início, treino gravado e bati
   // treino de 40 min: gravado no Health Connect e, com os batimentos, no histórico
   await page.getByRole('button', { name: 'Treino', exact: true }).click();
   await page.getByRole('button', { name: /^Começar / }).first().click();
+  // Y64: lembra de iniciar no relógio
+  const reminder = page.getByRole('region', { name: 'Lembrete do relógio' });
+  await expect(reminder).toContainText('Inicie o treino no relógio também');
+  await reminder.screenshot({ path: 'test-results/relogio-lembrete.png' });
+  await reminder.getByRole('button', { name: 'Já iniciei' }).click();
+  await expect(reminder).toHaveCount(0);
   const first = page.getByRole('article').first();
   await first.getByRole('button', { name: /^Opções de / }).click();
   await page.getByRole('button', { name: 'Marcar todas as séries' }).click();

@@ -33,7 +33,7 @@ export function WatchSettings() {
   useEffect(() => { void refresh(true); }, [refresh]);
   if (!healthConnectExists()) return null;
 
-  const enable = async (patch: { read?: boolean; write?: boolean }, kinds: HcKind[]) => {
+  const enable = async (patch: { read?: boolean; write?: boolean; remind?: boolean }, kinds: HcKind[]) => {
     const next = { ...watch, ...patch };
     run((d, t) => updateSettings(d, { watch: next }, t));
     setError('');
@@ -69,6 +69,9 @@ export function WatchSettings() {
         <>
           <Toggle label="Ler do relógio: batimentos dos treinos, sono e passos" checked={!!watch?.read}
             onChange={v => void enable({ read: v }, v ? [...READ_KINDS, 'history'] : [])} />
+          {watch?.read && (
+            <Toggle label="Lembrar de iniciar o treino no relógio também" checked={watch.remind ?? true} onChange={v => void enable({ remind: v }, [])} />
+          )}
           <Toggle label="Gravar os treinos no Health Connect" checked={!!watch?.write}
             onChange={v => void enable({ write: v }, v ? ['exercise-write'] : [])} />
           {missing.length > 0 && status === 'available' && (

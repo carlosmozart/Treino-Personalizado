@@ -57,7 +57,9 @@ progressão linear, as reps fixas do plano (o topo).
 ## Incremento
 
 `increment` do exercício; sem ele (**Auto**, `incrementFor`), **1 kg abaixo de 20 kg e 2,5 kg a
-partir daí**: um halter de 6 kg sobe para 7, não para 8,5. Opções no editor: Auto, 1, 1,25, 2,5 e 5 kg. A carga
+partir daí**: um halter de 6 kg sobe para 7, não para 8,5. Opções: Auto, 1, 1,25, 2,5, 5 e 10 kg ou outro
+valor digitado (até 50). O passo é do exercício (`settings.exerciseSteps`, `load-step.ts`, Y63): vale em
+todos os planos, vem antes do `increment` do plano e é o passo dos botões de carga do treino. A carga
 sugerida nunca fica abaixo de 0 e é arredondada para o incremento (deload) ou para 0,01 kg: com
 1,25 kg, 40 sobe para 41,25 (em décimos daria 41,3, carga que não se monta). O deload que chegaria
 a 0 kg (carga igual ou menor que um incremento) não acontece: mantém a carga e explica.

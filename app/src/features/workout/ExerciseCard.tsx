@@ -14,6 +14,8 @@ import { ExerciseIllustration, hasIllustration } from '../../ui/ExerciseIllustra
 import { markBigWeightJump, toggleFavorite, updateSettings } from '../../domain/actions';
 import { Sheet, SheetAction } from '../../ui/Sheet';
 import { RestSheet, restLabel } from '../../ui/RestSheet';
+import { LoadStepSheet } from '../../ui/LoadStepSheet';
+import { loadStep, stepButtons } from '../../domain/load-step';
 import { previousWorkSets, setTrends, TREND_ARROW, trendLabel, type SetTrend } from '../../domain/set-compare';
 import { bestsBefore, recordHint, recordLabel, trophiesFor } from '../../domain/set-records';
 import { swapInPlan } from '../../domain/plan-swap';
@@ -82,6 +84,7 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
   const [platesOpen, setPlatesOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [restOpen, setRestOpen] = useState(false);
+  const [stepOpen, setStepOpen] = useState(false);
   const [menuSet, setMenuSet] = useState<number | null>(null);
   // T17: descanso só de uma série
   const [restSet, setRestSet] = useState<number | null>(null);
@@ -113,6 +116,9 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
   const slotPlan = ex.fromPlan ?? session.planId;
   const planSlot = data?.plans[slotPlan]?.days[slotDay]?.exercises.find(p => p.id === ex.slotId);
   const canSavePlan = !!planSlot && !ex.swappedFrom;
+  // Y63: de quanto em quanto a carga deste exercício sobe (os botões seguem; Auto = os de sempre)
+  const stepPlan = canSavePlan ? planSlot : null;
+  const step = data ? loadStep(ex.name, stepPlan, data.settings) : undefined;
   // pergunta "Salvar no plano?" depois de mudar séries, aquecimento ou reps fora da faixa
   const [ask, setAsk] = useState<{ text: string; save: () => void } | null>(null);
   const [removing, setRemoving] = useState(false);
@@ -453,7 +459,7 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
                   {/* Y48: com os halteres da pessoa, de halter em halter */}
                   {ex.owned === 'halteres' ? (d > 0 ? 'Halter mais pesado' : 'Halter mais leve') : d > 0 ? '+1 pino' : '−1 pino'}
                 </button>
-              )) : ADJUSTS.map(d => (
+              )) : (step ? stepButtons(step) : ADJUSTS).map(d => (
                 <button key={d} type="button" onClick={() => { update(s => adjustWeights(s, index, d)); if (d >= 10) run(markBigWeightJump); }}
                   className="h-10 flex-1 rounded-lg bg-surface-2 text-sm font-bold text-muted active:bg-line">
                   {d > 0 ? '+' : '−'}{formatNumber(Math.abs(d))}
@@ -500,6 +506,7 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
           if (slot) run((d, now) => editPlan(d, slotPlan, p => removePlanExercise(p, slotDay, slot.id), now));
         }}><Icon name="lixo" />Do treino e do plano</SheetAction>
       </Sheet>
+      <LoadStepSheet open={stepOpen} onClose={() => setStepOpen(false)} name={ex.name} plan={stepPlan} />
       <RestSheet open={restOpen} title={ex.name} seconds={ex.restSeconds} fallback={defaultRest} toPlan={canSavePlan}
         onClose={() => setRestOpen(false)} onSave={saveRest} />
       <Sheet title={ex.name} open={menu} onClose={close}>
@@ -522,6 +529,9 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
             </SheetAction>
           )}
         </>}
+        {ex.mode !== 'cardio' && (
+          <SheetAction onClick={() => { close(); setStepOpen(true); }}><Icon name="mais" />Carga sobe de quanto em quanto: {step ? `${formatNumber(step)} kg` : 'Auto'}</SheetAction>
+        )}
         {ex.mode === 'reps' && isBarbell(ex.name) && (
           <SheetAction onClick={() => { close(); setPlatesOpen(true); }}><Icon name="treino" />Anilhas na barra</SheetAction>
         )}

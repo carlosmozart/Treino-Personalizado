@@ -49,7 +49,7 @@ export function reopenSession(data: AppData, w: Workout, now: Date): ActiveSessi
   const joined = [...new Set(exercises.filter(e => e.fromDay).map(e => joinKey(e.fromPlan ?? w.planId ?? '', e.fromDay!)))];
   return {
     id: w.id, date: w.date, startedAt: w.startedAt, planId: w.planId ?? '', dayKey: w.dayKey ?? dayKeyOf(now), dayName: w.dayName ?? 'Treino',
-    exercises, pausedMs: Math.max(0, now.getTime() - ended), lastActivityAt: now.toISOString(),
+    exercises, pausedMs: Math.max(0, now.getTime() - ended), lastActivityAt: now.toISOString(), watchReminded: true,
     ...(w.form ? { form: w.form } : {}), ...(w.light ? { light: w.light } : {}),
     // M48: os dias juntados continuam marcados (para não juntar de novo)
     ...(joined.length ? { joined } : {})

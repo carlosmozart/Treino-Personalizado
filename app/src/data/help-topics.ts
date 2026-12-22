@@ -260,8 +260,14 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'relogio', area: 'perfil', title: 'Relógio (Redmi Watch, Mi Band e outros)',
     where: 'Perfil › Treino › Relógio (Health Connect), só no app do Android',
-    what: 'O relógio grava no Health Connect do Android pelo app dele: no Mi Fitness (Redmi Watch, Mi Band), em Perfil › Health Connect, ligue o compartilhamento de batimentos, sono e passos. Com "Ler do relógio", o app mostra a média e a máxima dos batimentos de cada treino (no histórico e em Feito hoje), o sono da noite e os passos no Início, e já marca o Sono do check-in. Com "Gravar os treinos", cada treino terminado vira uma sessão de musculação no Health Connect (aparece no Google Fit, Samsung Health e outros). Se você grava a musculação no relógio, os batimentos vêm do horário que ele gravou. Corrida, caminhada, bicicleta e outras atividades gravadas no relógio aparecem no Início para registrar com um toque. Em Progresso › Estatísticas, o cartão Sono e passos mostra as últimas 4 semanas e compara o volume do treino depois de noites curtas e boas. Os batimentos chegam quando o relógio sincroniza com o celular, não ao vivo. Os dados ficam no aparelho.',
+    what: 'O relógio grava no Health Connect do Android pelo app dele: no Mi Fitness (Redmi Watch, Mi Band), em Perfil › Health Connect, ligue o compartilhamento de batimentos, sono e passos. Com "Ler do relógio", o app mostra a média e a máxima dos batimentos de cada treino (no histórico e em Feito hoje), o sono da noite e os passos no Início, e já marca o Sono do check-in. O app também lembra, no começo do treino, de iniciar no relógio (dá para desligar). Com "Gravar os treinos", cada treino terminado vira uma sessão de musculação no Health Connect (aparece no Google Fit, Samsung Health e outros). Se você grava a musculação no relógio, os batimentos vêm do horário que ele gravou. Corrida, caminhada, bicicleta e outras atividades gravadas no relógio aparecem no Início para registrar com um toque. Em Progresso › Estatísticas, o cartão Sono e passos mostra as últimas 4 semanas e compara o volume do treino depois de noites curtas e boas. Os batimentos chegam quando o relógio sincroniza com o celular, não ao vivo. Os dados ficam no aparelho.',
     keywords: 'smartwatch relógio xiaomi redmi watch mi band mi fitness health connect google fit samsung health batimentos frequência cardíaca sono passos'
+  },
+  {
+    id: 'passo-carga', area: 'treino', title: 'De quanto em quanto a carga sobe',
+    where: 'No treino: ⋯ do exercício › Carga sobe de quanto em quanto. No Plano: abra o exercício › Subir (kg)',
+    what: 'Cada máquina sobe de um jeito: escolha 1, 1,25, 2,5, 5 ou 10 kg, ou digite outro valor. Os botões de carga do treino passam a andar nesse passo, e a sugestão de subir a carga também. Vale para o exercício em todos os planos. Se a máquina tem pesos irregulares, informe a pilha dela no Plano.',
+    keywords: 'incremento máquina passo aumentar peso 2,5 5 kg polia placa'
   },
   {
     id: 'ajustes-treino', area: 'perfil', title: 'Ajustes do treino',

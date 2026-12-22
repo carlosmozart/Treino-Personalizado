@@ -22,6 +22,7 @@ import { WorkoutSettingsFields } from '../profile/SettingsSection';
 import { AddToWorkoutSheet } from './AddToWorkoutSheet';
 import { WeighInNotice } from './WeighInNotice';
 import { DailyFormNotice } from './DailyFormNotice';
+import { WatchNotice } from './WatchNotice';
 import { isDeloadDate } from '../../domain/deload';
 import { withoutWeekday } from '../../domain/text';
 
@@ -269,6 +270,7 @@ export function ActiveWorkout({ session }: { session: ActiveSession }) {
       <DayNote session={session} />
       <LeftoversNotice session={session} />
       <ProgressionNotice session={session} />
+      <WatchNotice session={session} />
       <WeighInNotice session={session} />
       <DailyFormNotice session={session} />
       {session.exercises.length === 0 && (

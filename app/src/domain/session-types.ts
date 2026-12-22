@@ -100,4 +100,6 @@ export interface ActiveSession {
   autoFinished?: true;
   /** M48: outros dias do plano juntados a este treino. */
   joined?: string[];
+  /** Y64: o lembrete de iniciar no relógio já foi respondido. */
+  watchReminded?: true;
 }

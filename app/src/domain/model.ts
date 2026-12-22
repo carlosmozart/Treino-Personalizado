@@ -107,7 +107,7 @@ export interface PlanExercise {
   /** Faixa de repetições para a progressão dupla (M10). Ausente = só `reps`. */
   repMin?: number;
   repMax?: number;
-  /** Quanto a carga sobe na progressão, em kg (M13). Ausente = 2,5. */
+  /** Quanto a carga sobe, em kg (M13). Ausente ou 0 = Auto. O valor de `settings.exerciseSteps` vem antes (Y63). */
   increment?: number;
   /**
    * M31: as repetições são por lado ("8 por lado" no afundo ou na remada unilateral). A faixa e a
@@ -408,13 +408,15 @@ export interface Settings {
    * Relógio pelo Health Connect (só no APK): `read` lê batimentos, sono e passos; `write` grava cada
    * treino terminado como sessão de musculação (M50). Desligado por padrão.
    */
-  watch?: { read?: boolean; write?: boolean } | undefined;
+  watch?: { read?: boolean; write?: boolean; /** Y64: lembrar de iniciar no relógio também. Ausente = sim, com `read`. */ remind?: boolean } | undefined;
   /** M22: anotar o esforço de cada série em RIR ou RPE. Ausente = não anotar. */
   effortScale?: 'rir' | 'rpe' | undefined;
   /** T7: peso das outras barras (feminina, W/EZ, hexagonal). Ausentes = 15, 10 e 25 kg. A olímpica é o `barWeight`. */
   barWeights?: Partial<Record<'feminina' | 'w' | 'hex', number>>;
   /** T7: a barra de cada exercício (chave: nome normalizado). Ausente = adivinhada pelo nome. */
   exerciseBars?: Record<string, 'olimpica' | 'feminina' | 'w' | 'hex'>;
+  /** Y63: de quanto em quanto a carga sobe, em kg, por exercício (chave normalizada). Ausente = Auto. */
+  exerciseSteps?: Record<string, number>;
   /** Progressão automática de carga (M10–M12). Ausente = ligada. */
   autoProgression?: boolean;
   /** De onde vêm carga e reps ao abrir o treino (M13): sugestão da progressão, última vez ou o plano. Ausente = pela autoProgression. */

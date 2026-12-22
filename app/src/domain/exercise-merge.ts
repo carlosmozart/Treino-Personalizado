@@ -69,8 +69,11 @@ export function mergeExercises(data: AppData, from: string, to: string, now: Dat
   const moved = [...(aliases[kTo] ?? []), ...(aliases[kFrom] ?? []), from.trim()];
   delete aliases[kFrom];
   aliases[kTo] = [...new Map(moved.map(a => [normalizeExerciseName(a), a.trim()])).values()].filter(a => normalizeExerciseName(a) !== kTo).slice(0, 10);
+  // Y63: o passo do antigo só vale se o novo não tiver o seu
+  const { [kFrom]: oldStep, ...steps } = s.exerciseSteps ?? {};
+  if (oldStep && !steps[kTo]) steps[kTo] = oldStep;
   draft.settings = {
-    ...s, aliases,
+    ...s, aliases, ...(s.exerciseSteps ? { exerciseSteps: steps } : {}),
     ...(favorites ? { favorites } : {}),
     ...(customExercises && customExercises.length !== s.customExercises?.length ? { customExercises } : {})
   };

@@ -6,7 +6,6 @@ import { sessionsOf, straightSets, workSets } from './workouts';
 import { normalizeExerciseName } from './text';
 
 export const DEFAULT_INCREMENT = 2.5;
-export const INCREMENTS = [1, 1.25, 2.5, 5] as const;
 /** Sessões seguidas na mesma carga, sem evoluir, que pedem deload. */
 const STALL_SESSIONS = 3;
 /** No máximo uma subida de carga por exercício a cada tantos dias (uma por semana). */
