@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { App } from './App';
 import { isNative } from './platform/platform';
-import { flushOnHide, repo, syncController, useAppStore } from './store';
+import { flushOnHide, repo, useAppStore } from './store';
 import { listenBack } from './store/ui-store';
 import { installGlobalErrorHandlers, useErrorLog } from './platform/error-log';
 import { startAutoBackup } from './platform/auto-backup';
@@ -56,7 +56,6 @@ void useAppStore.getState().init().then(() => {
   // o Android mantém o app na memória: voltar a ele não reinicia, então consulta também aqui
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void useUpdate.getState().check(false); });
   const starts: [string, () => void][] = [
-    ['Sincronização', () => syncController.start()],
     ['Lembretes de treino', startRemindersSync],
     ['Lembretes de dose', startDoseRemindersSync],
     ['Descanso na notificação', startRestNativeSync],

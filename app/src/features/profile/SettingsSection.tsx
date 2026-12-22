@@ -104,9 +104,6 @@ export function SettingsSection() {
         )}
       </Card>
       <BackupCard />
-      <Card title="Conta e nuvem">
-        <p className="text-sm text-muted">Seus dados ficam guardados neste aparelho. Em breve: entrar com o Google para guardar uma cópia na nuvem e usar em mais de um aparelho.</p>
-      </Card>
       <Card title="Sobre" help="sobre">
         <p className="text-sm text-muted">Versão {__APP_VERSION__}. Ilustrações dos exercícios: Everkinetic (CC BY-SA 4.0), detalhes em Créditos e licenças.</p>
         <UpdateControls />

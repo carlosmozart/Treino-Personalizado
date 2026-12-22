@@ -1,6 +1,6 @@
 // Dados prontos para sincronizar: carimbo de alteração por registro, registro de exclusões e a
-// junção de duas cópias (dois aparelhos, ou aparelho e nuvem). Vale para qualquer nuvem escolhida
-// (servidor próprio ou Firebase): o transporte muda, a junção é esta.
+// junção de duas cópias (dois aparelhos, ou aparelho e backup). Usada ao restaurar um backup
+// juntando com os dados atuais; serviria também a uma nuvem.
 import { computeTotalXP, type AppData, type Gamification, type Settings, type SyncKey } from './model';
 import { normalizeExerciseName } from './text';
 

@@ -1,9 +1,8 @@
-name: APK de teste do app novo
+name: APK de teste
 
-# APK do app novo (app/) para testar no celular antes da troca (P6/P7). Id próprio
-# (com.treinopersonalizado.app.novo): instala ao lado do app atual, com dados separados.
-# Assinado com a chave de debug e publicado só como artefato desta execução, nunca como
-# Release, para o atualizador do app atual não oferecê-lo.
+# APK para testar no celular antes de lançar. Id próprio (com.treinopersonalizado.app.novo): instala
+# ao lado do app oficial, com dados separados. Assinado com a chave de debug e guardado só como
+# artefato desta execução, nunca como Release, para o atualizador do app oficial não oferecê-lo.
 
 on:
   workflow_dispatch:
@@ -39,17 +38,12 @@ jobs:
           npm ci
           npm ci --prefix app
 
-      - name: Build app novo
+      - name: Build app
         run: npm run build --prefix app
 
-      - name: Use app novo as the web content
+      - name: Sync web app
         run: |
-          rm -rf www
-          cp -r app/dist www
-          # o APK não leva os mapas de código (.map): só servem para depurar, ocupam um terço do
-          # conteúdo e expõem o código inteiro à análise do Play Protect; a versão web continua com eles
-          find www -name '*.map' -delete
-          find www -name '*.js' -exec sed -i -E '/^\/\/# sourceMappingURL=/d' {} +
+          npm run prepare:web
           npx cap sync android
           sed -i 's|<string name="app_name">.*</string>|<string name="app_name">Vigor Gym (teste)</string>|; s|<string name="title_activity_main">.*</string>|<string name="title_activity_main">Vigor Gym (teste)</string>|' android/app/src/main/res/values/strings.xml
 

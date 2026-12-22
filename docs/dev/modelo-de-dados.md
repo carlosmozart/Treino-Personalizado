@@ -126,10 +126,10 @@ descartes. Falta rodar sobre os backups dos outros dois usuários, localmente, a
   para segundo plano (`visibilitychange`/`pagehide`) tudo é gravado na hora. Falha de gravação
   aparece em `saveError` para a interface avisar.
 
-## Pronto para sincronizar
+## Juntar duas cópias
 
-Preparação feita antes de a 3.0 sair, para qualquer nuvem escolhida (servidor próprio ou
-Firebase; ver a projeção do projeto). O transporte muda; a junção é a mesma (`domain/sync.ts`).
+Usado ao restaurar um backup juntando com os dados atuais (`domain/sync.ts`). Serviria também a uma
+nuvem, se um dia houver: o transporte muda; a junção é a mesma.
 
 - **Carimbos** (`AppData.sync.changed`): cada registro tem a hora da última alteração, por chave
   — `workout:<id>`, `plan:<id>`, `weighin:<data>`, `checkin:<data>`, `water:<data>`, `profile`,
@@ -152,5 +152,5 @@ da sessão (UUID). Assim, dois aparelhos criando um plano ao mesmo tempo ficam c
 vez de um sobrescrever o outro. Dados migrados do app antigo mantêm os ids de lá: dois aparelhos
 migrando os mesmos dados geram as mesmas chaves, e a junção os trata como o mesmo registro.
 
-Na nuvem, os treinos ficam em partes por ano (ou mês) para caber no limite de 1 MiB por documento
-do Firestore (`sync/chunks.ts`).
+O transporte para o Firebase, que nunca foi ligado, saiu do código em 21/12/2026 e está na marca
+`nuvem-firebase` do Git.

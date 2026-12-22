@@ -82,8 +82,7 @@ Documentação:
 - [Build do Android](docs/android-apk.md) e [testes no aparelho](docs/testes-em-aparelho.md)
 - Plano de trabalho: [TODO.txt](TODO.txt)
 
-A raiz do repositório ainda guarda o app 2.x (`index.html` e `js/`), substituído pela versão 3 e
-mantido só até ser arquivado.
+O app 2.x, substituído pela versão 3, está na marca `app-antigo-2.x` do Git.
 
 ## Créditos
 

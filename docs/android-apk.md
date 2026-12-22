@@ -1,8 +1,8 @@
 # Gerar o APK Android
 
-O projeto usa [Capacitor](https://capacitorjs.com/docs), que empacota os mesmos arquivos HTML,
-CSS e JavaScript do PWA dentro de um aplicativo Android. Os dados de treino continuam locais no
-aparelho; não há servidor nem conta obrigatória.
+O projeto usa [Capacitor](https://capacitorjs.com/docs), que põe o app compilado de `app/dist`
+dentro de um aplicativo Android. Os dados de treino ficam no aparelho; não há servidor nem conta
+obrigatória.
 
 ## Pré-requisitos
 
@@ -15,12 +15,9 @@ aparelho; não há servidor nem conta obrigatória.
 Na raiz do projeto, execute:
 
 ```powershell
-npm install
-npx cap add android
+npm ci
+npm --prefix app ci
 ```
-
-O identificador `com.treinopersonalizado.app` em `capacitor.config.json` precisa ser único antes
-de publicar na Play Store. Troque-o pelo identificador definitivo antes de executar `cap add`.
 
 ## Desenvolvimento e APK de teste
 
@@ -28,27 +25,40 @@ de publicar na Play Store. Troque-o pelo identificador definitivo antes de execu
 npm run open:android
 ```
 
-O comando atualiza `www/`, sincroniza os arquivos no projeto Android e abre o Android Studio.
-No Android Studio, selecione um celular/emulador e use **Run**. Para gerar um APK de teste pela
-linha de comando:
+O comando compila o app, copia para `www/`, sincroniza com o projeto Android e abre o Android
+Studio. Lá, selecione um celular ou emulador e use **Run**. Pela linha de comando, com a chave de
+assinatura configurada:
 
 ```powershell
 npm run build:apk
 ```
 
-O arquivo assinado será criado em `android/app/build/outputs/apk/release/` com o nome
-`treino-personalizado-vX.Y.Z.apk`, por exemplo `treino-personalizado-v2.19.0.apk`.
+O arquivo sai em `android/app/build/outputs/apk/release/`, com o nome
+`treino-personalizado-vX.Y.Z.apk`.
 
-## Versão de publicação
+Para testar no celular sem mexer no app oficial, rode o workflow **APK de teste** no GitHub: ele gera
+um APK com outro identificador, que instala ao lado do oficial, com dados separados.
 
-Antes de cada versão distribuída, alinhe `APP_VERSION` em `index.html`, a versão em
-`package.json`, o `versionName` e o `versionCode` em `android/app/build.gradle` e o nome do
-cache em `sw.js`. O `versionCode` precisa ser um inteiro maior que o da publicação anterior.
+## Lançar uma versão
+
+Escreva as novidades no `CHANGELOG.md` e em `app/src/data/release-notes.ts`. O script sobe a versão
+nos outros arquivos, roda os testes e publica:
+
+```powershell
+node scripts/release.mjs X.Y.Z --commit --title "resumo curto"
+```
+
+```powershell
+node scripts/release.mjs X.Y.Z --publish
+```
+
+Para só conferir se a versão está igual em todos os lugares: `node scripts/release.mjs --check`.
+O `versionCode` do Android sai da versão (3.43.0 vira 34300) e nunca pode diminuir.
 
 ## Ícone Android
 
-O ativo-fonte está em `assets/icon-only.png`. Depois de trocá-lo, execute
-`npm run generate:android-icons` para atualizar os tamanhos nativos do Android antes do build.
+O ativo-fonte está em `assets/icon-only.png`. Depois de trocá-lo, atualize os tamanhos nativos em
+`android/app/src/main/res/` (no Android Studio, **New › Image Asset**) antes do build.
 
 ## Chave de assinatura
 
@@ -73,9 +83,9 @@ reconhecida como atualização da anterior.
 
 ## Atualização dentro do app
 
-O APK verifica, no máximo uma vez por dia e também pelo botão "Procurar atualização" no rodapé,
+O APK verifica, no máximo uma vez por dia e também pelo botão "Procurar atualização" em Perfil › Sobre,
 a release mais recente de `carlosmozart/Treino-Personalizado` na API pública do GitHub. Se a tag
-(`vX.Y.Z`) for maior que `APP_VERSION`, o app oferece a atualização:
+(`vX.Y.Z`) for maior que a versão instalada, o app oferece a atualização:
 
 1. `AppUpdatePlugin` (Java) baixa o `.apk` só de `github.com/carlosmozart/Treino-Personalizado/releases/download/`.
 2. O SHA-256 é obrigatório: vem do campo `digest` do asset ou da linha `SHA-256: <hex>` nas notas
@@ -85,8 +95,7 @@ a release mais recente de `carlosmozart/Treino-Personalizado` na API pública do
 
 Esta é a única chamada de rede do app, e só existe no APK (a versão web não consulta nada).
 
-Para publicar uma atualização: suba a versão (e a entrada do CHANGELOG) e rode o workflow
-**Android release APK** com "Publicar como Release" marcado. Ele cria a tag `vX.Y.Z`, anexa o
-`.apk` e o `.apk.sha256` e usa a seção da versão do CHANGELOG como notas, com a linha `SHA-256:`
-no fim. Se a release já existir, o workflow falha em vez de sobrescrever. Releases marcadas como
+O workflow **Android release APK**, disparado pelo script de lançamento, cria a tag `vX.Y.Z`, anexa o
+`.apk` e o `.apk.sha256` e usa a seção da versão do CHANGELOG como notas, com a linha `SHA-256:` no
+fim. Se a release já existir, o workflow falha em vez de sobrescrever. Releases marcadas como
 *pre-release* ou rascunho são ignoradas pelo app.

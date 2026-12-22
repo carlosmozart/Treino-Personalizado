@@ -1,4 +1,4 @@
-// Regras do formato do app antigo (≤ 2.x), portadas de js/core/backup-validation.js.
+// Regras do formato do app antigo (≤ 2.x), portadas de app-antigo/backup-validation.js.
 // Servem para ler backups antigos e os dados que o app atual deixou no aparelho.
 
 type Check = (value: unknown) => boolean;

@@ -4,7 +4,7 @@ Tudo o que o app atual (2.21.2) faz, conferido no app novo (`app/`). A troca (3.
 acontece com todos os itens em ✅ ou em ➖ com decisão registrada, e validados no aparelho (A9).
 
 Fontes: `CHANGELOG.md` (1.0.0 a 2.21.2), módulos em `js/`, telas do `index.html` e o TODO.
-Levantamento de 04/10/2026.
+Levantamento de 04/10/2026; os módulos citados estão na marca `app-antigo-2.x` do Git.
 
 Legenda: ✅ feito no app novo · 🟡 parcial · ❌ falta · ➖ não será portado (com motivo) ·
 📱 falta validar no aparelho.

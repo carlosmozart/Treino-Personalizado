@@ -42,7 +42,7 @@ android {
     }
     buildTypes {
         debug {
-            // APK de teste do app novo (-PappNovo): outro id, instala ao lado do app atual sem
+            // APK de teste (-PappNovo): outro id, instala ao lado do app oficial sem
             // tocar nos dados dele. Ver .github/workflows/android-app-novo-apk.yml.
             if (project.hasProperty('appNovo')) {
                 applicationIdSuffix '.novo'

@@ -13,34 +13,41 @@ Escreva em português brasileiro, em frases curtas e claras. Prefira verbos de a
 
 ## Tema e cores
 
-O visual é escuro, com superfícies azul-ardósia e contraste alto. O fundo principal é
-`#020617` (slate-950) e os cartões usam `#0f172a`/`#020617`, geralmente com borda `#1e293b`.
+O app tem tema escuro (padrão, fundo preto) e claro, seis cores de destaque e temas de época
+(Halloween e Natal). Por isso, os componentes usam os nomes das cores, nunca o código delas. Os
+valores ficam em `app/src/index.css`; as cores de destaque, em `app/src/ui/theme.ts`.
 
-| Papel | Cor | Uso |
+| Papel | Nome | Uso |
 | --- | --- | --- |
-| Ação principal | azul `#2563eb` | salvar, começar, confirmar |
-| Sucesso/progresso | esmeralda `#059669` | concluído, XP, dados positivos |
-| Atenção | âmbar `#d97706` | avisos e confirmação de impacto |
-| Destrutivo | rosa `#e11d48` | apagar, desfazer, risco de perda |
-| Informação | azul-claro `#93c5fd` | detalhes, dicas, links contextuais |
-| Texto primário | branco/slate-100 | títulos e valores importantes |
-| Texto secundário | slate-400/500 | explicações e metadados |
+| Fundo | `page` | fundo da tela |
+| Cartão | `surface` | cartões e janelas |
+| Sobre o cartão | `surface-2` | botões secundários, campos, blocos dentro do cartão |
+| Borda | `line` | bordas sutis |
+| Texto primário | `ink` | títulos e valores importantes |
+| Texto secundário | `muted` | explicações |
+| Metadados | `faint` | datas, legendas, rodapés |
+| Ação principal | `primary` | salvar, começar, confirmar (muda com a cor de destaque) |
+| Sucesso | `success` | concluído, dados positivos |
+| Atenção | `warning` | avisos |
+| Destrutivo | `danger` | apagar, risco de perda |
+| Informação | `info` | dicas e links |
 
-Não use vermelho para estados comuns, nem verde como única forma de comunicar sucesso. Qualquer
-estado relevante precisa de texto ou ícone além da cor.
+- Todo texto tem contraste mínimo de 4,5 em todos os temas; `app/src/ui/contrast.test.ts` confere
+  `ink`, `muted` e `faint`. Cor nova passa por esse teste.
+- Não use vermelho para estados comuns, nem verde como única forma de comunicar sucesso. Qualquer
+  estado relevante precisa de texto ou ícone além da cor.
 
 ## Componentes
 
-- Cartões: cantos `rounded-xl` ou `rounded-2xl`, borda sutil, respiro interno de 12–16 px.
-- Botão principal: fundo azul, texto branco, altura confortável, rótulo com verbo. Um único CTA
-  principal por área.
-- Botão secundário: fundo slate escuro com borda. Ações destrutivas usam rosa e devem pedir
-  confirmação quando removem dados.
-- Campos: fundo quase preto, borda slate, texto claro, rótulo acima. Inputs numéricos devem usar
-  `inputmode` adequado.
-- Modais: fundo escuro, título explícito, saída visível, ações “Cancelar” e confirmação. Diga o
-  efeito irreversível antes da confirmação.
-- Listas longas: mantenha altura limitada com rolagem interna quando isso evita empurrar a tela.
+- Cartões: cantos `rounded-2xl`, borda `line`, respiro interno de 16 px.
+- Botão principal: fundo `primary`, texto branco, rótulo com verbo. Um único por área.
+- Botão secundário: fundo `surface-2`. Ações destrutivas usam `danger` e pedem confirmação quando
+  removem dados.
+- Quando a escolha é da pessoa (privacidade, por exemplo), os dois botões têm o mesmo destaque.
+- Campos: fundo `surface-2`, rótulo acima, texto de 16 px ou mais. Campos numéricos usam o
+  `inputMode` adequado.
+- Janelas: `ui/Sheet.tsx`, com título explícito e saída visível. Diga o efeito irreversível antes da
+  confirmação.
 
 ## Hierarquia e conteúdo
 
@@ -56,7 +63,9 @@ para profissional quando houver risco ou limitação.
 
 - Ações que salvam, concluem ou falham mostram feedback breve em toast.
 - Preserve `aria-label` em ícones e botões sem texto.
-- Áreas de toque devem ter pelo menos 44 × 44 px.
+- Áreas de toque devem ter pelo menos 44 × 44 px (`h-11`).
+- Textos de 12 px ou mais (`text-xs`). A exceção é o calendário do histórico, com sete colunas.
+- As telas precisam funcionar em 360 px de largura e com o texto "Bem maior".
 - Não dependa de hover; o fluxo principal deve funcionar por toque.
 - Truncamento de nomes precisa oferecer acesso ao conteúdo completo por tooltip, modal ou detalhe.
 

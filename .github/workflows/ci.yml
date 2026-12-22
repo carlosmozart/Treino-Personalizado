@@ -9,36 +9,8 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    name: Validar app
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Configure Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            app/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Validate contracts and unit tests
-        run: npm run verify
-
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
-
-      - name: Test onboarding flow
-        run: npm run test:smoke
-
   app:
-    name: Validar app novo (app/)
+    name: Validar app
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -67,15 +39,6 @@ jobs:
       - name: Unit tests
         run: npm test
 
-      - name: Configure Java (Firestore emulator)
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
-
-      - name: Firestore security rules (emulator)
-        run: npm run test:rules
-
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
@@ -94,6 +57,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            app/package-lock.json
 
       - name: Configure Java
         uses: actions/setup-java@v6
@@ -101,10 +67,15 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Release and Android contracts
+        run: npm test
 
-      - name: Sync web app
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm ci --prefix app
+
+      - name: Build and sync web app
         run: npm run sync:android
 
       - name: Compile and unit test

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { decryptBackup, encryptBackup, isEncryptedBackup, type EncryptedBackup } from './backup-crypto';
-// Implementação do app atual, para garantir que os backups já exportados continuam abrindo.
-import legacySource from '../../../js/core/backup-crypto.js?raw';
+// Implementação do app 2.x, para garantir que os backups já exportados continuam abrindo.
+import legacySource from './legacy/app-antigo/backup-crypto.js?raw';
 
 interface LegacyCrypto {
   encrypt(backup: object, password: string, iterations: number, appVersion: string): Promise<EncryptedBackup>;

@@ -1,5 +1,8 @@
 # Troca para a 3.0.0 (P8)
 
+> Documento histórico: a troca foi feita e o app 2.x saiu do repositório em 21/12/2026. A opção
+> `app: atual` do workflow não existe mais.
+
 Roteiro para o app novo (`app/`) substituir o app atual (raiz, 2.x) no mesmo pacote Android.
 **Publicada em 04/10/2026** (release v3.0.0), a pedido do Carlos, com os 3 usuários cientes, mantendo o nome visual antigo; a semana seguinte é de testes em uso real. Nome, ícone, Pages e arquivamento ficam para depois.
 
@@ -44,5 +47,5 @@ aceita versionCode menor); o app 2.x volta a ler exatamente o que havia antes.
 ## Depois
 
 - [x] GitHub Pages publica `app/dist` pelo workflow `pages.yml` (desde a 3.2.0, 05/10/2026).
-- [ ] Arquivar o app antigo (raiz) numa pasta/branch e limpar o CI.
-- [ ] Nuvem (P10): Firebase com login Google, quando o projeto existir.
+- [x] App antigo fora da raiz e do CI (21/12/2026); está na marca `app-antigo-2.x` do Git.
+- [x] Nuvem (P10): fora dos planos por enquanto; o código está na marca `nuvem-firebase` (21/12/2026).

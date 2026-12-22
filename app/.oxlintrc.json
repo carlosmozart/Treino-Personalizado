@@ -9,5 +9,5 @@
     "react/refs": "off",
     "react/set-state-in-effect": "off"
   },
-  "ignorePatterns": ["dist", "node_modules", "test-results", "playwright-report", "public"]
+  "ignorePatterns": ["dist", "node_modules", "test-results", "playwright-report", "public", "src/domain/legacy/app-antigo"]
 }

@@ -54,7 +54,7 @@ export function healthSummary(profile: UserProfile, now: Date): HealthSummary {
 
 /**
  * Restaura um backup: substitui tudo e carimba cada registro com agora (mesmo os que já tinham
- * carimbo antigo), para a versão restaurada prevalecer sobre a nuvem.
+ * carimbo antigo), para a versão restaurada prevalecer numa junção.
  */
 export function restoreBackup(_data: AppData, restored: AppData, now: Date): ActionResult {
   return { data: stampAll({ ...restored, sync: { changed: {}, deleted: { ...restored.sync.deleted } } }, now), events: [] };

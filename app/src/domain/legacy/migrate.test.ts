@@ -4,7 +4,7 @@ import { isLegacyBackupEnvelope, parseLegacyData } from './validate';
 import { migrateLegacy } from './migrate';
 import { trainingDaysPerWeek } from '../model';
 // Validador do app atual: o conjunto de teste precisa ser aceito por ele para valer como real.
-import legacyValidatorSource from '../../../../js/core/backup-validation.js?raw';
+import legacyValidatorSource from './app-antigo/backup-validation.js?raw';
 
 interface LegacyValidator {
   isValidData(data: object, allowedKeys: string[], jsonKeys: Set<string>): boolean;
