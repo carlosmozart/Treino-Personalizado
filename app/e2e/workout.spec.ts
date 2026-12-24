@@ -116,6 +116,7 @@ test('treino salvo: compartilhar como imagem, com recorde (S9)', async ({ page }
   await page.getByRole('button', { name: 'Escolher um modelo' }).click();
   await page.getByRole('button', { name: 'Usar PPL do app original' }).click();
   await page.getByRole('button', { name: /^Começar / }).first().click();
+  await page.getByRole('article').first().getByRole('textbox', { name: 'Carga da série 1' }).fill('40'); // o modelo começa sem carga
   await finishAll();
   await page.getByRole('button', { name: 'Fechar' }).click();
 
@@ -159,6 +160,7 @@ test('modo foco: próximo pula os concluídos, prancha avança sozinha, peso do 
   await page.getByRole('button', { name: 'Escolher um modelo' }).click();
   await page.getByRole('button', { name: 'Usar Em casa 3×' }).click();
   await page.getByRole('button', { name: /^Começar / }).first().click();
+  await page.getByRole('button', { name: 'Opções do treino' }).click();
   await page.getByRole('button', { name: 'Um exercício por vez' }).click();
   const markAll = async () => {
     await page.getByRole('button', { name: /^Opções de / }).click();

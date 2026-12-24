@@ -18,6 +18,7 @@ test('o cronômetro da prancha não passa para o treino seguinte', async ({ page
   await plank.getByRole('button', { name: /^Começar a série 1/ }).click();
   // rolado, o cabeçalho fica compacto; trocar ou cancelar aparece de volta no topo
   await page.evaluate(() => window.scrollTo(0, 0));
+  await page.getByRole('button', { name: 'Opções do treino' }).click();
   await page.getByRole('button', { name: 'Trocar ou cancelar treino' }).click();
   await page.getByRole('button', { name: 'Cancelar treino', exact: true }).click();
   await page.clock.fastForward('02:00');
@@ -39,12 +40,14 @@ test('Sobre com os atalhos separados e a calculadora de 1RM numa linha', async (
   await page.getByRole('button', { name: 'Escolher um modelo' }).click();
   await page.getByRole('button', { name: 'Usar PPL do app original' }).click();
   await page.getByRole('button', { name: /^Começar / }).first().click();
+  await page.getByRole('article').first().getByRole('textbox', { name: 'Carga da série 1' }).fill('40'); // o modelo começa sem carga
   await page.getByRole('article').first().getByRole('button', { name: 'Série 1 feita' }).click();
   await page.getByRole('button', { name: 'Pular' }).click();
   await page.getByRole('button', { name: 'Concluir' }).click();
   await page.getByRole('button', { name: /Finalizar/ }).click();
   await page.getByRole('button', { name: 'Fechar' }).click();
   await page.getByRole('button', { name: 'Progresso', exact: true }).click();
+  await page.getByText('Calculadora e como é estimado').click();
   const field = await page.getByRole('textbox', { name: 'Repetições para a calculadora' }).boundingBox();
   expect(field!.width).toBeLessThan(90);
 });

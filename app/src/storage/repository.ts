@@ -2,13 +2,19 @@
 import type { BackupKey } from '../domain/backup-crypto';
 import type { AppData } from '../domain/model';
 import type { ActiveSession } from '../domain/session';
-import { loadAutoBackupKey, loadSession, openAppDb, saveAppData, saveAutoBackupKey, saveSession } from './app-db';
+import { dropPrevious, finishSession, loadAutoBackupKey, loadPrevious, loadSession, openAppDb, replaceAppData, saveAppData, saveAutoBackupKey, saveSession, type PreviousData } from './app-db';
 import { idbConnection } from './idb';
 
 export interface Repository {
   saveData(data: AppData): Promise<void>;
   loadSession(): Promise<ActiveSession | null>;
   saveSession(session: ActiveSession | null): Promise<void>;
+  /** Grava os dados com o treino concluído e apaga o rascunho dele, juntos ou nada. */
+  finishSession(data: AppData, sessionId: string): Promise<void>;
+  /** Troca os dados pelos restaurados, guardando os de antes. */
+  replaceData(data: AppData, previous: PreviousData): Promise<void>;
+  loadPrevious(): Promise<PreviousData | null>;
+  dropPrevious(): Promise<void>;
   /** A chave do backup automático com senha; null sem senha. */
   loadAutoBackupKey(): Promise<BackupKey | null>;
   saveAutoBackupKey(key: BackupKey | null): Promise<void>;
@@ -21,6 +27,10 @@ export function idbRepository(factory?: IDBFactory): Repository {
     saveData: data => run(db => saveAppData(db, data)),
     loadSession: async () => (await run(loadSession)) ?? null,
     saveSession: session => run(db => saveSession(db, session)),
+    finishSession: (data, sessionId) => run(db => finishSession(db, data, sessionId)),
+    replaceData: (data, previous) => run(db => replaceAppData(db, data, previous)),
+    loadPrevious: () => run(loadPrevious),
+    dropPrevious: () => run(dropPrevious),
     loadAutoBackupKey: () => run(loadAutoBackupKey),
     saveAutoBackupKey: key => run(db => saveAutoBackupKey(db, key))
   };

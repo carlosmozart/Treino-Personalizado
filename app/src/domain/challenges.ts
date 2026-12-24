@@ -6,7 +6,7 @@
 import { groupOf } from '../data/exercise-library';
 import { toDateKey, type DateKey } from './dates';
 import type { AppData } from './model';
-import { recordKinds } from './strength';
+import { recordIndex } from './strength';
 import { workoutVolume, workSets } from './workouts';
 
 export type ChallengeId = 'treinos' | 'volume' | 'recordes' | 'pesagens' | 'grupos';
@@ -70,7 +70,8 @@ export function monthChallenges(data: Pick<AppData, 'workouts' | 'profile' | 'se
   const want: ChallengeId[] = avgVolume > 0 ? [third] : third === 'grupos' ? ['grupos', 'recordes'] : [third, 'grupos'];
   for (const id of want) {
     if (id === 'recordes') {
-      const records = here.reduce((n, w) => n + w.entries.filter(e => recordKinds(data.workouts, w, e).length > 0).length, 0);
+      const recordsOf = recordIndex(data.workouts);
+      const records = here.reduce((n, w) => n + w.entries.filter(e => recordsOf(w, e).length > 0).length, 0);
       add('recordes', 'Recordes', `3 recordes em ${name}`, 3, records);
     } else if (id === 'pesagens') {
       const weighIns = data.profile.weighIns.filter(w => inMonth(w.date, month)).length;

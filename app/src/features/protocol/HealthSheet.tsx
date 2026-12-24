@@ -52,7 +52,7 @@ export function HealthSheet({ kind, editing, onClose }: { kind: HealthEntryKind;
             {SYMPTOMS.map(s => {
               const on = symptoms.includes(s);
               return <button key={s} type="button" aria-pressed={on} onClick={() => setSymptoms(on ? symptoms.filter(x => x !== s) : [...symptoms, s])}
-                className={`h-10 rounded-full px-3 text-sm font-semibold ${on ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`}>{s}</button>;
+                className={`h-11 rounded-full px-3 text-sm font-semibold ${on ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`}>{s}</button>;
             })}
           </div>
         )}

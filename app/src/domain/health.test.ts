@@ -41,9 +41,9 @@ test('MET de força maior para carga relativa alta e sempre numa faixa conservad
 });
 
 test('MET do cardio pela velocidade e cálculo de kcal', () => {
-  expect(cardioMet(60, 5)).toBe(3.5);
-  expect(cardioMet(30, 4.5)).toBe(9.0); // 9 km/h
-  expect(cardioMet(30, 5)).toBe(11.0); // 10 km/h
-  expect(cardioMet(30, 0)).toBe(6.0);
+  expect(cardioMet('esteira', 60, 5)).toBe(3.8);
+  expect(cardioMet('corrida', 30, 4.5)).toBe(9.0); // 9 km/h
+  expect(cardioMet('corrida', 30, 5)).toBe(9.3); // 10 km/h
+  expect(cardioMet('esteira', 30, 0)).toBe(6.0);
   expect(kcal(6, 80, 30)).toBe(240);
 });

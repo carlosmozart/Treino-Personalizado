@@ -119,7 +119,7 @@ export function PhotosSheet({ open, onClose }: { open: boolean; onClose: () => v
           <div role="radiogroup" aria-label="Pose das próximas fotos" className="mt-1 grid grid-cols-4 gap-1 rounded-xl bg-surface-2 p-1">
             {PHOTO_POSES.map(p => (
               <button key={p.id} type="button" role="radio" aria-checked={pose === p.id} onClick={() => setPose(p.id)}
-                className={`min-h-10 rounded-lg text-sm font-semibold ${pose === p.id ? 'bg-primary text-white' : 'text-muted'}`}>{p.label}</button>
+                className={`min-h-11 rounded-lg text-sm font-semibold ${pose === p.id ? 'bg-primary text-white' : 'text-muted'}`}>{p.label}</button>
             ))}
           </div>
         </div>

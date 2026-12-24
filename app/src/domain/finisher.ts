@@ -2,6 +2,8 @@
 // séries do fim são da técnica; o treino já abre com elas marcadas, e "Salvar no plano" (pelo
 // treino ou a partir de um treino feito) leva a técnica junto.
 import type { PlanExercise, SetKind, SetTechnique } from './model';
+import { easier, fitLoad } from './load';
+import { snapStack } from './stack';
 import type { SessionSet } from './session-types';
 
 export type Finisher = NonNullable<PlanExercise['finisher']>;
@@ -19,14 +21,17 @@ export function trailingTechnique(sets: readonly { kind: SetKind; technique?: Se
   return n ? { technique: t, sets: Math.min(FINISHER_MAX, n) } : null;
 }
 
-/** Carga de cada drop: uns 20% a menos que a anterior, de meio em meio quilo. */
-const dropWeight = (w: number) => Math.max(0, Math.round(w * 0.8 * 2) / 2);
+/** Carga de cada drop: uns 20% mais leve que a anterior (no assistido, mais ajuda), de meio em meio quilo ou num pino que existe. */
+const dropWeight = (name: string, w: number, stack?: readonly number[]) => {
+  const target = easier(name, w, 0.2);
+  return w > 0 && stack?.length ? fitLoad(name, w, target, 'menos', stack).weight : Math.max(0, Math.round(target * 2) / 2);
+};
 
 /**
  * Marca as últimas séries de trabalho com a técnica do plano. Drop-set: a carga vem da última vez
- * (mesma posição) ou cai uns 20% a cada drop; rest-pause: a mesma carga, com menos repetições.
+ * (mesma posição, num peso que existe) ou cai uns 20% a cada drop; rest-pause: a mesma carga, com menos repetições.
  */
-export function applyFinisher(sets: SessionSet[], finisher: Finisher | undefined, last: readonly { weight: number; reps: number; technique?: SetTechnique | undefined }[] = []): SessionSet[] {
+export function applyFinisher(sets: SessionSet[], finisher: Finisher | undefined, last: readonly { weight: number; reps: number; technique?: SetTechnique | undefined }[] = [], name = '', stack?: readonly number[]): SessionSet[] {
   if (!finisher) return sets;
   const work = sets.map((s, i) => ({ s, i })).filter(x => x.s.kind === 'work');
   const n = Math.min(finisher.sets, work.length - 1);
@@ -37,7 +42,7 @@ export function applyFinisher(sets: SessionSet[], finisher: Finisher | undefined
     const { i } = work[work.length - n + k]!;
     const before = out[i - 1]!;
     const prev = lastTech[k];
-    const weight = prev?.weight ?? (finisher.technique === 'drop' ? dropWeight(before.weight) : before.weight);
+    const weight = prev ? snapStack(prev.weight, stack, 'near') : (finisher.technique === 'drop' ? dropWeight(name, before.weight, stack) : before.weight);
     const reps = prev?.reps ?? (finisher.technique === 'restpause' ? Math.max(2, Math.round(before.reps * 0.4)) : before.reps);
     out[i] = { ...out[i]!, technique: finisher.technique, weight, reps };
   }

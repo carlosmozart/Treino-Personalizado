@@ -12,7 +12,7 @@ describe('Y28: observação do treino no plano', () => {
   it('vai e volta no arquivo do plano; vazia não entra', () => {
     const plan = samplePlan();
     plan.days.SEG = { ...plan.days.SEG, note: '  Descanso rigoroso.\nSe faltar tempo, tire a última série.  ' };
-    const back = readPlanFile(JSON.stringify(exportPlan(plan, false)), '2026-12-09', p => `${p}-${Math.random()}`);
+    const back = readPlanFile(JSON.stringify(exportPlan(plan, false, true)), '2026-12-09', p => `${p}-${Math.random()}`);
     expect('plan' in back && back.plan.days.SEG.note).toBe('Descanso rigoroso.\nSe faltar tempo, tire a última série.');
     expect('plan' in back && 'note' in back.plan.days.TER).toBe(false);
   });

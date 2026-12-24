@@ -33,6 +33,7 @@ import { DeloadSuggestionCard } from './DeloadSuggestionCard';
 import { toDateKey } from '../../domain/dates';
 import { PlanChooser, type ChooserMode } from '../plan/PlanChooser';
 import { dayTitle, formatNumber, plural, shortDate } from '../../ui/format';
+import { startFreeSession } from '../../domain/session';
 import { DAY_FULL_NAMES, trainingDaysPerWeek } from '../../domain/model';
 
 // Z1: o cartão das doses (e a lógica do protocolo) só baixa com a seção ligada
@@ -60,17 +61,20 @@ export function HomeScreen() {
   const card = todayCard(data, now, session);
   // sem plano (primeira abertura), montar o plano vem antes de qualquer aviso
   const planFirst = card.kind === 'no-plan';
+  // KT09: treino em andamento também sobe: voltar a ele é o mais provável
+  const todayFirst = planFirst || card.kind === 'in-progress';
   const today = <div data-help="hoje"><TodayCard card={card} onChoose={setChooser} /></div>;
   const cards: Record<HomeCardId, ReactNode> = {
     semana: <WeekStrip />,
-    hoje: planFirst ? null : today,
+    hoje: todayFirst ? null : today,
     feitos: <TodayWorkouts />,
     relogio: <WatchHomeCard />,
     doses: data.settings.protocolEnabled ? <Suspense fallback={null}><HomeDoses /></Suspense> : null,
     epoca: <><YearReviewCard /><AdventSlot /><DeloadSuggestionCard /></>,
     plano: <PlanSection onChoose={setChooser} />,
     resumos: <RecapCards />,
-    progresso: <ProgressSection />,
+    // zeros de quem ainda não começou não ajudam
+    progresso: planFirst && !data.workouts.length ? null : <ProgressSection />,
     series: <WeeklySetsHomeLine />,
     peso: <WeightSection card={weightCard(data)} />,
     medidas: <MeasuresHome />,
@@ -88,7 +92,7 @@ export function HomeScreen() {
       </header>
       {/* no dia da festa, o cartão vem antes de tudo */}
       <HolidaySlot />
-      {planFirst && today}
+      {todayFirst && today}
       <IosInstallNotice />
       <HomeNotices />
       <SystemBackupNotice />
@@ -215,6 +219,7 @@ function WeekStrip() {
 function TodayCard({ card, onChoose }: { card: ReturnType<typeof todayCard>; onChoose: (m: ChooserMode) => void }) {
   const setTab = useUiStore(s => s.setTab);
   const start = useAppStore(s => s.startWorkout);
+  const openSession = useAppStore(s => s.openSession);
   const run = useAppStore(s => s.run);
   const data = useAppStore(s => s.data)!;
   const [moving, setMoving] = useState(false);
@@ -229,6 +234,8 @@ function TodayCard({ card, onChoose }: { card: ReturnType<typeof todayCard>; onC
         <p className="mt-1 text-muted">Responda cinco perguntas e o app monta o seu plano em menos de um minuto; dá para ajustar tudo depois.</p>
         <button type="button" onClick={() => onChoose('guided')} className="mt-4 h-12 w-full rounded-xl bg-primary text-base font-bold text-white">Montar meu plano</button>
         <button type="button" onClick={() => onChoose('templates')} className="mt-2 h-12 w-full rounded-xl bg-surface-2 text-base font-bold">Escolher um modelo</button>
+        <button type="button" onClick={() => { askRestAlarmPermission(); if (openSession(startFreeSession(new Date(), crypto.randomUUID()))) setTab('treino'); }}
+          className="mt-2 h-12 w-full rounded-xl border border-line font-semibold">Treinar agora, sem plano</button>
         <button type="button" onClick={() => onChoose('menu')} className="mt-1 h-11 w-full rounded-xl text-sm font-semibold text-muted">Criar do zero ou com IA</button>
       </section>
     );
@@ -473,10 +480,10 @@ function WaterSection() {
         <p className="text-sm text-muted tabular-nums">{formatNumber(card.ml / 1000)} de {formatNumber(card.target / 1000)} L</p>
       </div>
       <div className="mt-2 h-2 rounded-full bg-surface-2" aria-hidden="true"><div className="h-2 rounded-full bg-info" style={{ width: `${card.percent}%` }} /></div>
-      <div className="mt-3 grid grid-cols-3 gap-2">
-        <button type="button" onClick={() => add(-250)} disabled={card.ml === 0} className="h-11 rounded-xl bg-surface-2 font-bold disabled:opacity-40">−250 ml</button>
-        <button type="button" onClick={() => add(250)} className="h-11 rounded-xl bg-surface-2 font-bold">+ Copo</button>
-        <button type="button" onClick={() => add(500)} className="h-11 rounded-xl bg-surface-2 font-bold">+ Garrafa</button>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" onClick={() => add(-250)} disabled={card.ml === 0} className="h-11 flex-auto rounded-xl px-2 bg-surface-2 font-bold disabled:opacity-40">−250 ml</button>
+        <button type="button" onClick={() => add(250)} className="h-11 flex-auto rounded-xl px-2 bg-surface-2 font-bold">+ Copo</button>
+        <button type="button" onClick={() => add(500)} className="h-11 flex-auto rounded-xl px-2 bg-surface-2 font-bold">+ Garrafa</button>
       </div>
     </section>
   );

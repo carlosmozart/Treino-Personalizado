@@ -93,8 +93,9 @@ export function rotationState(plan: Plan, workouts: readonly Workout[], today?: 
   const restart = plan.rotation.restartAt;
   const counted = workouts
     .filter(w => w.planId === plan.id && !!w.dayKey && order.includes(w.dayKey) && !(restart && startOf(w) < restart))
-    .sort((a, b) => (startOf(a) < startOf(b) ? -1 : startOf(a) > startOf(b) ? 1 : 0));
-  let pos = -1;
+    .sort((a, b) => (startOf(a) < startOf(b) ? -1 : startOf(a) > startOf(b) ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  // KT07: a pessoa pode ter dito de que lugar a volta segue
+  let pos = (plan.rotation.startIndex ?? 0) % slots.length - 1;
   for (const w of counted) pos = slotOf(slots, w.dayKey!, pos + 1);
   const lastW = counted[counted.length - 1] ?? null;
 
@@ -158,7 +159,8 @@ export function moveSlot(plan: Plan, index: number, delta: -1 | 1): Plan {
   const j = index + delta;
   if (index < 0 || index >= slots.length || j < 0 || j >= slots.length) return plan;
   [slots[index], slots[j]] = [slots[j]!, slots[index]!];
-  return { ...plan, rotation: { ...plan.rotation, order: slots } };
+  const at = plan.rotation.startIndex;
+  return withStart({ ...plan, rotation: { ...plan.rotation, order: slots } }, at === index ? j : at === j ? index : at);
 }
 
 /** T14: põe um treino de novo ou um dia de descanso no fim da volta. */
@@ -179,7 +181,20 @@ export function canRemoveSlot(plan: Plan, index: number): boolean {
 
 export function removeSlot(plan: Plan, index: number): Plan {
   if (!plan.rotation || !canRemoveSlot(plan, index)) return plan;
-  return { ...plan, rotation: { ...plan.rotation, order: rotationSlots(plan).filter((_, i) => i !== index) } };
+  const at = plan.rotation.startIndex;
+  return withStart({ ...plan, rotation: { ...plan.rotation, order: rotationSlots(plan).filter((_, i) => i !== index) } }, at !== undefined && at > index ? at - 1 : at);
+}
+
+function withStart(plan: Plan, at: number | undefined): Plan {
+  const { startIndex: _old, ...rotation } = plan.rotation!;
+  return { ...plan, rotation: at ? { ...rotation, startIndex: at } : rotation };
+}
+
+/** KT07: corrige o próximo treino: a volta segue deste lugar, e o histórico, a presença e o XP ficam como estão. */
+export function setNextSlot(plan: Plan, index: number, now: Date): Plan {
+  const slot = rotationSlots(plan)[index];
+  if (!plan.rotation || !slot || !isWorkoutSlot(slot)) return plan;
+  return withStart({ ...plan, rotation: { ...plan.rotation, order: rotationSlots(plan), restartAt: now.toISOString() } }, index);
 }
 
 export function setRotationPerWeek(plan: Plan, perWeek: number): Plan {
@@ -189,7 +204,7 @@ export function setRotationPerWeek(plan: Plan, perWeek: number): Plan {
 
 export function restartRotation(plan: Plan, now: Date): Plan {
   if (!plan.rotation) return plan;
-  return { ...plan, rotation: { ...plan.rotation, restartAt: now.toISOString() } };
+  return withStart({ ...plan, rotation: { ...plan.rotation, restartAt: now.toISOString() } }, undefined);
 }
 
 /** Folga máxima seguida que não quebra a sequência na rotação (T14: ou o maior descanso da volta). */

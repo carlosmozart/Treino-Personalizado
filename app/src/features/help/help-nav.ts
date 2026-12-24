@@ -59,7 +59,8 @@ export async function flashAnchor(anchor: string): Promise<boolean> {
 }
 
 function flashElement(el: HTMLElement) {
-  el.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
+  // cartão mais alto que a tela: pelo começo, senão o título fica fora
+  el.scrollIntoView({ block: el.offsetHeight > window.innerHeight * 0.8 ? 'start' : 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
   el.classList.remove(FLASH);
   void el.offsetWidth; // reinicia a animação se já estava destacado
   el.classList.add(FLASH);

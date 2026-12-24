@@ -13,6 +13,9 @@ android {
     kotlinOptions {
         jvmTarget = '21'
     }
+    testOptions {
+        unitTests.includeAndroidResources = true
+    }
     buildFeatures {
         buildConfig true
     }
@@ -84,7 +87,12 @@ dependencies {
     implementation 'androidx.health.connect:connect-client:1.1.0'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
     implementation project(':capacitor-android')
+    implementation project(':core:domain')
+    // KT12: só o ensaio da cópia usa o Room; a base que vale continua o IndexedDB até o KT13
+    implementation project(':core:data')
     testImplementation "junit:junit:$junitVersion"
+    // KT10: os serviços nativos testados no computador, com o Android simulado
+    testImplementation "org.robolectric:robolectric:4.14.1"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')

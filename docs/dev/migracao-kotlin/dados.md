@@ -28,6 +28,8 @@ Princípio da transição — em cada instalação, apenas uma base aceita grava
 | Toque duplo, conclusão automática concorrente ou escrita antiga atrasada | Um resultado por revisão. O rascunho antigo não reaparece e outra sessão não é apagada. |
 | Edição posterior, reabrir treino, desfazer exclusão | Manter ID quando aplicável, ordem no histórico e política de check-in atual. |
 
+**Feito em 22/12/2026.** `finishSession` em [app-db.ts](../../../app/src/storage/app-db.ts) grava `app` e apaga `session` na mesma transação. `Persister.exclusive` segura as duas filas durante a conclusão, e o que muda nesse intervalo é refeito por cima do treino salvo. O resultado é `saved`, `empty`, `no-session`, `busy`, `conflict` ou `failed`. A tentativa é identificada só pelo ID da sessão: duas janelas com o mesmo treino aberto não são distinguidas por revisão.
+
 **Limite da entrega.** Não misturar KT01 com Room ou com alteração de prescrição. Se o caminho novo falhar, manter a sessão disponível e corrigir a operação. Não reativar a exclusão independente como alternativa.
 
 ## KT03 — backup e restauração
@@ -42,6 +44,17 @@ Princípio da transição — em cada instalação, apenas uma base aceita grava
 6. **KT03.6 · compatibilidade.** Manter arquivos fictícios versionados para v1 legado, v2 com senha, v3 atual e v3 protegido pelo envelope v2. `AppData.schemaVersion = 1`, `backupVersion = 3`, versão do envelope, arquivo de plano v1 e versão Room são contratos independentes. Verificar o mesmo arquivo nos leitores TS e Kotlin quando o nativo existir. Incluir senha com acentos, campos opcionais, sobrescrita e junção.
 
 **Aceite.** Exportar em A, restaurar em B e comparar registros e marcas de exclusão. Validar falha sem perda em A. O backup comum não contém a galeria nem substitui o rascunho em andamento. Explicitar a cobertura e provar o mecanismo separado de transporte das fotos.
+
+**Estado em 22/12/2026.** Pronto no código, aberto pelo ensaio em aparelho.
+
+- Leitura: [backup-validate.ts](../../../app/src/domain/backup-validate.ts) confere todas as partes e devolve onde está o primeiro defeito. Treino de plano apagado é aceito; plano ativo inexistente passa para um que existe; IDs de treino repetidos são separados; formato mais novo pede para atualizar o app.
+- Restauração: [RestoreBackup.tsx](../../../app/src/features/profile/RestoreBackup.tsx) mostra a prévia calculada por [backup-restore.ts](../../../app/src/domain/backup-restore.ts). `replaceAppData` grava os dados novos e os de antes (`before-restore`) na mesma transação. O treino em andamento nunca é substituído: a pessoa é avisada e confirma.
+- Limites: 15 MiB de conteúdo e 20 MiB + 4 KiB de arquivo, em bytes UTF-8, iguais no leitor e no plugin (`tests/backup-limits.test.mjs`). O app reabre o arquivo antes de dar o backup por bom; se não conseguir, salva e avisa.
+- Cópia automática: relê a preferência ao vencer o atraso e antes de gravar, confere espaço, grava ao lado, compara byte a byte e só então troca a do dia. O último sucesso e a falha ficam em `tp-copia-auto`, neste aparelho, e a falha religa o lembrete de backup.
+- Lugar da cópia (decisão do Carlos, 22/12/2026): sem senha, em `noBackupFilesDir/copias-automaticas`, por [PrivateCopies.java](../../../android/app/src/main/java/com/treinopersonalizado/app/PrivateCopies.java), em qualquer Android; com senha, em Downloads (Android 10 ou mais novo). As do app são listadas e restauradas no Perfil e na tela de dados que não abrem. Como somem na desinstalação, não dispensam o lembrete de backup. Um aviso único explica a mudança e fala das cópias antigas em Downloads, que o app não apaga.
+- Compatibilidade: arquivos em [fixtures](../../../app/src/domain/fixtures) e `backup-compat.test.ts`. Não regravar: servem também ao leitor Kotlin.
+
+**Pendência.** Ensaiar num aparelho a cópia dentro do app e, no Android 10 ou mais novo, a troca da cópia do dia em Downloads, a limpeza das antigas e a falta de espaço; o código do MediaStore só foi compilado, e os testes locais cobrem tamanho, comparação e nome.
 
 ## KT11 — contratos e modelo Room
 
@@ -71,6 +84,22 @@ Princípio da transição — em cada instalação, apenas uma base aceita grava
 
 **Aceite.** Em bases fictícias, executar a mesma sequência pelos dois adaptadores e comparar exportação normalizada, retomada, histórico, XP, desfechos de falha e consultas. Room ainda não recebe gravações do usuário.
 
+### Como ficou (23/12/2026)
+
+Código em [`:core:data`](../../../android/core/data) e, na página, [records.ts](../../../app/src/storage/records.ts) e [room-repository.ts](../../../app/src/storage/room-repository.ts). O contrato é [DataContract.kt](../../../android/core/domain/src/main/kotlin/com/treinopersonalizado/core/records/DataContract.kt). Nada disso roda no app ainda: o módulo fica fora do APK, e a ponte do Capacitor entra no KT12.
+
+- **Registros.** A página separa `AppData` em registros (categoria e id) e manda só a diferença desde a última revisão confirmada. Pedido grande vai em partes de até 200 mudanças ou 512 mil caracteres, aplicadas numa transação só.
+- **Tabelas.** Plano e treino têm tabelas próprias, até a série. Os outros registros (perfil, ajustes, pesagens, água, XP, protocolo, carimbos) ficam em `record`, com categoria, id, data e JSON. Uma categoria ganha tabela própria quando uma tela ou regra em Kotlin precisar consultá-la, por migração.
+- **Nada some.** Campo desconhecido, `null` explícito ou tipo inesperado fica em `extra` e volta igual. Vazio, ausente e zero continuam diferentes.
+- **Carga.** Gramas inteiras. Nos dois backups reais, nenhuma das 872 cargas passou de duas casas. Quando a conversão mudaria o número (importado em libras), o valor exato também fica guardado, e é ele que sai.
+- **Identidade.** O movimento é o nome normalizado, que já traz variação e equipamento ("(Máquina)"). Nomes diferentes nunca são unidos. O exercício do plano tem id por plano, dia e posição, além do `id` original, que pode se repetir.
+- **Histórico.** `workout.planId` é só referência: apagar o plano não apaga treino.
+- **Pedidos.** Repetir um pedido devolve o resultado que ele teve. Revisão antiga volta como `CONFLICT` e nunca grava por cima. `DRAFT_CONFLICT` é o rascunho de outro treino.
+- **Arquivo.** O Android apaga sozinho um banco corrompido e abre outro vazio. `KeepCorruptFile` impede isso. Também não há recriação destrutiva.
+- **Fica no navegador.** A chave do backup automático com senha é uma `CryptoKey` e não vai para o Room. No KT13 ela continua no WebView.
+
+**Mudar o esquema.** Subir `TrainingDatabase.VERSION`, escrever a migração, guardar o novo arquivo em `schemas/` e estender `DatabaseFileTest`. O CI falha se o esquema gerado não for o do Git. A sequência de prova nasce do teste do TypeScript: `npx vitest run room-repository -u`.
+
 ## KT12 — ensaio de importação
 
 O JavaScript da mesma origem do WebView é o leitor da base antiga. A ponte envia lotes validados ao importador Kotlin. Não acessar os arquivos internos do IndexedDB como banco SQLite. Preservar pacote, perfil de armazenamento e origem durante o ensaio. Uma instalação `.novo` serve para dados fictícios próprios, sem acesso à base do aplicativo principal.
@@ -82,6 +111,27 @@ O JavaScript da mesma origem do WebView é o leitor da base antiga. A ponte envi
 5. **Provar restauração.** Exportar a partir da cópia, restaurar em instalação descartável e comparar novamente. Incluir 2.x com dados agregados, 3.x com histórico extenso e novo usuário sem registros. Testar aparelho offline e atualização com WebView atualizado.
 
 **Evidência por execução.** Versão de origem e destino, geração, número de lotes por categoria, diferenças por campo sem valores pessoais, tempo, pico de espaço e resultado de reabertura. Para liberar KT13, exigir zero perdas ou duplicações e nenhuma diferença sem justificativa registrada.
+
+### Como ficou (23/12/2026)
+
+Pronto no código, aberto pelo ensaio num celular. A página conduz: [rehearsal.ts](../../../app/src/storage/rehearsal.ts) copia, [rehearsal-check.ts](../../../app/src/storage/rehearsal-check.ts) compara e [data-copy.ts](../../../app/src/platform/data-copy.ts) liga isso aos dados do aparelho. No Android, [DataCopy.kt](../../../android/core/data/src/main/kotlin/com/treinopersonalizado/core/data/DataCopy.kt) guarda a geração provisória em `noBackupFilesDir/ensaio-room`, fora do backup da conta Google.
+
+- **Quando roda.** Só no APK de teste, junto com **Gerar relatório**. O app oficial leva o código, mas não o executa. A origem é só lida, e `describe` continua respondendo `indexeddb` e `none`.
+- **O que copia.** Dados do app, treino em andamento, dados de antes da última restauração e fotos, com a imagem grande e a miniatura.
+- **O que não copia.** A chave do backup automático (`CryptoKey`), a cópia bruta do app 2.x (`legacy-snapshot`), os dados que não abriram (`unreadable`) e as preferências de tela do `localStorage`. Continuam no WebView, também depois da troca do KT13. Precisam de destino antes de retirar o Capacitor (KT19).
+- **Origem estável.** Grava as filas pendentes e tira um resumo SHA-256 de tudo. No fim, tira outro: se mudou, recomeça, até duas vezes.
+- **Retomada.** Cada pedido tem id fixo na geração, e os lotes recebidos ficam no banco provisório. Interrompido, continua de onde parou, se a origem e o esquema são os mesmos.
+- **Fotos.** Blocos de 256 KiB num arquivo provisório, que só vira definitivo com tamanho e SHA-256 conferidos. O nome do arquivo é o resumo do id. Foto que já não tinha a imagem grande vira observação, não diferença.
+- **Conferência.** Fecha e reabre o banco, `integrity_check`, chaves estrangeiras, somas feitas em SQL, cada campo de cada registro, ordem, consulta do histórico, contas do app (volume, recordes, XP, rotação, sugestão) e o backup feito da cópia restaurado num app vazio.
+- **Evidência.** O relatório mostra só categoria e campo. Nome de exercício, data e valor nunca aparecem.
+- **Limites.** 90 s por ensaio; passando disso, o relatório sai e o próximo continua. Exige 50 MB livres além da cópia.
+- **Permissão revogada** não se aplica: as fotos vêm do IndexedDB do app, sem permissão do Android.
+
+A tabela `photo` entrou no esquema versão 1, que ainda não saiu em nenhuma versão.
+
+**Primeiro celular (24/12/2026).** Android 17, WebView 159, 72 treinos de verdade: a cópia ficou igual, em 1,1 s, reaberta e sem recomeço. Sem fotos e sem treino aberto no momento.
+
+**Falta para fechar.** Repetir com pelo menos uma foto e um treino em andamento.
 
 ## KT13 — troca da base e recuperação
 
@@ -100,3 +150,15 @@ O JavaScript da mesma origem do WebView é o leitor da base antiga. A ponte envi
 **Atualizações tardias.** Provar instalação direta da 2.x e da 3.43.0 sobre a versão candidata, inclusive com o migrador intermediário nunca executado. Antes de retirar Capacitor, manter um leitor de compatibilidade isolado que reproduza a origem original do WebView e exponha apenas a importação local. Testar em APK assinado compatível. Se a leitura falhar, manter o caminho anterior disponível até resolver. Um backup manual não pode ser a única saída para quem já tem dados locais.
 
 **Piloto.** Começar por base sintética, depois instalação de teste com atualização real, depois grupo pequeno. Reabrir offline, concluir novo treino, corrigir o anterior, restaurar backup e atualizar de novo. Somente ampliar quando o histórico sobreviver a tudo. Tratar o prazo de retenção da cópia antiga, o aviso e a exclusão de dados pessoais antes de encerrar o piloto.
+
+### Como ficou (24/12/2026)
+
+Pronto no código, aberto pelo piloto num celular. No Android, `AppBase.kt` guarda tudo em `filesDir/base/`; na página, [active-base.ts](../../../app/src/storage/active-base.ts) conduz a troca e [BaseSwitch.tsx](../../../app/src/features/recovery/BaseSwitch.tsx) pede a confirmação.
+
+- **Quem troca.** Só o APK de teste (`.novo`) oferece, em Perfil › Sobre › **Usar o banco novo**. O app oficial continua no IndexedDB, mas abre uma troca já feita.
+- **Quando.** Na abertura seguinte, antes de carregar os dados, com nenhuma outra gravação em curso. Copia, confere campo a campo e só então ativa. Qualquer diferença ou falha antes disso descarta a cópia e segue no IndexedDB.
+- **Qual vale.** A linha `activation` dentro do próprio Room. `estado.json` (`COPYING`, `PROMOTING`, `ACTIVE`, `LOST`) só ajuda a retomar. Depois da troca, um banco que não abre leva à tela de recuperação, nunca de volta ao IndexedDB.
+- **Recuperar.** Se o banco novo não abre, a pessoa escolhe um backup na tela de recuperação. O arquivo que não abriu não é apagado: vai para `separado-N`.
+- **O que não vai.** `CryptoKey` do backup automático, `legacy-snapshot`, `unreadable` e as preferências do `localStorage`.
+- **Espaço.** O IndexedDB e as fotos antigas ficam intactos durante o piloto, então os dados ocupam cerca do dobro. O prazo para apagar ainda está por decidir.
+- **Falta.** Troca num celular com foto e treino aberto, atualização por cima de uma instalação já trocada, restauração de backup, e instalação direta da 2.x e da 3.43.0 sobre a candidata.

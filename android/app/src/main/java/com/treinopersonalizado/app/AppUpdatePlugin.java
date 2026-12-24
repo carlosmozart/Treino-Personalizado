@@ -25,12 +25,6 @@ import java.util.Locale;
  */
 @CapacitorPlugin(name = "AppUpdate")
 public class AppUpdatePlugin extends Plugin {
-    // Só aceita releases deste repositório; o redirecionamento seguinte é https -> https.
-    static final String ALLOWED_PREFIX =
-        "https://github.com/carlosmozart/Treino-Personalizado/releases/download/";
-    // W5: o mesmo arquivo pela API do GitHub (asset por id), quando o link acima falha.
-    static final String API_PREFIX =
-        "https://api.github.com/repos/carlosmozart/Treino-Personalizado/releases/assets/";
     static final String FILE_NAME = "treino-update.apk";
     private static final long MIN_APK_BYTES = 100_000L;
 
@@ -38,18 +32,21 @@ public class AppUpdatePlugin extends Plugin {
     public void download(PluginCall call) {
         String url = call.getString("url", "");
         String expected = call.getString("sha256", "").trim().toLowerCase(Locale.ROOT);
-        boolean viaApi = url.startsWith(API_PREFIX) && url.substring(API_PREFIX.length()).matches("[0-9]+");
-        if (!viaApi && (!url.startsWith(ALLOWED_PREFIX) || !url.endsWith(".apk"))) {
+        boolean viaApi = UpdateRules.viaApi(url);
+        if (!UpdateRules.allowed(url)) {
             call.reject("Endereço de atualização não permitido.", "BAD_URL");
             return;
         }
-        if (!expected.matches("[0-9a-f]{64}")) {
+        if (!UpdateRules.validHash(expected)) {
             call.reject("Atualização sem SHA-256 válido.", "NO_HASH");
             return;
         }
 
         new Thread(() -> {
-            File target = new File(getContext().getCacheDir(), FILE_NAME);
+            // só ganha o nome final depois de conferido: o instalador nunca pega um arquivo pela metade
+            File target = new File(getContext().getCacheDir(), FILE_NAME + ".parte");
+            File ready = new File(getContext().getCacheDir(), FILE_NAME);
+            ready.delete();
             HttpURLConnection conn = null;
             try {
                 conn = (HttpURLConnection) new URL(url).openConnection();
@@ -92,6 +89,7 @@ public class AppUpdatePlugin extends Plugin {
                     call.reject("O arquivo baixado não confere com o SHA-256 publicado.", "HASH_MISMATCH");
                     return;
                 }
+                if (!target.renameTo(ready)) throw new Exception("não deu para guardar o arquivo");
                 JSObject result = new JSObject();
                 result.put("bytes", received);
                 call.resolve(result);

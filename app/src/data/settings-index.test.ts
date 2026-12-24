@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { SETTINGS_INDEX, searchSettings } from './settings-index';
 
-const SRC = Object.values(import.meta.glob<string>(['../features/profile/*.tsx', '!../features/profile/*.test.tsx'], { query: '?raw', import: 'default', eager: true })).join('\n');
+const SRC = Object.values(import.meta.glob<string>(['../features/profile/*.tsx', '!../features/profile/*.test.tsx', '!../features/profile/TestReport.tsx'], { query: '?raw', import: 'default', eager: true })).join('\n');
 
 describe('busca nos ajustes', () => {
   it('toda chave do Perfil está no índice', () => {

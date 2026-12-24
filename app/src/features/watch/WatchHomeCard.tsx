@@ -77,9 +77,9 @@ function WatchSessions() {
   const buttons = (a: WatchActivity) => (
     <span className="flex shrink-0 gap-1">
       <button type="button" onClick={() => dismiss(a.id)} aria-label={`Não registrar ${activityLabel(a)}`}
-        className="h-9 rounded-lg px-2 text-sm text-muted">Agora não</button>
+        className="h-11 rounded-lg px-2 text-sm text-muted">Agora não</button>
       <button type="button" onClick={() => add(a)} aria-label={`Registrar ${activityLabel(a)} de ${durationText(a.minutes)}`}
-        className="h-9 rounded-lg bg-primary px-3 text-sm font-semibold text-white">Registrar</button>
+        className="h-11 rounded-lg bg-primary px-3 text-sm font-semibold text-white">Registrar</button>
     </span>
   );
   const row = (key: string, name: string, detail: string, right: ReactNode) => (
@@ -161,7 +161,7 @@ export function WatchHomeCard() {
           </p>
         </div>
         <button type="button" onClick={() => void refresh(true)} disabled={busy} aria-label="Sincronizar com o relógio"
-          className="h-9 shrink-0 rounded-lg bg-surface-2 px-3 text-sm font-semibold disabled:opacity-50">
+          className="h-11 shrink-0 rounded-lg bg-surface-2 px-3 text-sm font-semibold disabled:opacity-50">
           {busy ? 'Lendo…' : 'Sincronizar'}
         </button>
       </div>
@@ -200,11 +200,11 @@ export function WatchHomeCard() {
       <WatchSessions />
 
       {appName && ((stale || nothing) ? (
-        <button type="button" onClick={() => void openApp()} className="mt-3 h-10 w-full rounded-xl bg-surface-2 text-sm font-semibold">
+        <button type="button" onClick={() => void openApp()} className="mt-3 h-11 w-full rounded-xl bg-surface-2 text-sm font-semibold">
           Abrir o {appName} para sincronizar o relógio
         </button>
       ) : (
-        <button type="button" onClick={() => void openApp()} className="mt-3 h-9 text-sm font-semibold text-primary">
+        <button type="button" onClick={() => void openApp()} className="mt-3 h-11 text-sm font-semibold text-primary">
           Abrir o {appName}
         </button>
       ))}

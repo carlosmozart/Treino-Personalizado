@@ -31,7 +31,7 @@ AppData {
   water          { [data]: ml }
   gamification   XP, check-ins com XP, bônus, conquistas
   settings       descanso, som, vibração, lembretes
-  meta           último backup, última versão vista, dicas vistas
+  meta           último backup, última versão vista (do aparelho: restaurar não troca), dicas vistas
 }
 ```
 
@@ -124,6 +124,8 @@ descartes. Falta rodar sobre os backups dos outros dois usuários, localmente, a
   `Workout` (O1); nada marcado → nada é gravado. Duração acima de 5 h é descartada.
 - **Store** (`store/app-store.ts`, Zustand): `init` (carrega ou migra), `run(ação)`,
   `startWorkout`/`updateSession`/`finishWorkout`/`discardWorkout`, `takeEvents`, `flush`.
+- **Concluir o treino** (KT01): `finishWorkout` é assíncrona e só responde `saved` depois que `finishSession`
+  gravou os dados e apagou o rascunho na mesma transação; se falhar, a sessão continua aberta.
 - **Gravação** (`storage/persister.ts`): adiada (~250 ms), em fila, a última versão vence; o
   treino em andamento fica numa chave própria (`session`) por ser gravado a cada toque. Ao ir
   para segundo plano (`visibilitychange`/`pagehide`) tudo é gravado na hora. Falha de gravação

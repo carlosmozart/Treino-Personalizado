@@ -1,121 +1,66 @@
-import { TEXT_SCALES, textScaleOf } from '../../domain/text-scale';
 import { DumbbellsField } from './DumbbellsField';
 import { WatchSettings } from '../watch/WatchSettings';
-import { useEffect, useRef, useState } from 'react';
-import { updateMeta, updateSettings } from '../../domain/actions';
-import { buildBackup, readBackup } from '../../domain/backup';
-import { historyCsv } from '../../domain/history-csv';
-import { canAutoBackup, saveBackupFile } from '../../platform/backup-file';
-import { isNative } from '../../platform/platform';
-import { dataStatus } from '../../domain/data-status';
+import { useEffect, useState } from 'react';
+import { updateSettings } from '../../domain/actions';
 import { errorReport, useErrorLog } from '../../platform/error-log';
 import { problemReportUrl } from '../../platform/problem-report';
-import { toDateKey } from '../../domain/dates';
-import { loadSourceOf, type AppData, type LoadSource, type Settings, type ThemePref } from '../../domain/model';
-import { mergeBackup, restoreBackup } from '../../domain/profile-view';
-import { Sheet } from '../../ui/Sheet';
+import { loadSourceOf, type LoadSource, type Settings } from '../../domain/model';
 import { useAppStore } from '../../store';
 import { NumberField } from '../../ui/NumberField';
 import { DurationWheel } from '../../ui/DurationWheel';
-import { ACCENTS } from '../../ui/theme';
 import type { WeekStart } from '../../domain/dates';
-import { hasPrize } from '../../domain/prizes';
 import { WarmupRampEditor } from './WarmupRampEditor';
-import { askMotionPermission } from '../../domain/shake';
 import { searchSettings, type SettingEntry } from '../../data/settings-index';
 import { flashFirst } from '../help/help-nav';
-import { formatClock, plural } from '../../ui/format';
+import { formatClock } from '../../ui/format';
 import { Icon } from '../../ui/Icon';
-import { setSystemBackup, useSystemBackup } from '../../platform/system-backup';
-import { AutoBackupPassword } from './AutoBackupPassword';
 import { Card, INPUT } from './profile-ui';
 import { AlarmSettings } from './AlarmSettings';
 import { UpdateControls } from './UpdateOffer';
 import { WhatsNewButton } from './WhatsNew';
-import { ImportAppButton } from './ImportAppSheet';
 import { CreditsButton } from './Credits';
-import { encryptBackup } from '../../domain/backup-crypto';
+import { TestReportButton } from './TestReport';
+import { BaseSwitchCard } from '../recovery/BaseSwitch';
 import { ensureNotificationPermission, notificationsAvailable } from '../../platform/notifications';
 import { resyncReminders } from '../plan/reminders-sync';
 import { parseTrainingTime } from '../../domain/reminders';
-import { activeSeason, seasonalPref, seasonColors, type SeasonalPref } from '../../domain/seasonal';
 
-/** Configurações agrupadas (O19): treino, dados e backup, conta, sobre. */
-export function SettingsSection() {
+/** Perfil → Treino: os mesmos ajustes do painel do treino, mais avisos e semana. */
+export function TrainingSettings() {
   const settings = useAppStore(s => s.data?.settings);
   const run = useAppStore(s => s.run);
   if (!settings) return null;
   const set = (patch: Partial<Settings>) => run((d, t) => updateSettings(d, patch, t));
-
   return (
-    <>
-      <SettingsSearch />
-      <Card title="Treino" help="ajustes-treino">
-        <WorkoutSettingsFields />
-        <SettingsGroup id="avisos" title="Avisos e semana"
-          summary={`Semana começa ${{ seg: 'na segunda', dom: 'no domingo', sab: 'no sábado' }[settings.weekStart ?? 'seg']}${notificationsAvailable() ? ` · lembrete ${settings.trainingReminders ? 'ligado' : 'desligado'}` : ''}`}>
-          <AlarmSettings />
-          {notificationsAvailable() && <ReminderToggle on={!!settings.trainingReminders} set={set} />}
-          <WeekStartChoice value={settings.weekStart ?? 'seg'} onChange={v => set({ weekStart: v })} />
-          {/* W10 */}
-          <Toggle label="Dia com atividade registrada (corrida, futebol…) não quebra a sequência" checked={settings.activitiesKeepStreak ?? false} onChange={v => set({ activitiesKeepStreak: v })} />
-        </SettingsGroup>
-      </Card>
-      <Card title="Aparência" help="aparencia">
-        <ThemeChoice value={settings.theme ?? 'system'} onChange={v => set({ theme: v })} />
-        {/* W17: tamanho do texto em passos; a tela toda muda na hora, e a frase abaixo serve de prévia */}
-        <p className="mt-3 text-sm font-semibold text-muted">Tamanho do texto</p>
-        <div role="radiogroup" aria-label="Tamanho do texto" className="mt-1 grid grid-cols-4 gap-1 rounded-xl bg-surface-2 p-1">
-          {TEXT_SCALES.map(t => {
-            const on = textScaleOf(settings) === t.id;
-            return (
-              <button key={t.id} type="button" role="radio" aria-checked={on} onClick={() => set({ textScale: t.id })}
-                className={`min-h-11 rounded-lg px-1 text-sm font-semibold ${on ? 'bg-primary text-white' : 'text-muted'}`}>{t.label}</button>
-            );
-          })}
-        </div>
-        <p className="mt-2 rounded-xl bg-surface-2 px-3 py-2" data-testid="previa-do-texto">
-          <span className="block font-bold">Supino Reto · 80 kg × 8</span>
-          <span className="block text-sm text-muted">É assim que o texto fica no treino. "Padrão" segue o tamanho do seu celular.</span>
-        </p>
-        {/* M25: cor de destaque */}
-        <p className="mt-3 text-sm font-semibold text-muted">Cor de destaque</p>
-        <div role="radiogroup" aria-label="Cor de destaque" className="mt-1 flex flex-wrap gap-2">
-          {ACCENTS.filter(a => !a.prize || hasPrize(settings, a.prize)).map(a => {
-            const on = (settings.accent ?? 'azul') === a.id;
-            return (
-              <button key={a.id} type="button" role="radio" aria-checked={on} aria-label={a.label} onClick={() => set({ accent: a.id })}
-                className={`flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold ${on ? 'bg-surface-2 ring-2 ring-[var(--color-ink)]' : 'bg-surface-2 text-muted'}`}>
-                <span aria-hidden="true" className="size-5 rounded-full" style={{ background: a.hex }} />{a.label}
-              </button>
-            );
-          })}
-        </div>
-        {seasonColors(settings, toDateKey(new Date())) && (
-          <p data-testid="cor-da-epoca" className="mt-2 text-xs text-faint">
-            Agora o app está com as cores do tema de época. A sua cor volta quando o tema acabar; para usá-la já, desligue "Cores da época" logo abaixo.
-          </p>
-        )}
-        <SeasonalChoice settings={settings} set={set} />
-        <Toggle label="Resumo da semana e do mês no Início" checked={settings.recaps ?? true} onChange={v => set({ recaps: v })} />
-        {/* Y17: presente do calendário do advento */}
-        {hasPrize(settings, 'enfeite-sequencia') && (
-          <Toggle label="Gorrinho de Natal na sequência do Início (presente do advento)" checked={settings.streakHat !== false} onChange={v => set({ streakHat: v })} />
-        )}
-      </Card>
-      <BackupCard />
-      <Card title="Sobre" help="sobre">
-        <p className="text-sm text-muted">Versão {__APP_VERSION__}. Ilustrações dos exercícios: Everkinetic (CC BY-SA 4.0), detalhes em Créditos e licenças.</p>
-        <UpdateControls />
-        {/* os atalhos lado a lado, com espaço entre eles (antes saíam grudados) */}
-        <div className="flex flex-wrap gap-x-5 gap-y-1">
-          <WhatsNewButton />
-          <CreditsButton />
-          <ErrorLogButton />
-          <ReportProblemLink />
-        </div>
-      </Card>
-    </>
+    <Card title="Treino" help="ajustes-treino">
+      <WorkoutSettingsFields />
+      <SettingsGroup id="avisos" title="Avisos e semana"
+        summary={`Semana começa ${{ seg: 'na segunda', dom: 'no domingo', sab: 'no sábado' }[settings.weekStart ?? 'seg']}${notificationsAvailable() ? ` · lembrete ${settings.trainingReminders ? 'ligado' : 'desligado'}` : ''}`}>
+        <AlarmSettings />
+        {notificationsAvailable() && <ReminderToggle on={!!settings.trainingReminders} set={set} />}
+        <WeekStartChoice value={settings.weekStart ?? 'seg'} onChange={v => set({ weekStart: v })} />
+        {/* W10 */}
+        <Toggle label="Dia com atividade registrada (corrida, futebol…) não quebra a sequência" checked={settings.activitiesKeepStreak ?? false} onChange={v => set({ activitiesKeepStreak: v })} />
+      </SettingsGroup>
+    </Card>
+  );
+}
+
+export function AboutCard() {
+  return (
+    <Card title="Sobre" help="sobre">
+      <p className="text-sm text-muted">Versão {__APP_VERSION__}. Ilustrações dos exercícios: Everkinetic (CC BY-SA 4.0), detalhes em Créditos e licenças.</p>
+      <UpdateControls />
+      {/* os atalhos lado a lado, com espaço entre eles (antes saíam grudados) */}
+      <div className="flex flex-wrap gap-x-5 gap-y-1">
+        <WhatsNewButton />
+        <CreditsButton />
+        <TestReportButton />
+        <ErrorLogButton />
+        <ReportProblemLink />
+      </div>
+      <BaseSwitchCard />
+    </Card>
   );
 }
 
@@ -123,7 +68,7 @@ const OPEN_KEY = 'tp-ajustes-abertos';
 const OPEN_SETTING_EVENT = 'abrir-ajuste';
 
 /** Y21: busca nos ajustes: acha pelo nome ou por outras palavras e leva até a linha. */
-function SettingsSearch() {
+export function SettingsSearch() {
   const [query, setQuery] = useState('');
   const hits = searchSettings(query);
   const go = (e: SettingEntry) => {
@@ -312,12 +257,12 @@ export function WorkoutSettingsFields({ openFirst = false }: { openFirst?: boole
         {(settings.showIllustrations ?? true) && (
           <div className="py-2">
             <p className="text-sm font-semibold text-muted">Tamanho da ilustração</p>
-            <div role="radiogroup" aria-label="Tamanho da ilustração" className="mt-1 grid grid-cols-3 gap-1 rounded-xl bg-surface-2 p-1">
+            <div role="radiogroup" aria-label="Tamanho da ilustração" className="mt-1 flex flex-wrap gap-1 rounded-xl bg-surface-2 p-1">
               {([['small', 'Pequena'], ['medium', 'Média'], ['large', 'Grande']] as const).map(([id, label]) => {
                 const on = (settings.illustrationSize ?? 'medium') === id;
                 return (
                   <button key={id} type="button" role="radio" aria-checked={on} onClick={() => set({ illustrationSize: id })}
-                    className={`min-h-11 rounded-lg text-sm font-semibold ${on ? 'bg-primary text-white' : 'text-muted'}`}>{label}</button>
+                    className={`min-h-11 flex-auto rounded-lg px-2 text-sm font-semibold ${on ? 'bg-primary text-white' : 'text-muted'}`}>{label}</button>
                 );
               })}
             </div>
@@ -336,146 +281,6 @@ export function Toggle({ label, checked, onChange }: { label: string; checked: b
       <span className="font-semibold">{label}</span>
       <input type="checkbox" role="switch" checked={checked} onChange={e => onChange(e.target.checked)} className="size-6 shrink-0 accent-[var(--color-primary)]" />
     </label>
-  );
-}
-
-function BackupCard() {
-  const systemBackup = useSystemBackup(s => s.choice);
-  const run = useAppStore(s => s.run);
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [pending, setPending] = useState<{ text: string; needsPassword: boolean } | null>(null);
-  // T1: o backup lido espera a escolha entre juntar e substituir
-  const [choice, setChoice] = useState<{ data: AppData; summary: string } | null>(null);
-  const [password, setPassword] = useState('');
-  const [message, setMessage] = useState('');
-
-  const settings = useAppStore(s => s.data?.settings);
-  const lastBackupAt = useAppStore(s => s.data?.meta.lastBackupAt);
-  const [protect, setProtect] = useState(false);
-  const [newPassword, setNewPassword] = useState('');
-  const [repeat, setRepeat] = useState('');
-  const passwordProblem = !protect ? '' : newPassword.length < 6 ? 'A senha precisa de pelo menos 6 caracteres.'
-    : newPassword !== repeat ? 'As senhas não conferem.' : '';
-  const exportNow = async () => {
-    if (passwordProblem) { setMessage(passwordProblem); return; }
-    await useAppStore.getState().flush();
-    const data = useAppStore.getState().data;
-    if (!data) return;
-    try {
-      const backup = buildBackup(data, __APP_VERSION__);
-      // com senha: o mesmo formato cifrado do app atual (AES-GCM + PBKDF2), lido nos dois apps
-      const content = JSON.stringify(protect ? await encryptBackup(backup, newPassword, __APP_VERSION__) : backup);
-      // a mensagem de sucesso só aparece depois que o arquivo foi de fato gravado
-      const result = await saveBackupFile(`treino-backup-${toDateKey(new Date())}.json`, content);
-      if (result === 'saved') run(d => updateMeta(d, { lastBackupAt: new Date().toISOString() }));
-      setMessage(result === 'saved' ? (protect ? 'Backup com senha salvo. Sem a senha, ele não pode ser aberto.' : 'Backup salvo.') : '');
-    } catch (e) {
-      useErrorLog.getState().report(e, 'Backup');
-      setMessage('Não foi possível salvar o backup.');
-    }
-  };
-
-  // T9: o histórico em planilha, para abrir no Excel ou no Google Planilhas
-  const exportCsv = async () => {
-    await useAppStore.getState().flush();
-    const workouts = useAppStore.getState().data?.workouts ?? [];
-    if (!workouts.length) { setMessage('Ainda não há treinos para exportar.'); return; }
-    try {
-      const result = await saveBackupFile(`treino-historico-${toDateKey(new Date())}.csv`, historyCsv(workouts));
-      setMessage(result === 'saved' ? `Histórico exportado: ${plural(workouts.length, 'treino', 'treinos')}, uma linha por série.` : '');
-    } catch (e) {
-      useErrorLog.getState().report(e, 'Exportar CSV');
-      setMessage('Não foi possível exportar o histórico.');
-    }
-  };
-
-  const tryRead = async (text: string, pass?: string) => {
-    const result = await readBackup(text, pass);
-    if (result.kind === 'needs-password') { setPending({ text, needsPassword: true }); setMessage(pass ? 'Senha incorreta.' : 'Este backup tem senha.'); return; }
-    if (result.kind === 'invalid') { setPending(null); setMessage(result.reason); return; }
-    const d: AppData = result.data;
-    const summary = `${plural(d.workouts.length, 'treino', 'treinos')}, ${plural(Object.keys(d.plans).length, 'plano', 'planos')}`;
-    setPending(null); setPassword('');
-    setMessage('');
-    setChoice({ data: d, summary });
-  };
-  const restore = (how: 'merge' | 'replace') => {
-    if (!choice) return;
-    const { data: d, summary } = choice;
-    if (how === 'merge') run(cur => mergeBackup(cur, d));
-    else run((cur, now) => restoreBackup(cur, d, now));
-    setChoice(null);
-    setMessage(how === 'merge' ? `Backup juntado aos dados deste aparelho (${summary} no arquivo).` : `Backup restaurado: ${summary}.`);
-  };
-
-  return (
-    <Card title="Dados e backup" help="backup">
-      {/* N14: onde os dados estão, se há cópia automática e quando foi o último backup */}
-      {(() => {
-        const st = dataStatus({ native: isNative(), autoBackup: canAutoBackup() && (settings?.autoBackup ?? true), systemBackup: systemBackup === 'allowed', lastBackupAt, now: new Date() });
-        return (
-          <div aria-label="Onde ficam seus dados" role="group" className="space-y-1 rounded-xl bg-surface-2 p-3 text-sm">
-            <p className="font-semibold">Onde ficam seus dados</p>
-            <p className="text-muted">{st.where}</p>
-            <p className="text-muted">{st.copy}</p>
-            <p className={st.stale ? 'text-warning' : 'text-muted'}>{st.backup}</p>
-          </div>
-        );
-      })()}
-      <p className="text-sm text-muted">Guarde um arquivo com tudo (treinos, planos, peso) fora do aparelho. Aceita backups do app atual.</p>
-      <Toggle label="Proteger o backup com senha" checked={protect} onChange={setProtect} />
-      {protect && (
-        <div className="grid grid-cols-2 gap-2">
-          <input type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} aria-label="Nova senha do backup" placeholder="Senha" className={`${INPUT} mt-0`} />
-          <input type="password" value={repeat} onChange={e => setRepeat(e.target.value)} aria-label="Repita a senha" placeholder="Repita" className={`${INPUT} mt-0`} />
-          {passwordProblem && newPassword && <p className="col-span-2 text-xs text-warning">{passwordProblem}</p>}
-        </div>
-      )}
-      <div className="grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => void exportNow()} className="h-12 rounded-xl bg-primary font-bold text-white">Fazer backup</button>
-        <button type="button" onClick={() => fileRef.current?.click()} className="h-12 rounded-xl bg-surface-2 font-bold">Restaurar</button>
-      </div>
-      <button type="button" onClick={() => void exportCsv()} className="h-11 w-full rounded-xl text-sm font-semibold text-muted">
-        Exportar o histórico em planilha (CSV)
-      </button>
-      <ImportAppButton />
-      <input ref={fileRef} type="file" accept="application/json,.json" hidden aria-label="Arquivo de backup"
-        onChange={async e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) await tryRead(await f.text()); }} />
-      {pending?.needsPassword && (
-        <form onSubmit={e => { e.preventDefault(); void tryRead(pending.text, password); }} className="flex gap-2">
-          <input type="password" value={password} onChange={e => setPassword(e.target.value)} aria-label="Senha do backup" placeholder="Senha do backup" className={`${INPUT} mt-0`} />
-          <button type="submit" className="h-12 shrink-0 rounded-xl bg-surface-2 px-4 font-bold">Abrir</button>
-        </form>
-      )}
-      {message && <p role="status" className="text-sm text-muted">{message}</p>}
-      <Sheet title="Restaurar backup" open={choice !== null} onClose={() => { setChoice(null); setMessage('Restauração cancelada.'); }}>
-        <div className="space-y-3 px-1 pb-3">
-          <p className="text-sm text-muted">O arquivo tem {choice?.summary}.</p>
-          <button type="button" onClick={() => restore('merge')} className="w-full rounded-xl bg-primary p-3 text-left text-white">
-            <span className="block font-bold">Juntar com os dados atuais</span>
-            <span className="block text-sm opacity-90">Fica tudo o que já está aqui e entra o que só existe no backup. Se o mesmo registro estiver nos dois, vale o que foi alterado por último.</span>
-          </button>
-          <button type="button" onClick={() => restore('replace')} className="w-full rounded-xl bg-surface-2 p-3 text-left">
-            <span className="block font-bold text-danger">Substituir tudo pelo backup</span>
-            <span className="block text-sm text-muted">Os dados atuais deste aparelho são apagados e ficam só os do arquivo.</span>
-          </button>
-        </div>
-      </Sheet>
-      {canAutoBackup() && settings && (
-        <>
-          <Toggle label="Backup automático" checked={settings.autoBackup ?? true} onChange={v => run((d, t) => updateSettings(d, { autoBackup: v }, t))} />
-          <p className="text-xs text-faint">Depois de cada treino, pesagem, mudança no plano ou outro registro, uma cópia do dia vai para Downloads/TreinoPersonalizado (as 7 mais recentes). Fica no aparelho mesmo se o app for desinstalado.</p>
-          {(settings.autoBackup ?? true) && <AutoBackupPassword />}
-        </>
-      )}
-      {systemBackup !== 'unavailable' && (
-        <>
-          <Toggle label="Cópia na conta Google" checked={systemBackup === 'allowed'}
-            onChange={async v => { if (!(await setSystemBackup(v))) setMessage('Não foi possível mudar a cópia na conta Google.'); }} />
-          <p className="text-xs text-faint">O Android copia os dados do app, com saúde, Protocolo e fotos, para a sua conta e traz de volta num celular novo. Ele escolhe a hora e aceita até 25 MB: com muitas fotos, pode não copiar nada. Ao desligar, uma cópia já feita pode continuar na conta.</p>
-        </>
-      )}
-    </Card>
   );
 }
 
@@ -506,10 +311,10 @@ function WeekStartChoice({ value, onChange }: { value: WeekStart; onChange: (v: 
   return (
     <div className="py-2">
       <p className="text-sm font-semibold text-muted">A semana começa na</p>
-      <div role="radiogroup" aria-label="A semana começa na" className="mt-1 grid grid-cols-3 gap-1 rounded-xl bg-surface-2 p-1">
+      <div role="radiogroup" aria-label="A semana começa na" className="mt-1 flex flex-wrap gap-1 rounded-xl bg-surface-2 p-1">
         {([['seg', 'Segunda'], ['dom', 'Domingo'], ['sab', 'Sábado']] as const).map(([id, label]) => (
           <button key={id} type="button" role="radio" aria-checked={value === id} onClick={() => onChange(id)}
-            className={`min-h-11 rounded-lg text-sm font-semibold ${value === id ? 'bg-primary text-white' : 'text-muted'}`}>{label}</button>
+            className={`min-h-11 flex-auto rounded-lg px-2 text-sm font-semibold ${value === id ? 'bg-primary text-white' : 'text-muted'}`}>{label}</button>
         ))}
       </div>
       <p className="mt-1 text-xs text-faint">Vale para a semana do Início, a meta de treinos da semana, a refeição livre e os gráficos por semana.</p>
@@ -536,64 +341,6 @@ function ReminderToggle({ on, set }: { on: boolean; set: (patch: Partial<Setting
   );
 }
 
-const THEMES: { id: ThemePref; label: string }[] = [
-  { id: 'system', label: 'Sistema' },
-  { id: 'light', label: 'Claro' },
-  { id: 'dark', label: 'Escuro' }
-];
-
-function ThemeChoice({ value, onChange }: { value: ThemePref; onChange: (v: ThemePref) => void }) {
-  return (
-    <div role="radiogroup" aria-label="Tema" className="grid grid-cols-3 gap-1 rounded-xl bg-surface-2 p-1">
-      {THEMES.map(t => (
-        <button key={t.id} type="button" role="radio" aria-checked={value === t.id} onClick={() => onChange(t.id)}
-          className={`min-h-11 rounded-lg text-sm font-semibold ${value === t.id ? 'bg-primary text-white' : 'text-muted'}`}>
-          {t.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-const SEASONAL: { id: SeasonalPref; label: string }[] = [
-  { id: 'auto', label: 'Automático' },
-  { id: 'on', label: 'Sempre' },
-  { id: 'off', label: 'Desligado' }
-];
-
-/** Temas de época: Halloween (aranha, morcegos, abóbora escondida) e Natal (neve, pisca-pisca, presente, calendário do advento). */
-function SeasonalChoice({ settings, set }: { settings: Settings; set: (patch: Partial<Settings>) => void }) {
-  const pref = seasonalPref(settings);
-  const now = activeSeason(settings, toDateKey(new Date()));
-  return (
-    <div className="mt-4">
-      <p className="text-sm font-semibold text-muted">Temas de época</p>
-      <div role="radiogroup" aria-label="Temas de época" className="mt-1 grid grid-cols-3 gap-1 rounded-xl bg-surface-2 p-1">
-        {SEASONAL.map(o => (
-          <button key={o.id} type="button" role="radio" aria-checked={pref === o.id} onClick={() => set({ seasonalTheme: o.id })}
-            className={`min-h-11 rounded-lg text-sm font-semibold ${pref === o.id ? 'bg-primary text-white' : 'text-muted'}`}>{o.label}</button>
-        ))}
-      </div>
-      <p className="mt-1 text-xs text-faint">
-        {pref === 'off' ? 'Sem decorações de época.'
-          : pref === 'on' ? 'O ano todo: Natal de novembro a janeiro e Halloween no resto do ano.'
-          : `Halloween de 20 a 31 de outubro${now === 'halloween' ? ' (valendo agora)' : ''} e Natal em dezembro${now === 'natal' ? ' (valendo agora)' : ''}, com calendário do advento até o dia 24.`}
-      </p>
-      {pref !== 'off' && (
-        <>
-          <Toggle label="Cores da época (abóbora no Halloween, vermelho no Natal)" checked={settings.seasonalColors ?? true} onChange={v => set({ seasonalColors: v })} />
-          <Toggle label="Também durante o treino (só um enfeite parado)" checked={settings.seasonalInWorkout ?? true} onChange={v => set({ seasonalInWorkout: v })} />
-          {/* W18: sem animações, neve nem enfeites que se mexem, neste aparelho */}
-          <Toggle label="Menos movimento (sem animações nem neve)" checked={settings.reduceMotion ?? false} onChange={v => set({ reduceMotion: v })} />
-          {/* Y15: no iPhone, ligar pede a licença do acelerômetro (precisa de um toque) */}
-          <Toggle label="Sacudir o celular faz nevar (globo de neve, no Natal)" checked={settings.snowGlobe !== false}
-            onChange={v => { set({ snowGlobe: v }); if (v) void askMotionPermission(); }} />
-        </>
-      )}
-    </div>
-  );
-}
-
 const LOAD_SOURCES: { id: LoadSource; label: string; hint: string }[] = [
   { id: 'auto', label: 'Sugerida', hint: 'A progressão automática sugere a carga pelo histórico e diz o porquê.' },
   { id: 'last', label: 'Última vez', hint: 'Repete a carga da última vez, com as repetições do plano.' },
@@ -607,11 +354,11 @@ function WarmupRestChoice({ value, onChange }: { value: number | undefined; onCh
   return (
     <div className="py-2">
       <p className="text-sm font-semibold text-muted">Descanso depois do aquecimento</p>
-      <div role="radiogroup" aria-label="Descanso depois do aquecimento" className="mt-1 grid grid-cols-3 gap-1 rounded-xl bg-surface-2 p-1">
+      <div role="radiogroup" aria-label="Descanso depois do aquecimento" className="mt-1 flex flex-wrap gap-1 rounded-xl bg-surface-2 p-1">
         {options.map(([id, label]) => (
           <button key={id} type="button" role="radio" aria-checked={mode === id}
             onClick={() => onChange(id === 'same' ? undefined : id === 'none' ? 0 : (value || 45))}
-            className={`min-h-11 rounded-lg text-sm font-semibold ${mode === id ? 'bg-primary text-white' : 'text-muted'}`}>{label}</button>
+            className={`min-h-11 flex-auto rounded-lg px-2 text-sm font-semibold ${mode === id ? 'bg-primary text-white' : 'text-muted'}`}>{label}</button>
         ))}
       </div>
       {mode === 'own' && <DurationWheel label="Descanso depois do aquecimento" seconds={value!} min={15} max={600} onChange={onChange} />}
@@ -625,10 +372,10 @@ function LoadSourceChoice({ value, onChange }: { value: LoadSource; onChange: (v
   return (
     <div className="py-2">
       <p className="text-sm font-semibold text-muted">Carga ao abrir o treino</p>
-      <div role="radiogroup" aria-label="Carga ao abrir o treino" className="mt-1 grid grid-cols-3 gap-1 rounded-xl bg-surface-2 p-1">
+      <div role="radiogroup" aria-label="Carga ao abrir o treino" className="mt-1 flex flex-wrap gap-1 rounded-xl bg-surface-2 p-1">
         {LOAD_SOURCES.map(o => (
           <button key={o.id} type="button" role="radio" aria-checked={value === o.id} onClick={() => onChange(o.id)}
-            className={`min-h-11 rounded-lg text-sm font-semibold ${value === o.id ? 'bg-primary text-white' : 'text-muted'}`}>
+            className={`min-h-11 flex-auto rounded-lg px-2 text-sm font-semibold ${value === o.id ? 'bg-primary text-white' : 'text-muted'}`}>
             {o.label}
           </button>
         ))}

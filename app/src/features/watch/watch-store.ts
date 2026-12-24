@@ -119,7 +119,7 @@ async function readAll(data: AppData, granted: HcKind[], set: (s: Partial<WatchS
   set({ exercises: sessions });
   if (granted.includes('heart')) await part('Batimentos', errors, async () => {
     // até 12 h à frente: um app que grava no fuso errado deixa as medidas "no futuro"
-    const samples = await hcHeartRate(now.getTime() - 86_400_000, now.getTime() + AHEAD_MS);
+    const { samples } = await hcHeartRate(now.getTime() - 86_400_000, now.getTime() + AHEAD_MS);
     const last = samples[samples.length - 1];
     if (samples.length) set({ heart24h: { count: samples.length, last: last ? { bpm: Math.round(last[1]), at: last[0] } : null, avg: null } });
     else {
@@ -128,10 +128,15 @@ async function readAll(data: AppData, granted: HcKind[], set: (s: Partial<WatchS
     }
     // a sessão de musculação do relógio, quando houver, dá o horário de verdade do treino
     for (const target of heartTargets(data.workouts, sessions, now)) {
-      const found = heartSummary(await hcHeartRate(target.start, target.end), target.start, target.end)
-        ?? heartFromTotals(await hcHeartTotals(target.start, target.end));
+      const read = await hcHeartRate(target.start, target.end);
+      let found = heartSummary(read.samples, target.start, target.end), origin = read.origins[0];
+      if (!found) {
+        const totals = await hcHeartTotals(target.start, target.end);
+        found = heartFromTotals(totals);
+        origin = totals.origins?.[0];
+      }
       if (!found) continue;
-      const heart = target.watchMin ? { ...found, watchMin: target.watchMin } : found;
+      const heart = { ...found, ...(target.watchMin ? { watchMin: target.watchMin } : {}), ...(origin ? { origin } : {}) };
       useAppStore.getState().run((d, t) => setWorkoutHeart(d, target.id, heart, t));
     }
   });

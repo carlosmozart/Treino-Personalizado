@@ -13,7 +13,7 @@ interface ErrorLogState {
 }
 
 const KEY = 'vigor-error-log';
-const MAX = 20;
+const MAX = 40;
 
 function load(): ErrorEntry[] {
   try { const v: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]'); return Array.isArray(v) ? v.slice(-MAX) as ErrorEntry[] : []; }

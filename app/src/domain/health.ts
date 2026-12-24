@@ -53,21 +53,21 @@ export const TMB_FORMULAS: Record<TmbFormulaId, TmbFormula> = {
     recommended: true,
     needsBodyFat: false,
     compute: i => tmbMifflin(i.weightKg, i.heightCm, i.age, i.sex),
-    explain: 'Considerada pela maioria dos estudos comparativos atuais a fórmula mais precisa para a população em geral, incluindo pessoas com sobrepeso. Usa peso, altura, idade e sexo.'
+    explain: 'É a que o app usa por padrão. Foi criada em 1990 com adultos saudáveis, de peso normal e com obesidade. Usa peso, altura, idade e sexo; sem o sexo, fica no meio das duas contas. É uma estimativa: o gasto real de cada pessoa varia.'
   },
   harris: {
     label: 'Harris-Benedict',
     recommended: false,
     needsBodyFat: false,
     compute: i => tmbHarrisBenedict(i.weightKg, i.heightCm, i.age, i.sex),
-    explain: 'Versão revisada de 1984, por décadas a referência em nutrição clínica. Tende a superestimar levemente em quem tem mais gordura corporal.'
+    explain: 'Versão revisada de 1984. Pede as mesmas informações da Mifflin-St Jeor. Costuma dar um valor um pouco maior. Também é uma estimativa.'
   },
   katch: {
     label: 'Katch-McArdle',
     recommended: false,
     needsBodyFat: true,
     compute: i => tmbKatchMcArdle(i.weightKg, i.bodyFatPercent),
-    explain: 'Parte da massa magra em vez do peso total. Costuma ser a mais precisa para quem treina, mas exige saber o percentual de gordura.'
+    explain: 'Parte da massa magra em vez do peso total. Só é tão boa quanto o percentual de gordura informado: um erro nele muda o resultado.'
   }
 };
 
@@ -94,13 +94,13 @@ export interface BmiClass {
 
 export function classifyBmi(value: number): BmiClass {
   if (value < 18.5) return { label: 'Abaixo do peso', tone: 'info', position: (value / 18.5) * 20,
-    explain: 'Abaixo da faixa considerada saudável. Ganhar peso de forma gradual, com foco em massa muscular, costuma ser o objetivo recomendado.' };
+    explain: 'Abaixo da faixa de referência para adultos. Se não for o seu normal, vale conversar com um médico ou nutricionista.' };
   if (value < 25) return { label: 'Peso normal', tone: 'success', position: 20 + ((value - 18.5) / 6.5) * 30,
-    explain: 'Dentro da faixa considerada saudável para a maioria dos adultos.' };
+    explain: 'Dentro da faixa de referência para adultos.' };
   if (value < 30) return { label: 'Sobrepeso', tone: 'warning', position: 50 + ((value - 25) / 5) * 25,
     explain: 'Faixa de sobrepeso. Não significa necessariamente excesso de gordura — muita massa muscular também cai aqui —, então vale acompanhar a composição corporal junto com o peso.' };
   if (value < 35) return { label: 'Obesidade grau I', tone: 'danger', position: 75 + ((value - 30) / 5) * 15,
-    explain: 'Faixa de obesidade grau I. Treino de força com déficit calórico moderado ajuda a reduzi-la preservando massa magra.' };
+    explain: 'Faixa de obesidade grau I pela referência para adultos. Um médico ou nutricionista pode avaliar o seu caso.' };
   return { label: 'Obesidade grau II/III', tone: 'danger', position: 95,
     explain: 'Faixa elevada. Procure acompanhamento profissional (médico ou nutricionista) para um plano seguro e individualizado.' };
 }
@@ -113,7 +113,18 @@ export function idealWeightRange(heightCm: number): { min: number; max: number }
   return { min: round(18.5 * h * h), max: round(24.9 * h * h) };
 }
 
-/** Meta diária de água: 35 ml/kg + extra pela atividade, arredondada a 50 ml. */
+/** As faixas do IMC são de adultos: antes dos 20 anos a referência é outra, por idade e sexo. */
+export const bmiApplies = (age: number | null): boolean => age === null || age >= 20;
+
+export const WATER_GOAL = { min: 500, max: 8000 } as const;
+
+/** KT08: a meta de água: a que a pessoa escolheu ou, sem ela, a sugerida pelo peso. */
+export function waterGoalMl(p: { weightKg: number | null; activityLevel: ActivityLevel; waterGoalMl?: number | undefined }, weightKg = p.weightKg): number {
+  if (p.waterGoalMl) return Math.min(WATER_GOAL.max, Math.max(WATER_GOAL.min, Math.round(p.waterGoalMl / 50) * 50));
+  return waterTargetMl(weightKg ?? 0, p.activityLevel);
+}
+
+/** Água sugerida por dia (ponto de partida, não prescrição): 35 ml/kg + extra pela atividade, arredondada a 50 ml. */
 export function waterTargetMl(weightKg: number, activity: ActivityLevel | undefined): number {
   if (!weightKg) return 0;
   let base = weightKg * 35;

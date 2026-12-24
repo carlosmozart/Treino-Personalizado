@@ -1,11 +1,12 @@
 import { lazy, Suspense, useState } from 'react';
 import { withoutWeekday } from '../../domain/text';
 import { ReopenButton } from './WorkoutExtras';
-import { DAY_FULL_NAMES, type Workout } from '../../domain/model';
+import { DAY_FULL_NAMES, type Workout, type WorkoutEntry } from '../../domain/model';
 import { addedEntries, addEntriesToPlan, editPlan } from '../../domain/plan-edit';
 import { rotationLetter } from '../../domain/rotation';
 import { compareWithLast, describeEntry, volumeOptions, workoutCalories, workoutVolume, type Trend } from '../../domain/workouts';
 import { nextWorkoutAfterToday } from '../../domain/home';
+import { setText } from '../../domain/load';
 import { RECORD_LABEL, recordKinds } from '../../domain/strength';
 import { useAppStore } from '../../store';
 import { Icon } from '../../ui/Icon';
@@ -43,7 +44,7 @@ export function WorkoutSummary({ id }: { id: string }) {
       <dl className="mt-5 grid grid-cols-3 gap-2">
         <Stat label={estimated ? 'Duração (estimada)' : 'Duração'} value={minutes} />
         <Stat label="Volume" value={volume ? `${formatNumber(volume)} kg` : '—'} />
-        <Stat label="Calorias" value={calories ? `${calories.kcal}` : '—'} />
+        <Stat label="Calorias (estimadas)" value={calories ? `~${calories.kcal}` : '—'} />
       </dl>
       <ul className="mt-5 space-y-2">
         {workout.entries.map(entry => (
@@ -51,7 +52,7 @@ export function WorkoutSummary({ id }: { id: string }) {
             <div className="min-w-0 flex-1">
               <p className="font-semibold">{entry.name}</p>
               <p className="text-sm text-muted">{describeEntry(entry)}</p>
-              <LastTime cmp={compareWithLast(data.workouts, workout, entry)} />
+              <LastTime cmp={compareWithLast(data.workouts, workout, entry)} entry={entry} />
             </div>
             {(() => {
               const records = recordKinds(data.workouts, workout, entry);
@@ -144,10 +145,10 @@ const TREND: Record<Exclude<Trend, 'first'>, { text: string; tone: string }> = {
 };
 
 /** S4: a melhor série contra a da última vez. */
-function LastTime({ cmp }: { cmp: ReturnType<typeof compareWithLast> }) {
+function LastTime({ cmp, entry }: { cmp: ReturnType<typeof compareWithLast>; entry: WorkoutEntry }) {
   if (!cmp) return null;
   if (cmp.trend === 'first') return <p className="text-xs font-semibold text-info">Primeira vez</p>;
   const t = TREND[cmp.trend];
-  const before = cmp.before ? `${formatNumber(cmp.before.weight)} kg × ${cmp.before.reps}` : '';
+  const before = cmp.before ? setText(entry, cmp.before) : '';
   return <p className={`text-xs font-semibold ${t.tone}`}>{t.text}{cmp.trend !== 'same' && before ? ` (antes: ${before})` : ''}</p>;
 }

@@ -1,4 +1,5 @@
 // W16: recordes por número de repetições, e V9: nível de força nos levantamentos principais.
+import { isAssisted } from './assisted';
 import type { Sex } from './health';
 import type { Workout } from './model';
 import { bestE1rm, weightForReps } from './strength';
@@ -19,7 +20,9 @@ export interface RepRecord {
  * repetições (8 × 80 kg também vale como 6 × 80). Sem marca, a estimativa pelo melhor 1RM.
  */
 export function repRecords(workouts: readonly Workout[], key: string): RepRecord[] {
-  const sets = sessionsOf(workouts, key).flatMap(({ workout, entry }) => workSets(entry).filter(s => s.weight > 0 && s.reps > 0).map(s => ({ ...s, date: workout.date })));
+  // KT05: no assistido, a "maior carga" seria a maior ajuda
+  if (isAssisted(key)) return [];
+  const sets = sessionsOf(workouts, key).flatMap(({ workout, entry }) => workSets(entry).filter(s => entry.mode === 'reps' && s.weight > 0 && s.reps > 0).map(s => ({ ...s, date: workout.date })));
   if (!sets.length) return [];
   let best = 0;
   for (const { entry } of sessionsOf(workouts, key)) best = Math.max(best, bestE1rm(entry)?.value ?? 0);
@@ -65,9 +68,9 @@ export interface LevelView {
   next: { level: StrengthLevel; kg: number } | null;
 }
 
-/** Nível de força pelo 1RM estimado e o peso do corpo (sexo vazio usa a referência masculina). */
+/** Nível de força pelo 1RM estimado e o peso do corpo (null sem o sexo: as referências são diferentes, e supor uma daria um nível errado). */
 export function strengthLevel(lift: Lift, oneRm: number, bodyKg: number, sex: Sex): LevelView | null {
-  if (!(oneRm > 0) || !(bodyKg > 0)) return null;
+  if (!(oneRm > 0) || !(bodyKg > 0) || !sex) return null;
   const marks = STANDARDS[lift][sex === 'feminino' ? 'f' : 'm'];
   const ratio = oneRm / bodyKg;
   const i = marks.filter(m => ratio >= m).length;

@@ -84,8 +84,8 @@ export function PlanScreen() {
 
   return (
     <>
-      <div className="flex items-end justify-between gap-3 pt-6">
-        <div className="min-w-0">
+      <div className="flex flex-wrap items-end justify-between gap-3 pt-6">
+        <div className="min-w-min flex-1">
           <div className="flex items-center gap-2">
             <h1 className="text-3xl font-black tracking-tight">Plano</h1>
             <HelpButton />
@@ -180,7 +180,7 @@ export function PlanScreen() {
             </div>
             <span className="mt-1 block text-xs text-faint">
               {plan.progression === 'linear'
-                ? 'Linear: completou todas as séries nas reps do plano, a carga sobe no próximo treino. Boa para iniciantes.'
+                ? 'Linear: completou todas as séries nas reps do plano, a carga sobe no treino seguinte (no máximo uma vez por semana). Boa para iniciantes.'
                 : 'Dupla: primeiro as repetições sobem até o topo da faixa (ex.: 8–12), depois a carga.'}
             </span>
           </div>

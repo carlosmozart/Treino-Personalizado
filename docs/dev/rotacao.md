@@ -79,6 +79,23 @@ A letra de cada treino é a posição na ordem efetiva (A, B, C…).
   Hoje sem treino não quebra (o dia não acabou), como na semana fixa.
 - **Lembretes:** um por dia, no horário do treino, com o nome do próximo treino; refeitos a cada treino concluído.
 
-## Fora desta entrega
+## Política da rotação (KT07)
 
-- Mover um treino feito fora de ordem para outro lugar da volta.
+| Caso | Próximo treino | Presença, sequência e XP |
+|---|---|---|
+| Treino parcial | anda, com qualquer série salva | conta o dia, com o XP de treino incompleto |
+| Dois treinos no mesmo dia | anda dois | um dia de presença |
+| Treino livre, ou repetido de um livre | não anda | conta o dia |
+| Repetir um treino do plano | anda como aquele treino | conta o dia |
+| Outro dia juntado ao de hoje | anda só o principal | um dia |
+| Fora de ordem ou dia extra | segue a partir do que foi feito | conta o dia |
+| Pausa longa | espera; nada é pulado | a sequência zera |
+| Apagar um treino | volta um lugar; desfazer devolve | a presença fica |
+| Reabrir e concluir de novo | o mesmo treino, sem contar duas vezes | um dia |
+| Dia remarcado | não existe na rotação | igual |
+
+O lembrete diz sempre o próximo treino da mesma conta.
+
+**Corrigir o próximo treino:** em "Ordem da volta", tocar num treino faz dele o próximo. Grava
+`restartAt` e `startIndex` (o lugar de onde a volta segue); histórico, presença e XP não mudam. Mover
+ou tirar lugares leva a marca junto, e "Recomeçar do A" a apaga. O plano compartilhado não a leva.

@@ -2,15 +2,17 @@
 // montar de novo: fica o lugar no dia, as séries, as repetições, o descanso e o superset.
 import { isCardioName } from '../data/exercise-library';
 import type { DayKey } from './ai-plan';
+import { progressionWorkouts } from './deload';
 import type { AppData, Plan, PlanExercise } from './model';
 import { normalizeExerciseName } from './text';
-import { lastSessionBefore } from './workouts';
+import { bestSet, lastSessionBefore } from './workouts';
 
 /** A maior carga de trabalho da última vez que o exercício foi feito (0 se nunca). */
 function lastWorkWeight(data: Pick<AppData, 'workouts'>, name: string): number {
-  const last = lastSessionBefore(data.workouts, normalizeExerciseName(name), '9999-12-31');
+  const last = lastSessionBefore(progressionWorkouts(data.workouts), normalizeExerciseName(name), '9999-12-31');
   if (!last) return 0;
-  return Math.max(0, ...last.entry.sets.filter(s => s.kind !== 'warmup').map(s => s.weight));
+  // KT05: no assistido, a menor ajuda
+  return bestSet(last.entry)?.weight ?? 0;
 }
 
 /**

@@ -1,6 +1,7 @@
 // S9: o conteúdo do cartão do treino para compartilhar como imagem (o desenho fica na interface).
 import { fromDateKey, weekdayName } from './dates';
 import type { Workout, WorkoutEntry } from './model';
+import { setText } from './load';
 import { recordKinds } from './strength';
 import { describeEntry, workoutVolume, workSets, type VolumeOptions } from './workouts';
 
@@ -49,7 +50,7 @@ export function setLabels(e: WorkoutEntry): string[] {
   if (e.mode === 'cardio') return e.cardio ? [`${e.cardio.minutes} min${e.cardio.km ? ` · ${kg(e.cardio.km)} km` : ''}`] : [];
   if (e.aggregated) return [];
   return workSets(e).map(s => {
-    const base = e.mode === 'time' ? `${s.reps} s` : s.weight > 0 ? `${kg(s.weight)} kg × ${s.reps}` : `${s.reps} ${s.reps === 1 ? 'rep' : 'reps'}`;
+    const base = e.mode === 'time' || s.weight > 0 ? setText(e, s) : `${s.reps} ${s.reps === 1 ? 'rep' : 'reps'}`;
     const side = e.perSide && e.mode === 'reps' ? ' por lado' : '';
     const tags = [s.technique === 'drop' ? 'drop' : s.technique === 'restpause' ? 'rest-pause' : '', s.failure ? 'falha' : '', s.rpe ? `RPE ${kg(s.rpe)}` : ''].filter(Boolean);
     return `${base}${side}${tags.length ? ` · ${tags.join(' · ')}` : ''}`;

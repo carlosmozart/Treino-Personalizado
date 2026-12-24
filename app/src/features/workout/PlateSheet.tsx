@@ -60,7 +60,7 @@ export function PlateSheet({ open, onClose, weight, exercise }: { open: boolean;
           {PLATE_PRESETS.map(p => (
             <button key={p.label} type="button" aria-pressed={samePlates(plates, p.plates)}
               onClick={() => run((d, now) => updateSettings(d, { plates: [...p.plates] }, now))}
-              className={`h-9 rounded-full px-3 text-sm font-semibold ${samePlates(plates, p.plates) ? 'bg-primary/15 text-info' : 'bg-surface-2 text-muted'}`}>
+              className={`h-11 rounded-full px-3 text-sm font-semibold ${samePlates(plates, p.plates) ? 'bg-primary/15 text-info' : 'bg-surface-2 text-muted'}`}>
               {p.label}
             </button>
           ))}

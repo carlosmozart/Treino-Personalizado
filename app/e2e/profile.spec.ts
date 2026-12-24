@@ -41,11 +41,17 @@ test('perfil: dados, saúde, configurações e backup de ida e volta', async ({ 
 
 test('boas-vindas e backup com senha de ida e volta', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Bem-vindo(a)!' })).toBeVisible();
+  // KT09: primeiro o plano (ou treinar já); os dados só são pedidos depois
+  const ask = page.getByRole('heading', { name: 'Complete seus dados, se quiser' });
+  await expect(page.getByRole('button', { name: 'Treinar agora, sem plano' })).toBeVisible();
+  await expect(ask).toHaveCount(0);
+  await page.getByRole('button', { name: 'Escolher um modelo' }).click();
+  await page.getByRole('button', { name: 'Usar ABC 3×' }).click();
+  await expect(ask).toBeVisible();
   await page.getByRole('button', { name: 'Preencher' }).click();
   await page.getByRole('textbox', { name: 'Nome' }).fill('Bia');
   await page.getByRole('button', { name: 'Início', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Bem-vindo(a)!' })).toHaveCount(0);
+  await expect(ask).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Perfil', exact: true }).click();
   await page.getByRole('switch', { name: 'Proteger o backup com senha' }).check();
@@ -67,7 +73,7 @@ test('boas-vindas e backup com senha de ida e volta', async ({ page }) => {
 test('backup: juntar com os dados atuais (T1) e pesagem de um dia anterior (T2)', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 9, 23, 10));
   await page.goto('/');
-  await page.getByRole('button', { name: 'Preencher' }).click();
+  await page.getByRole('button', { name: 'Perfil', exact: true }).click();
   await page.getByRole('textbox', { name: 'Nome' }).fill('Bia');
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Fazer backup' }).click()]);
 

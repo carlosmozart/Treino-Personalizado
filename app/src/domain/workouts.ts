@@ -1,7 +1,10 @@
 // Leituras derivadas dos treinos. Nada daqui é gravado: corrigir um treino corrige tudo.
-import { cardioMet, kcal, strengthMet, type LoggedSet } from './calories';
-import type { AppData, Workout, WorkoutEntry, WorkoutSet } from './model';
+import { cardioKind, cardioMet, kcal, strengthMet, type LoggedSet } from './calories';
+import type { AppData, ExerciseMode, Workout, WorkoutEntry, WorkoutSet } from './model';
 import { isAssisted } from './assisted';
+import { beats } from './load';
+import { progressionWorkouts } from './deload';
+import { compareSet } from './set-compare';
 import type { DateKey } from './dates';
 import { normalizeExerciseName } from './text';
 
@@ -72,15 +75,28 @@ export function volumeOptions(data: { settings?: Pick<AppData['settings'], 'volu
   };
 }
 
-/** Volume em kg; por lado (M31) conta os dois lados. `date` é a do treino (para o peso do corpo). */
+/** KT08: o que entra na soma, em palavras, com o aviso de quando o peso do corpo é suposto. */
+export function volumeBasis(data: Pick<AppData, 'settings' | 'profile' | 'workouts'>): string {
+  const s = data.settings;
+  const base = `Carga anotada × repetições das séries de trabalho${s.volumeWarmup ? ' e de aquecimento' : ''}${s.volumeBodyweight ? ', mais o peso do corpo na barra fixa e nas paralelas' : ''}. Por lado conta os dois lados; com dois halteres, vale o peso que você anotou.`;
+  if (!s.volumeBodyweight) return base;
+  const first = data.profile.weighIns.reduce<DateKey | null>((m, w) => (!m || w.date < m ? w.date : m), null);
+  const uses = data.workouts.find(w => w.entries.some(e => e.mode === 'reps' && (liftsBodyweight(e.name) || isAssisted(e.name))));
+  if (!uses) return base;
+  if (!first) return data.profile.weightKg ? `${base} Sem pesagens, usa o peso do Perfil em todas as datas.` : `${base} Falta o seu peso para somar o do corpo.`;
+  return uses.date < first ? `${base} Nos treinos antes da primeira pesagem (${first.slice(8)}/${first.slice(5, 7)}/${first.slice(0, 4)}), usa o peso dela.` : base;
+}
+
+/** Volume em kg (0 nas séries por tempo: segundos não são repetições, B4); por lado (M31) conta os dois lados. `date` é a do treino (para o peso do corpo). */
 export function entryVolume(entry: WorkoutEntry, opts?: VolumeOptions, date?: DateKey): number {
+  if (entry.mode === 'time') return 0;
   const sets = opts?.warmup ? entry.sets : workSets(entry);
   // T11: no assistido a carga é a ajuda: conta o peso do corpo menos ela (sem o peso do corpo, nada)
-  if (entry.mode === 'reps' && isAssisted(entry.name)) {
+  if (isAssisted(entry.name)) {
     const body = opts?.bodyAt && date ? opts.bodyAt(date) ?? 0 : 0;
     return sets.reduce((total, s) => total + s.reps * Math.max(0, body - s.weight), 0) * (entry.perSide ? 2 : 1);
   }
-  const body = opts?.bodyAt && date && entry.mode === 'reps' && liftsBodyweight(entry.name) ? opts.bodyAt(date) ?? 0 : 0;
+  const body = opts?.bodyAt && date && liftsBodyweight(entry.name) ? opts.bodyAt(date) ?? 0 : 0;
   return sets.reduce((total, s) => total + s.reps * (s.weight + body), 0) * (entry.perSide ? 2 : 1);
 }
 
@@ -88,11 +104,11 @@ export function workoutVolume(workout: Workout, opts?: VolumeOptions): number {
   return workout.entries.reduce((total, e) => total + entryVolume(e, opts, workout.date), 0);
 }
 
-/** Maior carga; empate decidido por repetições. */
+/** Maior carga (no assistido, menos ajuda; por tempo, a série mais longa); empate decidido por repetições. */
 export function bestSet(entry: WorkoutEntry): WorkoutSet | null {
   const sets = workSets(entry);
   if (!sets.length) return null;
-  return sets.reduce((best, s) => (s.weight > best.weight || (s.weight === best.weight && s.reps > best.reps) ? s : best));
+  return sets.reduce((best, s) => (beats(s, best, entry) ? s : best));
 }
 
 /**
@@ -110,27 +126,38 @@ export function describeEntry(entry: WorkoutEntry): string {
   const weights = sets.map(s => s.weight);
   const sameReps = reps.every(r => r === reps[0]);
   const sameWeight = weights.every(w => w === weights[0]);
-  const repsPart = `${sameReps ? `${sets.length}x${reps[0]}` : reps.join('/')}${entry.perSide ? ' por lado' : ''}`;
+  const repsPart = `${sameReps ? `${sets.length}x${reps[0]}` : reps.join('/')}${entry.mode === 'time' ? 's' : ''}${entry.perSide ? ' por lado' : ''}`;
   const kg = (n: number) => String(n).replace('.', ',');
   const weightPart = sameWeight ? `${kg(weights[0]!)}kg` : `${kg(Math.max(...weights))}-${kg(Math.min(...weights))}kg`;
+  const help = isAssisted(entry.name) && weights.some(w => w > 0) ? ' de ajuda' : '';
   const failure = sets.some(x => x.failure) ? ' · até a falha' : '';
   // M49
   const technique = `${sets.some(x => x.technique === 'drop') ? ' · drop-set' : ''}${sets.some(x => x.technique === 'restpause') ? ' · rest-pause' : ''}`;
-  return `${repsPart} · ${weightPart}${failure}${technique}${entry.aggregated ? ' (registro antigo)' : ''}`;
+  return `${repsPart} · ${weightPart}${help}${failure}${technique}${entry.aggregated ? ' (registro antigo)' : ''}`;
 }
 
-/** Sessões de um exercício (pela identidade do nome), em ordem de data. */
+/** Sessões de um exercício (pela identidade do nome), em ordem de data, início e id. */
 export function sessionsOf(workouts: readonly Workout[], key: string): { workout: Workout; entry: WorkoutEntry }[] {
   const out: { workout: Workout; entry: WorkoutEntry }[] = [];
   for (const workout of workouts) {
     for (const entry of workout.entries) if (entry.key === key) out.push({ workout, entry });
   }
-  return out.sort((a, b) => (a.workout.date < b.workout.date ? -1 : a.workout.date > b.workout.date ? 1 : 0));
+  return out.sort((a, b) => (a.workout.date < b.workout.date ? -1 : a.workout.date > b.workout.date ? 1
+    : (a.workout.startedAt ?? '').localeCompare(b.workout.startedAt ?? '') || (a.workout.id < b.workout.id ? -1 : a.workout.id > b.workout.id ? 1 : 0)));
 }
 
-/** Última sessão do exercício antes de uma data (exclusiva), para pré-preencher o treino. */
-export function lastSessionBefore(workouts: readonly Workout[], key: string, date: string) {
-  const before = sessionsOf(workouts, key).filter(s => s.workout.date < date);
+/**
+ * KT08: a ordem comum de recordes, setas e comparações: `a` veio antes de `b` se a data é anterior
+ * ou, no mesmo dia, se começou antes. Sem a hora dos dois, treinos do mesmo dia não se comparam.
+ */
+export function cameBefore(a: Pick<Workout, 'id' | 'date' | 'startedAt'>, b: Pick<Workout, 'id' | 'date' | 'startedAt'>): boolean {
+  if (a.id === b.id) return false;
+  return a.date < b.date || (a.date === b.date && !!a.startedAt && !!b.startedAt && a.startedAt < b.startedAt);
+}
+
+/** Última sessão do exercício antes de uma data (exclusiva), para pré-preencher o treino; com `mode`, só as desse tipo. */
+export function lastSessionBefore(workouts: readonly Workout[], key: string, date: string, mode?: ExerciseMode) {
+  const before = sessionsOf(workouts, key).filter(s => s.workout.date < date && (!mode || s.entry.mode === mode));
   return before[before.length - 1] ?? null;
 }
 
@@ -144,23 +171,24 @@ export function isPersonalRecord(workouts: readonly Workout[], workout: Workout,
   if (!current) return false;
   let previousBest: WorkoutSet | null = null;
   for (const s of sessionsOf(workouts, entry.key)) {
-    if (s.workout.date >= workout.date || s.workout.id === workout.id) continue;
+    if (!cameBefore(s.workout, workout)) continue;
     const b = bestSet(s.entry);
-    if (b && (!previousBest || b.weight > previousBest.weight || (b.weight === previousBest.weight && b.reps > previousBest.reps))) previousBest = b;
+    if (b && (!previousBest || beats(b, previousBest, entry))) previousBest = b;
   }
   if (!previousBest) return false;
-  return current.weight > previousBest.weight || (current.weight === previousBest.weight && current.reps > previousBest.reps);
+  return beats(current, previousBest, entry);
 }
 
 /** Duração mínima plausível: séries × (execução + descanso). */
 export function estimatedStrengthMinutes(workout: Workout, restSeconds: number): number {
   const sets = workout.entries.filter(e => e.mode !== 'cardio').reduce((n, e) => n + e.sets.length, 0);
-  return (sets * (SECONDS_PER_SET + (restSeconds || 90))) / 60;
+  // zero é uma escolha (sem descanso), não falta de resposta
+  return (sets * (SECONDS_PER_SET + (restSeconds ?? 90))) / 60;
 }
 
 export interface WorkoutCalories {
   kcal: number;
-  /** false quando a duração usada foi a estimada (cronômetro ausente ou muito abaixo do plausível). */
+  /** Sempre uma estimativa (MET × peso × tempo). false aqui quando também a duração da força foi a estimada (cronômetro ausente ou muito abaixo do plausível). */
   measured: boolean;
   /** Minutos de força efetivamente usados no cálculo, para a interface mostrar "~30 min (estimado)" (O4). */
   strengthMinutes: number;
@@ -173,7 +201,7 @@ export function workoutCalories(workout: Workout, bodyWeightKg: number, restSeco
   for (const e of workout.entries) {
     if (e.mode !== 'cardio' || !e.cardio) continue;
     cardioMinutes += e.cardio.minutes;
-    total += kcal(cardioMet(e.cardio.minutes, e.cardio.km ?? 0), bodyWeightKg, e.cardio.minutes);
+    total += kcal(cardioMet(cardioKind(e.name), e.cardio.minutes, e.cardio.km ?? 0), bodyWeightKg, e.cardio.minutes);
   }
   const estimated = estimatedStrengthMinutes(workout, restSeconds);
   let minutes = workout.durationMin ? Math.max(0, workout.durationMin - cardioMinutes) : estimated;
@@ -181,8 +209,11 @@ export function workoutCalories(workout: Workout, bodyWeightKg: number, restSeco
   // Cronômetro que só começou no fim registra 2 min para uma hora de treino: abaixo de metade
   // do mínimo físico, vale a estimativa.
   if (measured && estimated > 0 && minutes < estimated * 0.5) { minutes = estimated; measured = false; }
-  const sets: LoggedSet[] = workout.entries.filter(e => e.mode !== 'cardio').flatMap(workSets);
+  // KT05: a ajuda não é carga levantada
+  const sets: LoggedSet[] = workout.entries.filter(e => e.mode !== 'cardio').flatMap(e => (isAssisted(e.name) ? workSets(e).map(s => ({ ...s, weight: 0 })) : workSets(e)));
   if (sets.length) total += kcal(strengthMet(sets, bodyWeightKg, minutes), bodyWeightKg, minutes);
+  // só cardio: o tempo é o que a pessoa anotou, e não há força para estimar
+  else { minutes = 0; measured = true; }
   if (total <= 0) return null;
   return { kcal: Math.round(total), measured, strengthMinutes: Math.round(minutes) };
 }
@@ -240,15 +271,18 @@ export function suspiciousWeight(workouts: readonly Workout[], key: string, weig
 export type Trend = 'up' | 'same' | 'down' | 'first';
 
 /**
- * S4: melhor série deste treino contra a da última vez (antes da data): carga primeiro, depois
- * repetições. Cardio e registros sem séries ficam de fora.
+ * S4: melhor série deste treino contra a da última vez (pela ordem de `cameBefore`): carga primeiro, depois
+ * repetições. No assistido, a mesma regra da seta de cada série. Cardio e registros sem séries ficam
+ * de fora. B1: um treino normal se compara com o último normal (o dia leve só vale se não houver outro).
  */
 export function compareWithLast(workouts: readonly Workout[], workout: Workout, entry: WorkoutEntry): { trend: Trend; before: WorkoutSet | null } | null {
   const now = bestSet(entry);
   if (!now) return null;
-  const last = lastSessionBefore(workouts, entry.key, workout.date);
+  const earlier = sessionsOf(workouts, entry.key).filter(s => s.entry.mode === entry.mode && cameBefore(s.workout, workout));
+  const last = (workout.light || workout.deload ? undefined : earlier.filter(s => progressionWorkouts([s.workout]).length).at(-1)) ?? earlier.at(-1);
   const before = last ? bestSet(last.entry) : null;
   if (!before) return { trend: 'first', before: null };
+  if (entry.mode === 'time' || isAssisted(entry.name)) return { trend: compareSet(before, now, entry.mode, isAssisted(entry.name)) ?? 'same', before };
   const diff = now.weight !== before.weight ? now.weight - before.weight : now.reps - before.reps;
   return { trend: diff > 0 ? 'up' : diff < 0 ? 'down' : 'same', before };
 }

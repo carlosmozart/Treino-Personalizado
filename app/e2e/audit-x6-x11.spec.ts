@@ -19,10 +19,10 @@ test('Progresso: esconder e reordenar os cartões, e a escolha fica guardada (X6
   await page.getByRole('button', { name: 'Progresso', exact: true }).click();
   const heat = page.getByRole('heading', { name: 'Últimos 6 meses' });
   const groups = page.getByRole('heading', { name: 'Séries por grupo (30 dias)' });
-  const exercise = page.getByRole('heading', { name: 'Evolução por exercício' });
+  const challenges = page.getByRole('heading', { name: /^Desafios de/ });
   await expect(heat).toBeVisible();
   const y = async (h: typeof heat) => (await h.boundingBox())!.y;
-  expect(await y(groups)).toBeGreaterThan(await y(exercise));
+  expect(await y(groups)).toBeGreaterThan(await y(challenges));
   const before = await page.evaluate(() => document.documentElement.scrollHeight);
 
   await page.getByRole('button', { name: 'Organizar esta tela' }).click();
@@ -30,13 +30,14 @@ test('Progresso: esconder e reordenar os cartões, e a escolha fica guardada (X6
   await sheet.getByRole('switch', { name: 'Mostrar Últimos 6 meses' }).uncheck();
   await sheet.getByRole('switch', { name: 'Mostrar Séries da semana' }).uncheck();
   await sheet.getByRole('button', { name: 'Subir Séries por grupo' }).click();
-  await expect(sheet.getByRole('button', { name: 'Subir Últimos 6 meses' })).toBeDisabled();
+  await sheet.getByRole('button', { name: 'Subir Séries por grupo' }).click();
+  await expect(sheet.getByRole('button', { name: 'Subir Evolução por exercício' })).toBeDisabled();
   await page.screenshot({ path: 'test-results/organizar-progresso.png' });
   await sheet.getByRole('button', { name: 'Pronto' }).click();
 
   await expect(heat).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'Séries da semana' })).toHaveCount(0);
-  expect(await y(groups)).toBeLessThan(await y(exercise));
+  expect(await y(groups)).toBeLessThan(await y(challenges));
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(before);
   await expect(page.getByRole('button', { name: 'Organizar esta tela (2 cartões escondidos)' })).toBeVisible();
 
@@ -51,7 +52,7 @@ test('Progresso: esconder e reordenar os cartões, e a escolha fica guardada (X6
   await sheet.getByRole('button', { name: 'Voltar ao padrão' }).click();
   await sheet.getByRole('button', { name: 'Pronto' }).click();
   await expect(heat).toBeVisible();
-  expect(await y(groups)).toBeGreaterThan(await y(exercise));
+  expect(await y(groups)).toBeGreaterThan(await y(challenges));
   expect(errors).toEqual([]);
 });
 
@@ -68,6 +69,7 @@ test('treino livre não oferece travar a carga; no plano, oferece (X8)', async (
   await expect(page.getByRole('button', { name: 'Adicionar série', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Travar a carga/ })).toHaveCount(0);
   await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Opções do treino' }).click();
   await page.getByRole('button', { name: 'Trocar ou cancelar treino' }).click();
   await page.getByRole('button', { name: 'Cancelar treino', exact: true }).click();
 

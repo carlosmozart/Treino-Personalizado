@@ -6,6 +6,8 @@
 
 Na 3.43.0, os comandos [da raiz](../../../package.json) chamam [prepare-web.mjs](../../../scripts/prepare-web.mjs) e copiam a interface 2.x. O [job Android da CI](../../../.github/workflows/ci.yml) também usa esse caminho. O [workflow de release](../../../.github/workflows/android-release-apk.yml) ainda oferece `atual` como padrão e `publish=true`. [release.mjs](../../../scripts/release.mjs) já seleciona `app=novo`. Este plano não muda os comandos existentes.
 
+**Situação em 22/12/2026.** O parágrafo acima descreve a 3.43.0. O app 2.x e o seletor saíram do projeto em 21/12, e todos os comandos usam `app/dist`. Agora [check-apk.mjs](../../../scripts/check-apk.mjs) abre o pacote pronto e o compara com o build, na CI, no APK de teste e no lançamento. O lançamento exige também a chave da versão publicada e só publica se a opção for marcada. O Node 24 está fixado em `.nvmrc`. **Falta para fechar:** um ensaio do workflow de release sem publicar e uma atualização por cima da instalação oficial num aparelho de teste.
+
 1. **KT02.1 · contrato do conteúdo.** Criar um teste que abra o pacote gerado, identifique versão e entrada do Vite, compare os arquivos do app com o manifesto do build esperado e rejeite scripts 2.x e mapas de código na distribuição. Conferir ID, `versionName`, `versionCode` crescente, assinatura e hash do artefato final.
 2. **KT02.2 · único preparador.** Gerar `app/dist` com dependências fixadas, copiar para `www`, retirar mapas na saída de distribuição e executar Capacitor. Reutilizar em sincronização, Android Studio, APK, AAB e CI. Separar a publicação Pages de qualquer alteração em `app/dist` para Android. Falhar se a versão estiver errada ou faltar o build. Não editar `assets/public` gerado.
 3. **KT02.3 · distribuição.** Retirar o seletor de interface antiga quando todos os chamadores usarem 3.x. Enquanto o seletor existir, alinhar workflow e script. Deixar publicação de teste explicitamente desabilitada. Manter o fluxo de APK GitHub, versão, notas, hash, verificação e instalador. Ensaiar uma execução sem publicar. Validar a solução no [APK paralelo](../../../.github/workflows/android-app-novo-apk.yml) e em atualização de teste com o mesmo pacote e assinatura compatível.
@@ -38,6 +40,14 @@ Registrar capturas antes/depois em claro e escuro, com e sem decoração. Testar
 
 A [orientação de arquitetura Android](https://developer.android.com/topic/architecture/recommendations) serve de referência. Criar primeiro um módulo simples com teste JVM e contrato de versão. Adicionar Room com KT11 e Compose com KT16. Não converter todos os plugins Java em um único PR.
 
+**Situação em 23/12/2026.** Pronto no código, sem teste em aparelho.
+
+- [`:core:domain`](../../../android/core/domain) é Kotlin puro. [BoundaryTest](../../../android/core/domain/src/test/kotlin/com/treinopersonalizado/core/BoundaryTest.kt) falha se entrar Android, Capacitor ou `java.time`, que não existe no Android 7. `:core:data` nasceu no KT11, com o Room, e entrou no APK no KT12, só para o ensaio da cópia.
+- O contrato está na versão 1. O plugin `NativeCore` só responde `describe`; [native-core.ts](../../../app/src/platform/native-core.ts) pergunta antes de abrir os dados. Os nomes são conferidos pelos dois lados no mesmo [arquivo de exemplo](../../../app/src/platform/fixtures/native-bridge.json).
+- Sem resposta da ponte, a página segue no IndexedDB só se este aparelho nunca respondeu "Room". Depois disso, abre a recuperação, sem oferecer restaurar.
+- As regras de pedido repetido, conflito e resposta perdida existem e têm teste (`Operations.kt` e `native-operation.ts`), e o `:core:data` já as usa. O plugin `DataCopy` as leva ao app no ensaio do KT12.
+- **Falta para fechar:** o trecho "Serviços nativos" do [roteiro de aparelho](../../testes-em-aparelho.md).
+
 ### Contrato entre WebView e Kotlin
 
 Propor um adaptador TS em `app/src/platform/` e um plugin fino registrado em `MainActivity`. O plugin delega às mesmas operações que o Compose usará. Começar por consulta somente leitura de capacidades. Manter implementações JS para a PWA.
@@ -56,6 +66,25 @@ Propor um adaptador TS em `app/src/platform/` e um plugin fino registrado em `Ma
 | `HealthConnectBridge.kt` e `HealthConnectPlugin.kt` | Manter a ponte existente durante a extração. Separar autorização, consulta, associação temporal, gravação e exclusão por ID. | Funciona sem relógio, com permissões parciais ou revogadas. Mostrar origem, amostras, intervalo e possibilidade de desvincular. Testar atividades próximas, fuso, sincronização tardia, sessão própria e duplicatas. Validar com Redmi Watch e Mi Fitness quando disponíveis. |
 | `@capacitor/local-notifications`, lembretes e retorno | Inventariar IDs de treino, dose e exame. Migrar cada categoria para um único agendador. Preservar privacidade em tela bloqueada. | Reagendar sem duplicar após atualização, reinício, mudança de fuso e alteração de permissão. Remover lembretes cancelados. |
 | `AppUpdatePlugin.java` e [app-update.ts](../../../app/src/platform/app-update.ts) | Preservar no GitHub enquanto necessário. Se o Capacitor sair antes da Play, extrair o serviço Android e recriar a oferta em Compose. | Atualização de teste mantém dados. Recusar origem ou hash incorretos. No canal Play, remover essa integração por completo. |
+
+**O que mudou em cada serviço (23/12/2026)**
+
+- **Descanso.** As contas saíram para `RestRules`. O aviso guarda o treino a que pertence. Um alarme antigo que dispara depois do +15 é ignorado. O atraso do último alarme aparece no relatório do app. IDs, canais, `endsAt`, `total` e `seq` não mudaram.
+- **Arquivos.** Ao substituir um backup, o antigo é copiado antes e volta se a gravação falhar. O arquivo novo que ficou pela metade é apagado. Se o destino não deixa ler, não há como desfazer. `ShareImagePlugin` já era um adaptador fino e ficou igual.
+- **Relógio.** Autorização, leitura e gravação em arquivos separados (`HealthAccess`, `HealthReader`, `HealthWriter`). A associação com o treino continua no TypeScript, com testes de sessões próximas, fuso, atraso, sessão própria e duplicata. O histórico mostra de que app vieram os batimentos e permite desvincular.
+- **Atualização.** Origem e hash têm teste. O arquivo só recebe o nome final depois de conferido.
+
+**Inventário dos avisos**
+
+| Aviso | IDs | Canal | Tela bloqueada | Quem agenda |
+|---|---|---|---|---|
+| Lembrete de treino | 4100–4113 | `treino-avisos-v2` | Mostra | `syncReminders`, alarme comum |
+| Contagem do descanso | 4198 | `treino-descanso-contagem-v1` | Mostra, com botões | `RestTimer` |
+| Fim do descanso | 4199 | `treino-descanso-v3` e variações | Mostra | `RestTimer`, alarme exato |
+| Dose | 4300–4363 | `protocolo-doses-v1` | Escondido | `syncReminders`, alarme comum |
+| Exame | 4364 | `protocolo-doses-v1` | Escondido | `syncReminders`, alarme comum |
+
+Reagendar cancela todos os IDs da categoria antes, um pedido de cada vez, então não duplica. Isso acontece ao abrir o app, ao mudar os dados e na volta à tela, inclusive depois de liberar a permissão. No reinício do aparelho, o plugin do Capacitor repõe os lembretes. O descanso em andamento não é reposto depois de reiniciar. **Limite conhecido:** após mudar o fuso, os lembretes seguem no horário antigo até o app ser aberto.
 
 ## KT16 — primeira tela Compose
 
@@ -137,7 +166,7 @@ npm --prefix app run test:e2e
 node docs/auditoria-3.43.0/reproduzir.mjs
 ```
 
-Para Android, usar JDK 21 e SDK configurado. Antes de KT02, preparar o conteúdo 3.x pelo fluxo `app=novo` ou pelo workflow de teste isolado. Os comandos abaixo pressupõem o Android já sincronizado com o conteúdo correto. O segundo exige dispositivo ou emulador de teste e instala a variante de teste. Não usar a instalação pessoal como alvo.
+Para Android, usar JDK 21 e SDK configurado. Preparar o conteúdo com `npm run sync:android`. Os comandos abaixo pressupõem o Android já sincronizado com o conteúdo correto. O segundo exige dispositivo ou emulador de teste e instala a variante de teste. Não usar a instalação pessoal como alvo.
 
 ```powershell
 ./android/gradlew.bat -p android :app:testDebugUnitTest :app:assembleDebug

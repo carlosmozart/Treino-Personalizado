@@ -1,6 +1,7 @@
 // Uma linha de exercício no Plano, recolhida ou aberta para editar. Saiu de PlanScreen.tsx (X13).
 import { useId, useState } from 'react';
-import { type PlanExercise, type SetTechnique } from '../../domain/model';
+import type { DayKey } from '../../domain/ai-plan';
+import { type Plan, type PlanExercise, type SetTechnique } from '../../domain/model';
 import { EXERCISE_LIBRARY } from '../../data/exercise-library';
 import { useAppStore } from '../../store';
 import { Icon } from '../../ui/Icon';
@@ -13,6 +14,7 @@ import { RestSheet, restLabel } from '../../ui/RestSheet';
 import { LoadStepSheet } from '../../ui/LoadStepSheet';
 import { loadStep } from '../../domain/load-step';
 import { StackField } from './StackField';
+import { uses531 } from '../../domain/wendler';
 import { WendlerField } from './WendlerField';
 import { FINISHER_MAX, finisherSummary } from '../../domain/finisher';
 import { backoffText, failureText, repHoldText } from '../../domain/set-schemes';
@@ -32,6 +34,7 @@ export function summary(ex: PlanExercise, defaultRest: number): string {
   const { min, max } = repRange(ex);
   const warm = `${ex.warmupSets ? ` · ${ex.warmupSets} aquec.` : ''}${ex.stack?.length ? ' · pilha' : ''}`;
   if (ex.tm) return `5/3/1 · TM ${formatNumber(ex.tm)} kg${rest}`;
+  if (ex.wendler) return `5/3/1 · falta a sua TM${rest}`;
   const fin = finisherSummary(ex.sets, ex.finisher);
   const range = min === max ? String(max) : `${min}–${max}`;
   // Y40: "1 × 5 + 2 × 8 a 85%"; Y41: quais vão até a falha; Y42: segurar cada repetição
@@ -41,6 +44,7 @@ export function summary(ex: PlanExercise, defaultRest: number): string {
 }
 
 export interface RowProps {
+  plan: Plan; dayKey: DayKey;
   ex: PlanExercise; open: boolean; first: boolean; last: boolean; swipe: boolean;
   superset: { pos: number; size: number } | null; linkedToNext: boolean; onToggleSuperset: () => void;
   onSwipeRemove: () => void; onDuplicate: () => void;
@@ -53,7 +57,7 @@ export interface RowProps {
 }
 
 /** Exercício recolhido; ao tocar abre os campos (O25). */
-export function ExerciseRow({ ex, open, first, last, swipe, superset, linkedToNext, onToggleSuperset, onSwipeRemove, onDuplicate, onToggle, onChange, onMove, onRemove, onRest, onAddAlt, onRemoveAlt, onSwap }: RowProps) {
+export function ExerciseRow({ plan, dayKey, ex, open, first, last, swipe, superset, linkedToNext, onToggleSuperset, onSwipeRemove, onDuplicate, onToggle, onChange, onMove, onRemove, onRest, onAddAlt, onRemoveAlt, onSwap }: RowProps) {
   const [alt, setAlt] = useState('');
   const [restOpen, setRestOpen] = useState(false);
   const [stepOpen, setStepOpen] = useState(false);
@@ -145,9 +149,9 @@ export function ExerciseRow({ ex, open, first, last, swipe, superset, linkedToNe
             </div>
           )}
           {/* Y36: 5/3/1 pela carga máxima de treino */}
-          {ex.mode === 'reps' && <WendlerField ex={{ ...ex, increment: step ?? 0 }} onChange={onChange} />}
+          {ex.mode === 'reps' && <WendlerField ex={ex} plan={plan} dayKey={dayKey} onChange={onChange} />}
           {/* Y40, Y41 e Y42: back-off, séries até a falha e segurar cada repetição */}
-          {ex.mode === 'reps' && !ex.tm && <SetSchemeFields ex={ex} onChange={onChange} />}
+          {ex.mode === 'reps' && !uses531(ex) && <SetSchemeFields ex={ex} onChange={onChange} />}
           <label className="flex min-h-11 items-center gap-3">
             <input type="checkbox" checked={ex.optional} onChange={e => onChange({ optional: e.target.checked })} className="size-5 accent-[var(--color-primary)]" />
             <span className="text-sm font-semibold">Exercício opcional</span>

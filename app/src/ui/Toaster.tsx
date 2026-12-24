@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useAppStore } from '../store';
 import { rewardToast, type Toast } from './reward-messages';
+import { TOAST_PLACE } from './bottom-bar';
+import { useRestStore } from '../features/workout/rest-store';
 
 const SHOW_MS = 3500;
 
@@ -15,7 +17,9 @@ export function Toaster() {
     if (toasts.length) setQueue(q => [...q, ...toasts]);
   }, [pending]);
 
-  const current = queue[0];
+  const resting = useRestStore(s => s.endsAt !== null || s.pausedLeft !== null || s.overSince !== null);
+  // KT09: com o descanso na tela, o aviso espera: cobria a próxima série e os botões do descanso
+  const current = resting ? undefined : queue[0];
   useEffect(() => {
     if (!current) return;
     const timer = setTimeout(() => setQueue(q => q.slice(1)), SHOW_MS);
@@ -23,7 +27,7 @@ export function Toaster() {
   }, [current]);
 
   return (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-28 z-50 flex justify-center px-4">
+    <div aria-live="polite" className={`pointer-events-none flex justify-center px-4 ${TOAST_PLACE}`}>
       {current && (
         <button type="button" onClick={() => setQueue(q => q.slice(1))}
           className={`pointer-events-auto max-w-md rounded-2xl border px-4 py-3 text-left text-sm font-semibold shadow-xl ${

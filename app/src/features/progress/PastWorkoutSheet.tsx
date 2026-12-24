@@ -72,7 +72,7 @@ function PastWorkoutSheet({ onClose, initialDate }: { onClose: () => void; initi
         <div role="tablist" aria-label="Como registrar" className="grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1">
           {(['plano', 'texto'] as const).map(m => (
             <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => setMode(m)}
-              className={`h-10 rounded-lg text-sm font-semibold ${mode === m ? 'bg-surface text-ink shadow-sm' : 'text-muted'}`}>
+              className={`h-11 rounded-lg text-sm font-semibold ${mode === m ? 'bg-surface text-ink shadow-sm' : 'text-muted'}`}>
               {m === 'plano' ? 'Pelo plano' : 'Digitando'}
             </button>
           ))}

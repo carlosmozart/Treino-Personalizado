@@ -31,10 +31,10 @@ export function TabBar() {
             <li key={key} className="flex justify-center">
               <button type="button" data-help={`aba-${key}`} onClick={() => (active ? toTop() : setTab(key))}
                 aria-current={active ? 'page' : undefined}
-                className={`flex min-h-16 w-full flex-col items-center justify-center gap-1 text-xs font-semibold ${
+                className={`flex min-h-16 w-full flex-col items-center justify-center gap-1 text-[min(0.75rem,3.9vw)] font-semibold ${
                   active ? 'text-ink' : 'text-faint'}`}>
                 <span className={central
-                  ? `-mt-6 flex size-14 items-center justify-center rounded-full shadow-lg ${active ? 'bg-primary text-white' : 'bg-surface-2 text-ink'}`
+                  ? `-mt-6 flex size-[min(3.5rem,17vw)] items-center justify-center rounded-full shadow-lg ${active ? 'bg-primary text-white' : 'bg-surface-2 text-ink'}`
                   : ''}>
                   <Icon name={key} />
                 </span>

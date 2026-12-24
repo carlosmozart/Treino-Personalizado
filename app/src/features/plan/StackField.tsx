@@ -19,7 +19,7 @@ export function StackField({ ex, onChange }: { ex: PlanExercise; onChange: (patc
       </label>
       <p className="mt-1 text-xs text-faint">{parsed.length ? `${parsed.length} pesos: ${formatStack(parsed)}` : 'Opcional: os pesos que o pino escolhe, para a carga andar de pino em pino.'}</p>
       {parsed.join(';') !== saved && (
-        <button type="button" onClick={() => onChange({ stack: parsed.length ? parsed : undefined })} className="mt-1 h-10 rounded-lg bg-surface-2 px-3 text-sm font-semibold">
+        <button type="button" onClick={() => onChange({ stack: parsed.length ? parsed : undefined })} className="mt-1 h-11 rounded-lg bg-surface-2 px-3 text-sm font-semibold">
           {parsed.length ? 'Salvar a pilha' : 'Tirar a pilha'}
         </button>
       )}

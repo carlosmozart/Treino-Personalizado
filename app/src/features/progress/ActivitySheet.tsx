@@ -38,7 +38,7 @@ export function ActivitySheet({ onClose }: { onClose: () => void }) {
   };
   const chips = (group: 'atividade' | 'recuperacao') => ACTIVITY_KINDS.filter(k => k.group === group).map(k => (
     <button key={k.id} type="button" role="radio" aria-checked={kind === k.id} onClick={() => setKind(k.id)}
-      className={`h-10 rounded-full px-3 text-sm font-semibold ${kind === k.id ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`}>{k.label}</button>
+      className={`h-11 rounded-full px-3 text-sm font-semibold ${kind === k.id ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`}>{k.label}</button>
   ));
   return (
     <Sheet title="Registrar atividade" open onClose={onClose}>
@@ -65,7 +65,7 @@ export function ActivitySheet({ onClose }: { onClose: () => void }) {
       <div role="group" aria-label="Duração rápida" className="mt-2 flex flex-wrap gap-1.5">
         {QUICK_MINUTES.map(m => (
           <button key={m} type="button" aria-pressed={minutes === m} onClick={() => setMinutes(m)}
-            className={`h-10 rounded-full px-3 text-sm font-semibold ${minutes === m ? 'bg-surface-2 text-ink ring-2 ring-[var(--color-ink)]' : 'bg-surface-2 text-muted'}`}>{durationText(m)}</button>
+            className={`h-11 rounded-full px-3 text-sm font-semibold ${minutes === m ? 'bg-surface-2 text-ink ring-2 ring-[var(--color-ink)]' : 'bg-surface-2 text-muted'}`}>{durationText(m)}</button>
         ))}
       </div>
       <button type="button" disabled={!valid} onClick={save} className="mt-4 h-12 w-full rounded-xl bg-primary text-base font-bold text-white disabled:opacity-50">

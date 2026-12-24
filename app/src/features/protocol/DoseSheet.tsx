@@ -89,7 +89,7 @@ export function DoseSheet({ target, editing, onClose }: { target?: DoseTarget; e
             <div role="radiogroup" aria-label="Local da aplicação" className="mt-1 flex flex-wrap gap-1.5">
               {SITES.filter(s => s.routes.includes(route)).map(s => (
                 <button key={s.id} type="button" role="radio" aria-checked={site === s.id} onClick={() => setSite(s.id)}
-                  className={`h-10 rounded-full px-3 text-sm font-semibold ${site === s.id ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`}>{s.label}</button>
+                  className={`h-11 rounded-full px-3 text-sm font-semibold ${site === s.id ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`}>{s.label}</button>
               ))}
             </div>
           </div>

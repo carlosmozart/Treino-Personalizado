@@ -16,7 +16,7 @@ test('o app pergunta antes de o Android guardar uma cópia na conta Google, e a 
   });
   await page.goto('/');
   const ask = page.getByRole('region', { name: 'Backup na conta Google' });
-  await expect(page.getByRole('heading', { name: 'Bem-vindo(a)!' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Comece pelo seu plano' })).toBeVisible();
   await expect(ask).toBeHidden(); // sem treino ainda, não há o que guardar
 
   await page.evaluate(() => new Promise<void>(ok => {

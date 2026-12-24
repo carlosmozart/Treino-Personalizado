@@ -1,3 +1,4 @@
+import { isAssisted } from '../../domain/assisted';
 import { useState } from 'react';
 import { removeWorkoutEntry, updateWorkoutEntry } from '../../domain/actions';
 import type { Workout, WorkoutEntry } from '../../domain/model';
@@ -41,7 +42,7 @@ export function EntryEditor({ workout, index, onClose }: { workout: Workout; ind
       ) : (
         <div className="mt-3 space-y-2">
           <div className="grid grid-cols-[3rem_1fr_1fr_2.75rem] gap-2 text-xs font-semibold text-muted">
-            <span>Série</span><span>Carga (kg)</span><span>{unit}</span><span className="sr-only">Remover</span>
+            <span>Série</span><span>{isAssisted(entry.name) ? 'Ajuda (kg)' : 'Carga (kg)'}</span><span>{unit}</span><span className="sr-only">Remover</span>
           </div>
           {entry.sets.map((s, i) => (
             <div key={i} className="grid grid-cols-[3rem_1fr_1fr_2.75rem] items-center gap-2">

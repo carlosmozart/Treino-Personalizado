@@ -6,6 +6,11 @@ export interface Persister<T> {
   schedule(value: T): void;
   /** Tenta gravar o pendente agora. Não rejeita: a falha fica em `failure`. */
   flush(): Promise<void>;
+  /**
+   * Roda `work` na fila, sozinho: espera a gravação em curso e segura as próximas até acabar. O que
+   * for agendado enquanto isso é gravado depois, na última versão. Não chamar `flush` dentro.
+   */
+  exclusive<R>(work: () => Promise<R>): Promise<R>;
   readonly pending: boolean;
   /** O erro da última tentativa; null quando ela deu certo. */
   readonly failure: { error: unknown } | null;
@@ -65,6 +70,11 @@ export function createPersister<T>(write: (value: T) => Promise<void>, options: 
       drainIn(delay);
     },
     flush: drain,
+    exclusive(work) {
+      const result = running.then(work);
+      running = result.then(() => undefined, () => undefined);
+      return result;
+    },
     get pending() { return next !== null; },
     get failure() { return failure; }
   };

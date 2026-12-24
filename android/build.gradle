@@ -11,6 +11,8 @@ buildscript {
         classpath 'com.google.gms:google-services:4.4.4'
         // Kotlin: o plugin do relógio (Health Connect) usa a biblioteca em Kotlin
         classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.20'
+        // KT11: o Room gera o código do banco pelo KSP (a versão acompanha a do Kotlin)
+        classpath 'com.google.devtools.ksp:symbol-processing-gradle-plugin:2.2.20-2.0.4'
 
         // NOTE: Do not place your application dependencies here; they belong
         // in the individual module build.gradle files

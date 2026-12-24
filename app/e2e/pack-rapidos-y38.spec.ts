@@ -61,6 +61,7 @@ test('Y43, Y44, Y45 e Y46: figuras na prévia, unilaterais na busca, pesagem vel
   await page.screenshot({ path: 'test-results/previa-com-figuras.png' });
   await preview.getByRole('button', { name: 'Começar', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Peso de hoje' }).getByLabel('Últimas pesagens')).toContainText('A última pesagem foi há 3 semanas.');
+  await page.getByRole('button', { name: 'Opções do treino' }).click();
   await page.getByRole('button', { name: 'Trocar ou cancelar treino' }).click();
   await page.getByRole('button', { name: 'Cancelar treino', exact: true }).click();
 

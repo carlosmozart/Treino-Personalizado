@@ -5,7 +5,7 @@ import { type Plan } from '../../domain/model';
 import { useAppStore } from '../../store';
 import { Icon } from '../../ui/Icon';
 import { NumberField } from '../../ui/NumberField';
-import { addSlot, canRemoveSlot, LETTERS, MAX_ROTATION_SLOTS, moveSlot, removeSlot, restartRotation, REST_SLOT, rotationLetter, rotationOrder, rotationSlots as rotationSlotsOf, rotationState, rotationTitle, setRotationPerWeek } from '../../domain/rotation';
+import { addSlot, canRemoveSlot, LETTERS, MAX_ROTATION_SLOTS, moveSlot, removeSlot, restartRotation, setNextSlot, REST_SLOT, rotationLetter, rotationOrder, rotationSlots as rotationSlotsOf, rotationState, rotationTitle, setRotationPerWeek } from '../../domain/rotation';
 
 export type Edit = (fn: (p: Plan) => Plan) => void;
 
@@ -62,9 +62,14 @@ export function RotationOrder({ plan, edit, nextIndex }: { plan: Plan; edit: Edi
           const place = `${i + 1}º da volta`;
           return (
             <li key={`${i}-${s}`} className="flex items-center rounded-xl bg-surface-2 pl-3">
-              <span className={`min-w-0 flex-1 truncate text-sm font-semibold ${s === REST_SLOT ? 'text-muted' : ''}`}>
-                {i + 1}. {label(s)}{i === nextIndex ? <span className="text-primary"> · próximo</span> : null}
-              </span>
+              {s === REST_SLOT || i === nextIndex ? (
+                <span className={`min-w-0 flex-1 truncate text-sm font-semibold ${s === REST_SLOT ? 'text-muted' : ''}`}>
+                  {i + 1}. {label(s)}{i === nextIndex ? <span className="text-primary"> · próximo</span> : null}
+                </span>
+              ) : (
+                <button type="button" onClick={() => edit(p => setNextSlot(p, i, new Date()))} aria-label={`Fazer do ${place} o próximo: ${label(s)}`}
+                  className="h-11 min-w-0 flex-1 truncate text-left text-sm font-semibold">{i + 1}. {label(s)}</button>
+              )}
               <button type="button" disabled={i === 0} onClick={() => edit(p => moveSlot(p, i, -1))} aria-label={`Subir o ${place}`}
                 className="flex size-11 shrink-0 items-center justify-center text-muted disabled:opacity-30"><Icon name="subir" /></button>
               <button type="button" disabled={i === slots.length - 1} onClick={() => edit(p => moveSlot(p, i, 1))} aria-label={`Descer o ${place}`}
@@ -83,7 +88,7 @@ export function RotationOrder({ plan, edit, nextIndex }: { plan: Plan; edit: Edi
             className="h-11 rounded-xl bg-surface-2 px-3 text-sm font-semibold disabled:opacity-40">+ {rotationLetter(plan, k)}</button>
         ))}
       </div>
-      <p className="mt-1 text-xs text-faint">O descanso vale pelos dias seguintes ao treino anterior; treinar nele não atrapalha, o app só passa para o próximo. Para tirar um treino de vez, esvazie-o abaixo.</p>
+      <p className="mt-1 text-xs text-faint">Fez um treino fora de ordem? Toque no que deve ser o próximo; o histórico não muda. O descanso vale pelos dias seguintes ao treino anterior; treinar nele não atrapalha, o app só passa para o próximo. Para tirar um treino de vez, esvazie-o abaixo.</p>
     </div>
   );
 }

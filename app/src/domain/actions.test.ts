@@ -39,7 +39,9 @@ test('treino parcial vale meio XP; um segundo treino completo no dia completa a 
   if (r2.kind !== 'saved') throw new Error();
   expect(r2.data.workouts.map(w => w.id)).toEqual(['s1', 's2']);
   expect(r2.data.gamification.totalXP).toBe(100);
-  expect(r2.events[0]).toEqual({ kind: 'xp', amount: 50, reason: 'checkin-upgrade' });
+  expect(r2.events).toContainEqual({ kind: 'xp', amount: 50, reason: 'checkin-upgrade' });
+  // KT08: o segundo treino do dia compete com o primeiro (três séries contra uma)
+  expect(r2.events[0]).toMatchObject({ kind: 'record', records: ['volume'] });
 });
 
 test('aponta recorde quando a melhor série supera as sessões anteriores', () => {

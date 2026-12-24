@@ -97,7 +97,7 @@ export function WatchTrendsCard() {
           <h2 className="font-bold">Sono e passos</h2>
           <p className="text-xs text-muted">Do relógio, nas últimas 4 semanas</p>
         </div>
-        <button type="button" onClick={() => void read()} disabled={busy} className="h-9 shrink-0 rounded-lg bg-surface-2 px-3 text-sm font-semibold disabled:opacity-50">
+        <button type="button" onClick={() => void read()} disabled={busy} className="h-11 shrink-0 rounded-lg bg-surface-2 px-3 text-sm font-semibold disabled:opacity-50">
           {busy ? 'Lendo…' : 'Atualizar'}
         </button>
       </div>

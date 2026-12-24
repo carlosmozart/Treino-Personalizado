@@ -12,7 +12,7 @@ import { Sheet } from '../../ui/Sheet';
 
 const INPUT = 'mt-1 h-12 w-full rounded-xl border border-line bg-surface-2 px-3 text-base text-ink';
 const DAYS: readonly DayKey[] = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB', 'DOM'];
-const chip = (on: boolean) => `h-10 rounded-full px-3 text-sm font-semibold ${on ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`;
+const chip = (on: boolean) => `h-11 rounded-full px-3 text-sm font-semibold ${on ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`;
 
 const newItem = (): ProtocolItem => ({ id: crypto.randomUUID(), name: '', category: 'hormonio', route: 'im', dose: 0, unit: 'mg', schedule: { every: 7 } });
 
@@ -136,9 +136,9 @@ function ItemFields({ item: i, index, weeks, onChange, onRemove }: {
       </label>
       <div role="radiogroup" aria-label={`Frequência da ${label.toLowerCase()}`} className="grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1">
         <button type="button" role="radio" aria-checked={!fixedDays} onClick={() => set({ schedule: { every: 7 } })}
-          className={`min-h-10 rounded-lg text-sm font-semibold ${!fixedDays ? 'bg-surface text-ink' : 'text-muted'}`}>A cada N dias</button>
+          className={`min-h-11 rounded-lg text-sm font-semibold ${!fixedDays ? 'bg-surface text-ink' : 'text-muted'}`}>A cada N dias</button>
         <button type="button" role="radio" aria-checked={fixedDays} onClick={() => set({ schedule: { weekdays: ['SEG', 'QUI'] } })}
-          className={`min-h-10 rounded-lg text-sm font-semibold ${fixedDays ? 'bg-surface text-ink' : 'text-muted'}`}>Dias da semana</button>
+          className={`min-h-11 rounded-lg text-sm font-semibold ${fixedDays ? 'bg-surface text-ink' : 'text-muted'}`}>Dias da semana</button>
       </div>
       {'every' in i.schedule ? (
         <div className="flex items-center gap-2 text-sm font-semibold text-muted">

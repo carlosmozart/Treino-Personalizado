@@ -2,6 +2,8 @@
 // O formato do envelope é o mesmo do app antigo, para os arquivos já exportados abrirem aqui.
 
 export const MIN_PBKDF2_ITERATIONS = 100_000;
+/** Acima disso é um arquivo adulterado: o celular ficaria minutos parado calculando a chave. */
+export const MAX_PBKDF2_ITERATIONS = 5_000_000;
 export const DEFAULT_PBKDF2_ITERATIONS = 310_000; // mesmo valor do app antigo
 
 export interface EncryptedBackup {
@@ -72,7 +74,7 @@ export function isEncryptedBackup(value: unknown): value is EncryptedBackup {
 export async function decryptBackup(wrapper: EncryptedBackup, password: string): Promise<unknown> {
   const { kdf } = wrapper;
   if (wrapper.algorithm !== 'AES-GCM' || kdf?.name !== 'PBKDF2' || kdf.hash !== 'SHA-256'
-    || !Number.isInteger(kdf.iterations) || kdf.iterations < MIN_PBKDF2_ITERATIONS) {
+    || !Number.isInteger(kdf.iterations) || kdf.iterations < MIN_PBKDF2_ITERATIONS || kdf.iterations > MAX_PBKDF2_ITERATIONS) {
     throw new Error('Formato de criptografia inválido');
   }
   const key = await keyFromPassword(password, base64ToBytes(wrapper.salt), kdf.iterations);

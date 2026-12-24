@@ -69,7 +69,9 @@ describe('W16 e V9: recordes por repetição e nível de força', () => {
     expect(liftOf('Levantamento Terra Romeno')).toBeNull();
     expect(strengthLevel('supino', 80, 80, 'masculino')).toEqual({ level: 'Intermediário', ratio: 1, next: { level: 'Avançado', kg: 120 } });
     expect(strengthLevel('supino', 80, 80, 'feminino')!.level).toBe('Avançado');
-    expect(strengthLevel('supino', 200, 80, '')!).toMatchObject({ level: 'Elite', next: null });
+    expect(strengthLevel('supino', 200, 80, 'masculino')!).toMatchObject({ level: 'Elite', next: null });
+    // KT08: sem o sexo, não supõe a referência masculina
+    expect(strengthLevel('supino', 200, 80, '')).toBeNull();
     expect(strengthLevel('supino', 40, 0, '')).toBeNull();
   });
 });

@@ -77,7 +77,7 @@ export function AiPlanSheet({ open, onClose, initialKind = 'new' }: { open: bool
       <div role="tablist" className="grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1">
         {(['prompt', 'import'] as const).map(s => (
           <button key={s} type="button" role="tab" aria-selected={step === s} onClick={() => setStep(s)}
-            className={`h-10 rounded-lg text-sm font-semibold ${step === s ? 'bg-surface text-ink' : 'text-muted'}`}>
+            className={`h-11 rounded-lg text-sm font-semibold ${step === s ? 'bg-surface text-ink' : 'text-muted'}`}>
             {s === 'prompt' ? '1. Gerar o pedido' : '2. Colar a resposta'}
           </button>
         ))}

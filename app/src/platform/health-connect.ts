@@ -9,7 +9,7 @@ interface HealthConnectPlugin {
   status(): Promise<{ status: HcStatus; granted: HcKind[] }>;
   request(o: { kinds: HcKind[] }): Promise<{ granted: HcKind[] }>;
   openSettings(): Promise<void>;
-  heartRate(o: { start: string; end: string }): Promise<{ samples: [number, number][] }>;
+  heartRate(o: { start: string; end: string }): Promise<{ samples: [number, number][]; origins?: string[] }>;
   sleep(o: { start: string; end: string }): Promise<{ sessions: SleepSession[] }>;
   steps(o: { start: string; end: string }): Promise<{ days: { date: string; count: number }[] }>;
   exercises(o: { start: string; end: string }): Promise<{ sessions: HcExercise[] }>;
@@ -50,8 +50,10 @@ export async function hcOpenSettings(): Promise<void> {
 
 const iso = (ms: number) => new Date(ms).toISOString();
 
+/** Batimentos um a um, em ordem, e de quais apps vieram. */
 export async function hcHeartRate(start: number, end: number) {
-  return (await plugin()!.heartRate({ start: iso(start), end: iso(end) })).samples;
+  const { samples, origins = [] } = await plugin()!.heartRate({ start: iso(start), end: iso(end) });
+  return { samples, origins };
 }
 
 export async function hcSleep(start: number, end: number) {

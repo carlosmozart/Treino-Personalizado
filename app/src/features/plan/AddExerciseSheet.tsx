@@ -55,7 +55,7 @@ export function AddExerciseSheet({ open, dayName, existing, full, onClose, onAdd
           <div role="radiogroup" aria-label="Grupo muscular" className="mt-1 flex flex-wrap gap-1.5">
             {MUSCLE_GROUPS.map(g => (
               <button key={g} type="button" role="radio" aria-checked={group === g} onClick={() => setGroup(group === g ? null : g)}
-                className={`h-9 rounded-full border px-3 text-sm font-semibold ${group === g ? 'border-primary bg-primary/10 text-ink' : 'border-line text-muted'}`}>{g}</button>
+                className={`h-11 rounded-full border px-3 text-sm font-semibold ${group === g ? 'border-primary bg-primary/10 text-ink' : 'border-line text-muted'}`}>{g}</button>
             ))}
           </div>
         </>

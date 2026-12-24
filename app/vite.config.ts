@@ -13,6 +13,8 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    // a versão na página: a conferência do APK sabe de que build veio o conteúdo (scripts/check-apk.mjs)
+    { name: 'app-version', transformIndexHtml: () => [{ tag: 'meta', attrs: { name: 'app-version', content: pkg.version }, injectTo: 'head' }] },
     VitePWA({
       // a troca de versão é anunciada pelo app (prompt), nunca recarrega no meio de um treino
       registerType: 'prompt',

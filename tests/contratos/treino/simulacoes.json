@@ -1,0 +1,91 @@
+[
+  {"id": "S-doze-semanas", "schema": 1, "kind": "simulacao", "why": "12 semanas, 2 treinos por semana, sempre no topo: sobe uma vez por semana, nunca duas", "exercise": {"name": "Supino Reto", "sets": 3, "reps": 12, "repMin": 8, "repMax": 12, "weight": 40}, "steps": [
+    {"on": "2026-07-06", "do": "topo", "open": "3*8x40 -"},
+    {"on": "2026-07-09", "do": "topo", "open": "3*8x40 TOO_SOON"},
+    {"on": "2026-07-13", "do": "topo", "open": "3*8x42.5 MORE_LOAD"},
+    {"on": "2026-07-16", "do": "topo", "open": "3*8x42.5 TOO_SOON"},
+    {"on": "2026-07-20", "do": "topo", "open": "3*8x45 MORE_LOAD"},
+    {"on": "2026-07-23", "do": "topo", "open": "3*8x45 TOO_SOON"},
+    {"on": "2026-07-27", "do": "topo", "open": "3*8x47.5 MORE_LOAD"},
+    {"on": "2026-07-30", "do": "topo", "open": "3*8x47.5 TOO_SOON"},
+    {"on": "2026-08-03", "do": "topo", "open": "3*8x50 MORE_LOAD"},
+    {"on": "2026-08-06", "do": "topo", "open": "3*8x50 TOO_SOON"},
+    {"on": "2026-08-10", "do": "topo", "open": "3*8x52.5 MORE_LOAD"},
+    {"on": "2026-08-13", "do": "topo", "open": "3*8x52.5 TOO_SOON"},
+    {"on": "2026-08-17", "do": "topo", "open": "3*8x55 MORE_LOAD"},
+    {"on": "2026-08-20", "do": "topo", "open": "3*8x55 TOO_SOON"},
+    {"on": "2026-08-24", "do": "topo", "open": "3*8x57.5 MORE_LOAD"},
+    {"on": "2026-08-27", "do": "topo", "open": "3*8x57.5 TOO_SOON"},
+    {"on": "2026-08-31", "do": "topo", "open": "3*8x60 MORE_LOAD"},
+    {"on": "2026-09-03", "do": "topo", "open": "3*8x60 TOO_SOON"},
+    {"on": "2026-09-07", "do": "topo", "open": "3*8x62.5 MORE_LOAD"},
+    {"on": "2026-09-10", "do": "topo", "open": "3*8x62.5 TOO_SOON"},
+    {"on": "2026-09-14", "do": "topo", "open": "3*8x65 MORE_LOAD"},
+    {"on": "2026-09-17", "do": "topo", "open": "3*8x65 TOO_SOON"},
+    {"on": "2026-09-21", "do": "topo", "open": "3*8x67.5 MORE_LOAD"},
+    {"on": "2026-09-24", "do": "topo", "open": "3*8x67.5 TOO_SOON"}
+  ]},
+  {"id": "S-assistido", "schema": 1, "kind": "simulacao", "why": "10 semanas tirando ajuda até virar peso do corpo, e daí em repetições", "exercise": {"name": "Barra Fixa Assistida (Gravitron)", "sets": 3, "reps": 12, "repMin": 8, "repMax": 12, "weight": 30, "increment": 5}, "steps": [
+    {"on": "2026-07-06", "do": "topo", "open": "3*8x30 -"},
+    {"on": "2026-07-13", "do": "topo", "open": "3*8x25 LESS_ASSISTANCE"},
+    {"on": "2026-07-20", "do": "topo", "open": "3*8x20 LESS_ASSISTANCE"},
+    {"on": "2026-07-27", "do": "topo", "open": "3*8x15 LESS_ASSISTANCE"},
+    {"on": "2026-08-03", "do": "topo", "open": "3*8x10 LESS_ASSISTANCE"},
+    {"on": "2026-08-10", "do": "topo", "open": "3*8x5 LESS_ASSISTANCE"},
+    {"on": "2026-08-17", "do": "topo", "open": "3*8x0 NO_ASSISTANCE"},
+    {"on": "2026-08-24", "do": "topo", "open": "3*13x0 MORE_REPS"},
+    {"on": "2026-08-31", "do": "topo", "open": "3*13x0 MORE_REPS"},
+    {"on": "2026-09-07", "do": "topo", "open": "3*13x0 MORE_REPS"}
+  ]},
+  {"id": "S-parado", "schema": 1, "kind": "simulacao", "why": "8 semanas: para, baixa 10% depois de três treinos e volta a subir", "exercise": {"name": "Supino Reto", "sets": 3, "reps": 12, "repMin": 8, "repMax": 12, "weight": 40}, "steps": [
+    {"on": "2026-07-06", "do": "topo", "open": "3*8x40 -"},
+    {"on": "2026-07-13", "do": "abaixo", "open": "3*8x42.5 MORE_LOAD"},
+    {"on": "2026-07-20", "do": "abaixo", "open": "3*8x42.5 AIM_FOR_REPS"},
+    {"on": "2026-07-27", "do": "abaixo", "open": "3*8x42.5 AIM_FOR_REPS"},
+    {"on": "2026-08-03", "do": "topo", "open": "3*8x37.5 STALLED"},
+    {"on": "2026-08-10", "do": "topo", "open": "3*8x40 MORE_LOAD"},
+    {"on": "2026-08-17", "do": "quase", "open": "3*8x42.5 MORE_LOAD"},
+    {"on": "2026-08-24", "do": "topo", "open": "3*8x42.5 AIM_FOR_REPS"}
+  ]},
+  {"id": "S-ferias", "schema": 1, "kind": "simulacao", "why": "Pausa de cinco semanas: abre igual e só sobe no treino seguinte", "exercise": {"name": "Supino Reto", "sets": 3, "reps": 12, "repMin": 8, "repMax": 12, "weight": 40}, "steps": [
+    {"on": "2026-06-01", "do": "topo", "open": "3*8x40 -"},
+    {"on": "2026-06-08", "do": "topo", "open": "3*8x42.5 MORE_LOAD"},
+    {"on": "2026-06-15", "do": "topo", "open": "3*8x45 MORE_LOAD"},
+    {"on": "2026-07-20", "do": "topo", "open": "3*8x45 RETURN_AFTER_PAUSE"},
+    {"on": "2026-07-27", "do": "topo", "open": "3*8x47.5 MORE_LOAD"},
+    {"on": "2026-08-03", "do": "topo", "open": "3*8x50 MORE_LOAD"},
+    {"on": "2026-08-10", "do": "topo", "open": "3*8x52.5 MORE_LOAD"},
+    {"on": "2026-08-17", "do": "topo", "open": "3*8x55 MORE_LOAD"}
+  ]},
+  {"id": "S-troca-de-maquina", "schema": 1, "kind": "simulacao", "why": "Troca de máquina no meio: a carga cai num pino que existe e anda pelos pinos novos", "exercise": {"name": "Cadeira Extensora", "sets": 3, "reps": 12, "repMin": 8, "repMax": 12, "weight": 40, "stack": [20, 30, 40, 50, 60]}, "steps": [
+    {"on": "2026-07-06", "do": "topo", "open": "3*8x40 -"},
+    {"on": "2026-07-13", "do": "topo", "open": "3*8x50 MORE_LOAD"},
+    {"on": "2026-07-20", "do": "topo", "open": "3*8x60 MORE_LOAD"},
+    {"on": "2026-07-27", "do": "topo", "open": "3*8x60 LAST_STEP"},
+    {"on": "2026-08-03", "do": "topo", "open": "3*8x63 MORE_LOAD", "stack": [15, 27, 39, 51, 63]},
+    {"on": "2026-08-10", "do": "topo", "open": "3*8x63 LAST_STEP"},
+    {"on": "2026-08-17", "do": "topo", "open": "3*8x63 LAST_STEP"},
+    {"on": "2026-08-24", "do": "topo", "open": "3*8x63 LAST_STEP"},
+    {"on": "2026-08-31", "do": "topo", "open": "3*8x63 LAST_STEP"}
+  ]},
+  {"id": "S-dia-leve", "schema": 1, "kind": "simulacao", "why": "Dias leves no meio não baixam nem sobem a base", "exercise": {"name": "Supino Reto", "sets": 3, "reps": 12, "repMin": 8, "repMax": 12, "weight": 40}, "steps": [
+    {"on": "2026-07-06", "do": "topo", "open": "3*8x40 -"},
+    {"on": "2026-07-13", "do": "base carga", "open": "3*8x37.5 MORE_LOAD"},
+    {"on": "2026-07-20", "do": "topo", "open": "3*8x42.5 MORE_LOAD"},
+    {"on": "2026-07-27", "do": "base carga", "open": "3*8x40 MORE_LOAD"},
+    {"on": "2026-08-03", "do": "base series", "open": "2*8x45 MORE_LOAD"},
+    {"on": "2026-08-10", "do": "topo", "open": "3*8x45 MORE_LOAD"},
+    {"on": "2026-08-17", "do": "quase", "open": "3*8x47.5 MORE_LOAD"},
+    {"on": "2026-08-24", "do": "topo", "open": "3*8x47.5 AIM_FOR_REPS"}
+  ]},
+  {"id": "S-importado", "schema": 1, "kind": "simulacao", "why": "Histórico importado, sem hora nem esforço, com duas sessões no mesmo dia, atravessando o horário de verão", "timeZone": "America/New_York", "exercise": {"name": "Supino Reto", "sets": 3, "reps": 12, "repMin": 8, "repMax": 12, "weight": 40}, "history": [{"date": "2026-10-01", "sets": ["3*8x50"]}, {"date": "2026-10-05", "sets": ["3*12x55"]}, {"date": "2026-10-05", "sets": ["3*10x50"]}, {"date": "2026-10-12", "sets": ["3*12x55"], "aggregated": true}], "steps": [
+    {"on": "2026-10-19", "do": "topo", "open": "3*8x55 OLD_RECORD"},
+    {"on": "2026-10-26", "do": "topo", "open": "3*8x57.5 MORE_LOAD"},
+    {"on": "2026-11-02", "do": "topo", "open": "3*8x60 MORE_LOAD"},
+    {"on": "2026-11-09", "do": "topo", "open": "3*8x62.5 MORE_LOAD"},
+    {"on": "2026-11-16", "do": "topo", "open": "3*8x65 MORE_LOAD"},
+    {"on": "2026-11-23", "do": "topo", "open": "3*8x67.5 MORE_LOAD"},
+    {"on": "2026-11-30", "do": "topo", "open": "3*8x70 MORE_LOAD"},
+    {"on": "2026-12-07", "do": "topo", "open": "3*8x72.5 MORE_LOAD"}
+  ]}
+]

@@ -24,7 +24,8 @@ export const restAlarm = notificationsAvailable()
         body: restAlarmBody(useAppStore.getState().session, useRestStore.getState().source),
         total: useRestStore.getState().total,
         countdown: countdownOn(s),
-        alert: alertOn(s)
+        alert: alertOn(s),
+        session: useAppStore.getState().session?.id ?? ''
       });
     },
     cancel: cancelRestAlarm,

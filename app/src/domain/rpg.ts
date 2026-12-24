@@ -13,6 +13,7 @@ import { addDays, toDateKey, weekStartOf, type DateKey } from './dates';
 import { levelInfo } from './gamification';
 import { weekStartSetting, type AppData, type Workout } from './model';
 import { daysPerWeekOf } from './rewards';
+import { beats } from './load';
 import { bestE1rm } from './strength';
 import { key, touch } from './sync';
 import { bestSet, workSets, workoutVolume } from './workouts';
@@ -149,7 +150,7 @@ function durationOf(w: Workout): number | null {
 }
 
 /** Fatos de cada treino numa passada só, em ordem de data (recordes contra datas anteriores). */
-function workoutFacts(workouts: readonly Workout[]): WorkoutFacts[] {
+export function workoutFacts(workouts: readonly Workout[]): WorkoutFacts[] {
   const sorted = [...workouts].sort((a, b) => (a.date !== b.date ? (a.date < b.date ? -1 : 1) : (a.startedAt ?? '').localeCompare(b.startedAt ?? '')));
   const bestByKey = new Map<string, number>();
   const lastBest = new Map<string, { weight: number; reps: number }>();
@@ -183,7 +184,7 @@ function workoutFacts(workouts: readonly Workout[]): WorkoutFacts[] {
       if (cur > 0) pending.e1rm.push([e.key, cur]);
       const b = bestSet(e);
       const before = lastBest.get(e.key);
-      if (b && before && (b.weight > before.weight || (b.weight === before.weight && b.reps > before.reps))) ups++;
+      if (b && before && beats(b, before, e)) ups++;
       if (b) pending.best.push([e.key, { weight: b.weight, reps: b.reps }]);
     }
     const duration = durationOf(w);

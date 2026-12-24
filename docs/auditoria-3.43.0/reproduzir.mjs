@@ -18,7 +18,7 @@ const { recordKinds, bestE1rm } = await domain('strength');
 const { compareWithLast, entryVolume, workoutCalories } = await domain('workouts');
 const { deloadSuggestion } = await domain('deload-suggest');
 const { wendlerPosition } = await domain('wendler');
-const { recommendPlan } = await domain('onboarding');
+const { buildSetup } = await domain('onboarding');
 const { trainingDaysPerWeek } = await domain('model');
 const { PLAN_TEMPLATES } = await import('../../app/src/data/plan-templates.ts');
 const { exportPlan, readPlanFile } = await domain('plan-share');
@@ -75,13 +75,17 @@ const easy = log('Rosca', 6);
 easy.entries[0].sets.forEach(s => { s.rpe = 7; });
 console.log('Retorno após 82 dias', propose([easy], { increment: undefined }, '2026-12-22'));
 console.log('Redução', propose(['01', '05', '09'].map(d => log('Rosca', 6, '2026-10-' + d, 7)), { increment: undefined }));
-console.log('Ciclo 5/3/1 após deload externo', wendlerPosition([{ ...log(bench, 30), deload: true }], bench, '2026-09-01', '2026-10-15'));
+// KT07: o ciclo agora pertence a uma posição do plano
+const cycleEx = { id: 'a', name: bench, mode: 'reps', sets: 3, reps: 5, weight: 0, tm: 100, tmSince: '2026-09-01', optional: false, alternatives: [] };
+const cyclePlan = { id: 'p1', days: Object.fromEntries(['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB', 'DOM'].map(k => [k, { exercises: k === 'SEG' ? [cycleEx] : [] }])) };
+const cycleLog = { ...log(bench, 30), planId: 'p1', dayKey: 'SEG' };
+console.log('Ciclo 5/3/1 após treino da posição', wendlerPosition([cycleLog], cyclePlan, 'SEG', cycleEx, '2026-10-15'));
+console.log('Ciclo 5/3/1 após deload externo', wendlerPosition([{ ...cycleLog, deload: true }], cyclePlan, 'SEG', cycleEx, '2026-10-15'));
 
 let different = 0, total = 0;
 for (const place of ['casa', 'academia']) for (const level of ['iniciante', 'intermediario', 'avancado']) {
   for (const goal of ['massa', 'forca', 'saude', 'emagrecer']) for (let days = 2; days <= 6; days++) {
-    const choice = recommendPlan({ goal, level, place, days, schedule: 'fixo' });
-    const plan = PLAN_TEMPLATES.find(x => x.id === choice.templateId).build('2026-10-01', 'p1');
+    const plan = buildSetup({ goal, level, place, days, schedule: 'fixo' }, '2026-10-01', 'p1');
     total++;
     if (trainingDaysPerWeek(plan) !== days) different++;
   }
@@ -116,7 +120,9 @@ const store = createAppStore({
   repo: {
     loadSession: async () => draft,
     saveSession: async s => { draft = s; },
-    saveData: async () => { if (fail) throw new Error('Falha simulada'); }
+    saveData: async () => { if (fail) throw new Error('Falha simulada'); },
+    // KT01: a conclusão grava os dados e apaga o rascunho juntos
+    finishSession: async () => { if (fail) throw new Error('Falha simulada'); draft = null; }
   },
   now: () => new Date(2026, 9, 7, 10),
   makeId: () => 'treino'
@@ -133,7 +139,7 @@ await st.flush();
 fail = true;
 console.log('Rascunho antes', !!draft, 'retorno', await st.finishWorkout());
 await st.flush();
-console.log('Rascunho depois', !!draft, 'erro', store.getState().saveError);
+console.log('Rascunho depois', !!draft, 'erro', store.getState().finishError ?? store.getState().saveError);
 
 for (const count of [100, 300, 1000]) {
   const workouts = Array.from({ length: count }, (_, i) => {

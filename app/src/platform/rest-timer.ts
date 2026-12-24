@@ -5,7 +5,15 @@
 import { isNative } from './platform';
 
 /** Estado guardado no Android. `seq` sobe a cada toque nos botões do aviso. */
-export interface NativeRest { endsAt: number | null; total: number; seq: number }
+export interface NativeRest {
+  endsAt: number | null;
+  total: number;
+  seq: number;
+  /** O treino a que o descanso pertence (vazio: guardado por uma versão antiga). */
+  session?: string;
+  /** O último fim que o alarme do Android deu: quando era, quanto atrasou e se o alarme era exato. */
+  lastEnd?: { at: number; lateMs: number; exact: boolean };
+}
 
 export interface RestTimerShow {
   endsAt: number;
@@ -21,6 +29,7 @@ export interface RestTimerShow {
   alertChannel: string;
   sound: boolean;
   vibrate: boolean;
+  session: string;
 }
 
 export interface RestTimerPlugin {
@@ -51,14 +60,15 @@ export type RestFix =
 
 /**
  * Compara o descanso da tela com o do Android. `lastSeq` é o último `seq` que a tela aplicou
- * (null = ainda nenhum, logo depois de abrir o app).
+ * (null = ainda nenhum, logo depois de abrir o app); `session` é o treino aberto na tela.
  */
-export function reconcileRest(screen: ScreenRest, native: NativeRest, lastSeq: number | null, now: number, inWorkout: boolean): RestFix {
+export function reconcileRest(screen: ScreenRest, native: NativeRest, lastSeq: number | null, now: number, session: string | null): RestFix {
   const resting = screen.endsAt !== null || screen.pausedLeft !== null;
   const nativeOn = native.endsAt !== null && native.endsAt > now;
   if (lastSeq === null && !resting) {
     if (!nativeOn) return { kind: 'none' };
-    return inWorkout ? { kind: 'adopt', endsAt: native.endsAt!, total: native.total } : { kind: 'hide' };
+    // o descanso de outro treino (fechado ou apagado) não volta neste
+    return session !== null && (!native.session || native.session === session) ? { kind: 'adopt', endsAt: native.endsAt!, total: native.total } : { kind: 'hide' };
   }
   if (lastSeq !== null && native.seq === lastSeq) return { kind: 'none' };
   // pausado na tela, o aviso não existe: nada a acertar

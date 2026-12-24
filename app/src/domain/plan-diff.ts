@@ -5,6 +5,7 @@ import type { DayKey } from './ai-plan';
 import type { AppData, Plan, PlanExercise, Workout, WorkoutEntry } from './model';
 import { removeExercise, repsPatch, setsPatch, updateExercise } from './plan-edit';
 import { swapInPlan } from './plan-swap';
+import { uses531 } from './wendler';
 import { normalizeExerciseName } from './text';
 
 export type PlanChange =
@@ -51,7 +52,7 @@ export function planChanges(plan: Plan | undefined, w: Workout): PlanChange[] {
     }
     // Y36: no 5/3/1 as séries mudam toda semana de propósito; no treino mais leve (W2) e na semana
     // de deload (M32), os números menores são do dia, não do plano
-    if (e.mode === 'cardio' || ex.mode !== e.mode || ex.tm || w.light || w.deload) continue;
+    if (e.mode === 'cardio' || ex.mode !== e.mode || uses531(ex) || w.light || w.deload) continue;
     const n = workSets(e).length;
     const sets = n ? setsPatch(ex, n) : null;
     if (sets) out.push({ id: `sets-${ex.id}`, kind: 'sets', slot: ex.id, name: ex.name, from: ex.sets, to: sets.sets });

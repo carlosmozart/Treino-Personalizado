@@ -20,6 +20,8 @@ export interface WorkoutHeart {
   n: number;
   /** Duração da sessão de musculação gravada no relógio, quando os batimentos vieram dela. */
   watchMin?: number;
+  /** O app que gravou as medidas no Health Connect (o pacote). */
+  origin?: string;
 }
 
 /** Quantas medidas, no mínimo, para mostrar os batimentos de um treino. */
@@ -97,7 +99,7 @@ export function heartTargets(workouts: readonly Workout[], sessions: readonly Wa
   const since = now.getTime() - HEART_LOOKBACK_DAYS * 86_400_000;
   const used = new Set<WatchSession>();
   const out: { id: string; start: number; end: number; watchMin?: number }[] = [];
-  const recent = workouts.filter(w => w.source === 'app')
+  const recent = workouts.filter(w => w.source === 'app' && !w.heartOff)
     .map(w => ({ w, win: workoutWindow(w) }))
     .filter((x): x is { w: Workout; win: { start: number; end: number } } => !!x.win && x.win.end >= since && x.win.end <= now.getTime())
     .sort((a, b) => a.win.start - b.win.start);
@@ -173,15 +175,27 @@ export function watchActivities(sessions: readonly (WatchSession & { title?: str
  */
 export function workoutsNeedingHeart(workouts: readonly Workout[], now: Date): Workout[] {
   const since = now.getTime() - HEART_LOOKBACK_DAYS * 86_400_000;
-  return workouts.filter(w => !w.heart && w.source === 'app' && (() => { const win = workoutWindow(w); return !!win && win.end >= since && win.end <= now.getTime(); })());
+  return workouts.filter(w => !w.heart && !w.heartOff && w.source === 'app' && (() => { const win = workoutWindow(w); return !!win && win.end >= since && win.end <= now.getTime(); })());
 }
 
 /** Guarda os batimentos de um treino. */
 export function setWorkoutHeart(data: AppData, id: string, heart: WorkoutHeart, now: Date): ActionResult {
+  return changeWorkout(data, id, w => ({ ...w, heart }), now);
+}
+
+/** KT10: os batimentos não são deste treino (`off`): saem, e o app não os busca de novo até a pessoa pedir. */
+export function setHeartOff(data: AppData, id: string, off: boolean, now: Date): ActionResult {
+  return changeWorkout(data, id, w => {
+    const { heart: _heart, heartOff: _off, ...rest } = w;
+    return off ? { ...rest, heartOff: true } : rest;
+  }, now);
+}
+
+function changeWorkout(data: AppData, id: string, change: (w: Workout) => Workout, now: Date): ActionResult {
   const i = data.workouts.findIndex(w => w.id === id);
   if (i < 0) return { data, events: [] };
   const workouts = data.workouts.slice();
-  workouts[i] = { ...workouts[i]!, heart };
+  workouts[i] = change(workouts[i]!);
   const draft: AppData = { ...data, workouts, sync: { changed: { ...data.sync.changed }, deleted: { ...data.sync.deleted } } };
   touch(draft, key.workout(id), now);
   return { data: draft, events: [] };

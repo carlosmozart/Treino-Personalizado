@@ -46,7 +46,7 @@ function HelpBody({ start }: { start: Tab }) {
           <div role="radiogroup" aria-label="Área da ajuda" className="flex gap-1 overflow-x-auto pb-1">
             {[{ id: 'todas' as const, label: 'Todas' }, ...HELP_AREAS].map(a => (
               <button key={a.id} type="button" role="radio" aria-checked={area === a.id} onClick={() => { setArea(a.id); setOpenId(null); }}
-                className={`h-10 shrink-0 rounded-full px-3 text-sm font-semibold ${area === a.id ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`}>
+                className={`h-11 shrink-0 rounded-full px-3 text-sm font-semibold ${area === a.id ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`}>
                 {a.label}
               </button>
             ))}
@@ -90,7 +90,7 @@ function TopicItem({ topic, open, onToggle, onGo }: { topic: HelpTopic; open: bo
           <p className="mt-1 text-muted">{topic.what}</p>
           {off && <p className="mt-1 font-semibold text-warning">{off.off}</p>}
           {target && (
-            <button type="button" onClick={() => onGo(target)} className="mt-2 h-10 rounded-xl bg-surface-2 px-3 font-bold text-info">
+            <button type="button" onClick={() => onGo(target)} className="mt-2 h-11 rounded-xl bg-surface-2 px-3 font-bold text-info">
               {off ? 'Ir até onde se liga' : 'Ir até lá'}
             </button>
           )}

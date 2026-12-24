@@ -5,8 +5,7 @@ import { roughDay } from './daily-form';
 import { addDays, toDateKey, weekStartOf, type DateKey } from './dates';
 import { isDeloadDate } from './deload';
 import { weekStartSetting, type AppData } from './model';
-import { e1rm } from './strength';
-import { workSets } from './workouts';
+import { bestE1rm } from './strength';
 
 export type DeloadReason = 'tempo' | 'cargas' | 'cansaco';
 
@@ -34,7 +33,8 @@ function weeklyBests(data: Pick<AppData, 'workouts'>, thisWeek: DateKey, weeks: 
     for (const w of data.workouts) {
       if (w.date < from || w.date > to || w.deload || w.light) continue;
       for (const e of w.entries) {
-        const best = Math.max(0, ...workSets(e).map(s => e1rm(s.weight, s.reps) ?? 0));
+        // KT05: `bestE1rm` deixa de fora a ajuda dos assistidos, que cai quando a pessoa melhora
+        const best = bestE1rm(e)?.value ?? 0;
         if (!best) continue;
         const row = out.get(e.key) ?? Array.from({ length: weeks }, () => null);
         row[i] = Math.max(row[i] ?? 0, best);

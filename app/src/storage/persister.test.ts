@@ -76,3 +76,24 @@ test('uma versão mais nova que chega durante a falha não é trocada pela antig
   await p.flush();
   expect(writes).toEqual([2]);
 });
+
+test('exclusive espera a gravação em curso e segura as seguintes; a última versão vence', async () => {
+  const log: string[] = [];
+  const p = createPersister<string>(async v => { log.push(v); }, { delay: 10_000 });
+  p.schedule('antes');
+  void p.flush();
+  const result = p.exclusive(async () => {
+    log.push('conclusão');
+    p.schedule('velho');
+    void p.flush();
+    await Promise.resolve();
+    p.schedule('novo');
+    return 42;
+  });
+  expect(await result).toBe(42);
+  await p.flush();
+  expect(log).toEqual(['antes', 'conclusão', 'novo']);
+  await expect(p.exclusive(() => Promise.reject(new Error('caiu')))).rejects.toThrow('caiu');
+  p.schedule('depois'); await p.flush();
+  expect(log.at(-1)).toBe('depois');
+});

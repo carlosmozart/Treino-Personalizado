@@ -3,7 +3,7 @@
 import { groupOf } from '../data/exercise-library';
 import { addDays, fromDateKey, toDateKey, weekStartOf, type DateKey } from './dates';
 import { weekStartSetting, type AppData } from './model';
-import { recordKinds } from './strength';
+import { recordIndex } from './strength';
 import { volumeOptions, workoutVolume, workSets } from './workouts';
 
 export type RecapKind = 'semana' | 'mes';
@@ -40,12 +40,13 @@ function weekLabel(from: DateKey, to: DateKey): string {
 export function periodRecap(data: Pick<AppData, 'workouts' | 'settings'> & Partial<Pick<AppData, 'profile'>>, kind: RecapKind, from: DateKey, to: DateKey, label: string, id: string): Recap {
   const inside = data.workouts.filter(w => w.date >= from && w.date <= to);
   const sets = new Map<string, number>();
+  const recordsOf = recordIndex(data.workouts);
   let records = 0;
   for (const w of inside) {
     for (const e of w.entries) {
       const g = groupOf(e.name, data.settings.customExercises);
       if (g && g !== 'Cardio') sets.set(g, (sets.get(g) ?? 0) + workSets(e).length);
-      if (recordKinds(data.workouts, w, e).length) records++;
+      if (recordsOf(w, e).length) records++;
     }
   }
   const top = [...sets].sort((a, b) => b[1] - a[1])[0];

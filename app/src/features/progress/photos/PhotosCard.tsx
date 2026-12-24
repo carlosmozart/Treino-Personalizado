@@ -21,7 +21,7 @@ export function PhotosCard() {
     <section aria-label="Fotos de progresso" data-help="fotos" className="rounded-2xl border border-line bg-surface p-4">
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-bold">Fotos de progresso</h2>
-        <button type="button" onClick={() => setOpen(true)} className="h-10 rounded-xl bg-surface-2 px-3 text-sm font-semibold">
+        <button type="button" onClick={() => setOpen(true)} className="h-11 rounded-xl bg-surface-2 px-3 text-sm font-semibold">
           {photos.length ? 'Abrir' : '+ Primeira foto'}
         </button>
       </div>

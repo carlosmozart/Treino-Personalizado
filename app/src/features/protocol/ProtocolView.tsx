@@ -67,7 +67,7 @@ export function ProtocolView() {
             {missed.map(m => (
               <li key={`${m.protocol.id}-${m.item.id}-${m.date}-${m.slot}`} className="flex min-h-11 items-center justify-between gap-2 text-sm">
                 <span className="min-w-0"><span className="font-semibold">{m.item.name}</span>{m.of > 1 ? ` (${slotLabel(m.slot, m.of)})` : ''} · {WEEKDAYS[new Date(`${m.date}T12:00`).getDay()]}, {shortDate(m.date)}</span>
-                <button type="button" onClick={() => setDose({ protocolId: m.protocol.id, item: m.item, date: m.date, slot: m.slot, of: m.of })} className="h-10 shrink-0 rounded-xl bg-surface-2 px-3 font-semibold">Registrar</button>
+                <button type="button" onClick={() => setDose({ protocolId: m.protocol.id, item: m.item, date: m.date, slot: m.slot, of: m.of })} className="h-11 shrink-0 rounded-xl bg-surface-2 px-3 font-semibold">Registrar</button>
               </li>
             ))}
           </ul>
@@ -83,7 +83,7 @@ export function ProtocolView() {
         {current.map(p => <ProtocolCard key={p.id} p={p} today={today} onEdit={() => setEditing(p)} />)}
         {past.length > 0 && (
           <details className={CARD}>
-            <summary className="min-h-8 cursor-pointer font-semibold">Encerrados ({past.length})</summary>
+            <summary className="min-h-11 cursor-pointer font-semibold">Encerrados ({past.length})</summary>
             <div className="mt-3 space-y-3">{past.map(p => <ProtocolCard key={p.id} p={p} today={today} onEdit={() => setEditing(p)} />)}</div>
           </details>
         )}
@@ -203,9 +203,9 @@ function ProtocolCard({ p, today, onEdit }: { p: Protocol; today: string; onEdit
       {p.note && <p className="mt-1 text-sm italic text-muted">{p.note}</p>}
       <div className="mt-2 flex flex-wrap gap-2">
         {/* protocolo que ainda não começou não se encerra: apaga ou muda a data */}
-        {!s.ended && !s.future && !p.endedOn && <button type="button" onClick={() => { if (confirm(`Encerrar ${p.name} hoje?`)) run((d, now) => endProtocol(d, p.id, today, now)); }} className="h-10 rounded-xl bg-surface-2 px-3 text-sm font-semibold">Encerrar hoje</button>}
-        {canReopen(p, today) && <button type="button" onClick={() => run((d, now) => reopenProtocol(d, p.id, today, now))} className="h-10 rounded-xl bg-surface-2 px-3 text-sm font-semibold">Reabrir</button>}
-        <button type="button" onClick={() => { if (confirm(`Apagar ${p.name}? As doses registradas continuam no diário.`)) run((d, now) => deleteProtocol(d, p.id, now)); }} className="h-10 rounded-xl px-3 text-sm font-semibold text-danger">Apagar</button>
+        {!s.ended && !s.future && !p.endedOn && <button type="button" onClick={() => { if (confirm(`Encerrar ${p.name} hoje?`)) run((d, now) => endProtocol(d, p.id, today, now)); }} className="h-11 rounded-xl bg-surface-2 px-3 text-sm font-semibold">Encerrar hoje</button>}
+        {canReopen(p, today) && <button type="button" onClick={() => run((d, now) => reopenProtocol(d, p.id, today, now))} className="h-11 rounded-xl bg-surface-2 px-3 text-sm font-semibold">Reabrir</button>}
+        <button type="button" onClick={() => { if (confirm(`Apagar ${p.name}? As doses registradas continuam no diário.`)) run((d, now) => deleteProtocol(d, p.id, now)); }} className="h-11 rounded-xl px-3 text-sm font-semibold text-danger">Apagar</button>
       </div>
     </article>
   );

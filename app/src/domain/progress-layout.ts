@@ -3,11 +3,12 @@
 import { cardLayout, type CardLayout } from './card-layout';
 
 export const PROGRESS_CARDS = [
+  // KT09: a evolução do movimento é o que se vem ver; os cartões da semana e do mês vêm depois
+  { id: 'exercicio', label: 'Evolução por exercício' },
   { id: 'calor', label: 'Últimos 6 meses' },
   { id: 'volume', label: 'Volume semanal' },
   { id: 'desafios', label: 'Desafios do mês' },
   { id: 'series', label: 'Séries da semana' },
-  { id: 'exercicio', label: 'Evolução por exercício' },
   { id: 'grupos', label: 'Séries por grupo' },
   { id: 'recuperacao', label: 'Recuperação por músculo' },
   { id: 'equilibrio', label: 'Equilíbrio entre exercícios' },

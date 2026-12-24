@@ -1,0 +1,75 @@
+// @vitest-environment node
+// KT15: o pedido ao motor em Kotlin e as respostas deste, que o EngineCompareTest do Android repete.
+// Mudou de propósito? `npx vitest run domain/engine-compare -u`.
+import { afterAll, beforeAll, expect, test } from 'vitest';
+import { DAY_KEYS } from './ai-plan';
+import { compareEngines, engineAnswers, engineAsk, engineLines } from './engine-compare';
+import type { AppData } from './model';
+import { drawCases, dataOf } from './testing-contract';
+
+// o pedido leva o fuso: o arquivo sai igual em qualquer máquina
+const env = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env, zone = env.TZ;
+beforeAll(() => { env.TZ = 'America/Sao_Paulo'; });
+afterAll(() => { if (zone === undefined) delete env.TZ; else env.TZ = zone; });
+
+const NOW = new Date('2026-10-15T13:00:00.000Z');
+
+/** Vários casos sorteados juntos num app só, com um plano ativo e ajustes de todo tipo. */
+function appOf(seed: number): AppData {
+  const all = drawCases(24, seed).flatMap(c => (c.kind === 'abertura' ? [dataOf(c, c.history).data] : []));
+  const data = all[0]!, plan = data.plans.p1!;
+  DAY_KEYS.forEach((day, i) => {
+    plan.days[day].exercises = all.slice(i * 3, i * 3 + 3).flatMap((d, j) => d.plans.p1!.days.SEG.exercises.map(ex => ({ ...ex, id: `${day}-${j}-${ex.id}` })));
+  });
+  data.workouts = all.flatMap((d, i) => d.workouts.map((w, j) => ({
+    ...w, id: `t${i}-${j}`, dayKey: DAY_KEYS[i % 7]!, entries: w.entries.map(e => ({ ...e, ...(e.slot ? { slot: `${DAY_KEYS[i % 7]}-${i % 3}-${e.slot}` } : {}) })),
+    ...(j % 4 ? {} : { form: { sono: 1 + (i % 5), dor: 5 - (i % 5) } })
+  }))).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  data.profile = { ...data.profile, sex: 'feminino', weightGoal: { startWeight: 82, targetWeight: 74, startedAt: '2026-09-01' }, weighIns: [{ date: '2026-09-20', weight: 81.4 }, { date: '2026-10-05', weight: 80.2 }, { date: '2026-10-14', weight: 80 }] };
+  data.checkins = Object.fromEntries(data.workouts.map(w => [w.date, w.id])) as unknown as AppData['checkins'];
+  // a hora do fim, ou só a da última série
+  const recent = data.workouts.at(-1)!, before = data.workouts.at(-2)!;
+  recent.endedAt = `${recent.date}T21:30:00.000Z`;
+  delete before.endedAt;
+  before.entries[0]!.sets[0]!.at = `${before.date}T11:15:30.250Z`;
+  data.settings = {
+    ...data.settings, autoWarmup: true, warmupRamp: [{ pct: 70, reps: 4 }, { pct: 50, reps: 6 }], volumeWarmup: true, volumeBodyweight: true, weekStart: 'dom', weeklySetTargets: { Peito: { min: 4, max: 6 } }, deloadEvery: 8,
+    barWeights: { w: 8 }, exerciseBars: { 'agachamento livre': 'feminina' }, exerciseSteps: { 'barra fixa': 1.25 }, plates: [20, 10, 5, 1.25], dumbbells: [6, 8, 10, 14, 20, 26, 32]
+  };
+  return data;
+}
+
+test('o pedido e as respostas que o Android repete', async () => {
+  const data = appOf(3), ask = engineAsk(data, NOW), answers = engineAnswers(data, ask);
+  expect(ask.openings.length).toBeGreaterThan(30);
+  expect(data.workouts.length).toBeGreaterThan(60);
+  await expect(`${JSON.stringify({ ask, answers })}\n`).toMatchFileSnapshot('../../../tests/contratos/treino/gerados/motor.json');
+});
+
+test('igual, nada a dizer; diferente, o tipo e onde', () => {
+  const data = appOf(3), ask = engineAsk(data, NOW), ours = engineAnswers(data, ask);
+  // a resposta do Android passa pela ponte como texto, com os campos em outra ordem
+  const theirs = JSON.parse(JSON.stringify(ours), (_k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).reverse()) : v)) as typeof ours;
+  const same = compareEngines(data, ask, ours, theirs);
+  expect(same).toMatchObject({ kinds: {}, details: [] });
+  expect(engineLines(same)).toEqual([`${same.compared} respostas comparadas, 0 diferentes`]);
+  theirs.openings[0]![0]!.sets[0] = '1x1';
+  theirs.measures[2]![0]!.volume += 1;
+  theirs.measures.pop();
+  (theirs.queries.recuperacao as { percent: number }[])[0]!.percent = 1;
+  (theirs.queries.mapa as string[]).pop();
+  const diff = compareEngines(data, ask, ours, theirs);
+  expect(diff.kinds).toMatchObject({ séries: 1 });
+  expect(diff.kinds.volume).toBe(2);
+  expect(diff.kinds.recuperacao).toBe(1);
+  // falta uma semana: o total e a linha dela
+  expect(diff.kinds.mapa).toBe(2);
+  expect(diff.details[0]).toContain('Kotlin: [1x1');
+  // as linhas de sempre não citam exercício nem carga
+  expect(engineLines(diff)[0]).toMatch(/^\d+ respostas comparadas, \d+ diferentes: séries 1, volume 2/);
+});
+
+test('resposta fora do formato não derruba: tudo conta como diferente', () => {
+  const data = appOf(3), ask = engineAsk(data, NOW), ours = engineAnswers(data, ask);
+  expect(Object.keys(compareEngines(data, ask, ours, {} as typeof ours).kinds)).toContain('séries');
+});

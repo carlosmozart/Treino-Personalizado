@@ -14,7 +14,7 @@ import { Icon } from '../../ui/Icon';
 import { Sheet, SheetAction } from '../../ui/Sheet';
 import { dayTitle } from '../../ui/format';
 
-const CHIP = 'h-9 shrink-0 rounded-full border px-3 text-sm font-semibold';
+const CHIP = 'h-11 shrink-0 rounded-full border px-3 text-sm font-semibold';
 const chip = (on: boolean) => `${CHIP} ${on ? 'border-primary bg-primary/10 text-ink' : 'border-line text-muted'}`;
 const INPUT = 'h-12 w-full rounded-xl border border-line bg-surface-2 px-3 text-base text-ink';
 

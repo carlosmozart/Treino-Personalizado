@@ -1,0 +1,53 @@
+// KT11: o banco Room. A base que vale é o IndexedDB até o KT13; no KT12 ele só recebe a cópia de
+// ensaio, que é apagada no fim. O esquema de cada versão fica em schemas/, versionado no Git.
+apply plugin: 'com.android.library'
+apply plugin: 'org.jetbrains.kotlin.android'
+apply plugin: 'com.google.devtools.ksp'
+
+android {
+    namespace = 'com.treinopersonalizado.core.data'
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig { minSdkVersion rootProject.ext.minSdkVersion }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+    testOptions { unitTests.includeAndroidResources = true }
+    sourceSets {
+        // os esquemas gravados, para o teste de migração criar o banco de cada versão
+        debug.assets.srcDirs += "$projectDir/schemas"
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21
+        allWarningsAsErrors = true
+    }
+}
+
+ksp {
+    arg('room.schemaLocation', "$projectDir/schemas")
+    arg('room.generateKotlin', 'true')
+}
+
+// as sequências gravadas pelos testes do TypeScript, repetidas aqui no Room
+def fixtures = rootProject.file('../app/src/storage/fixtures')
+def trainingCases = rootProject.file('../tests/contratos/treino')
+
+dependencies {
+    api project(':core:domain')
+    implementation "androidx.room:room-runtime:$roomVersion"
+    ksp "androidx.room:room-compiler:$roomVersion"
+    testImplementation "junit:junit:$junitVersion"
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+    testImplementation 'androidx.test:core:1.7.0'
+    testImplementation "androidx.room:room-testing:$roomVersion"
+}
+
+tasks.withType(Test).configureEach {
+    inputs.dir(fixtures)
+    systemProperty 'room.fixtures', fixtures.absolutePath
+    inputs.dir(trainingCases)
+    systemProperty 'training.cases', trainingCases.absolutePath
+}

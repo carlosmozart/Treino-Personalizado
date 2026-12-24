@@ -73,3 +73,59 @@ export function loadSession(db: IDBDatabase): Promise<ActiveSession | undefined>
 export function saveSession(db: IDBDatabase, session: ActiveSession | null): Promise<void> {
   return session ? idbPut(db, STORE, SESSION_KEY, session) : idbDelete(db, STORE, SESSION_KEY);
 }
+
+/** O rascunho gravado é de outro treino (o app aberto em duas janelas). */
+export class SessionConflictError extends Error {
+  constructor() {
+    super('Há outro treino em andamento gravado neste aparelho.');
+    this.name = 'SessionConflictError';
+  }
+}
+
+/**
+ * KT01: conclui o treino numa transação só: grava os dados (já com o treino no histórico) e apaga o
+ * rascunho dele. Só resolve com tudo confirmado; qualquer falha desfaz as duas coisas.
+ */
+export function finishSession(db: IDBDatabase, data: AppData, sessionId: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    const store = tx.objectStore(STORE);
+    let cause: unknown = null;
+    const undo = (error: unknown) => { cause = error; tx.abort(); };
+    const draft = store.get(SESSION_KEY) as IDBRequest<ActiveSession | undefined>;
+    draft.onsuccess = () => {
+      if (draft.result && draft.result.id !== sessionId) { undo(new SessionConflictError()); return; }
+      try {
+        store.put(data, DATA_KEY);
+        store.delete(SESSION_KEY);
+      } catch (error) { undo(error); }
+    };
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(cause ?? tx.error ?? new Error('A gravação foi interrompida.'));
+  });
+}
+
+/** Os dados de antes da última restauração, para voltar atrás. */
+const PREVIOUS_KEY = 'before-restore';
+
+export interface PreviousData { at: string; data: AppData }
+
+export async function loadPrevious(db: IDBDatabase): Promise<PreviousData | null> {
+  return (await idbGet<PreviousData>(db, STORE, PREVIOUS_KEY)) ?? null;
+}
+
+export function dropPrevious(db: IDBDatabase): Promise<void> {
+  return idbDelete(db, STORE, PREVIOUS_KEY);
+}
+
+/** KT03: troca os dados pelos restaurados e guarda os de antes, juntos ou nada. O treino aberto fica. */
+export function replaceAppData(db: IDBDatabase, data: AppData, previous: PreviousData): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    const store = tx.objectStore(STORE);
+    store.put(previous, PREVIOUS_KEY);
+    store.put(data, DATA_KEY);
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(tx.error ?? new Error('A gravação foi interrompida.'));
+  });
+}

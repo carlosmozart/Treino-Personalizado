@@ -3,9 +3,8 @@ import { DAY_KEYS } from '../../domain/ai-plan';
 import { addPlan } from '../../domain/actions';
 import { toDateKey } from '../../domain/dates';
 import { newId } from '../../domain/ids';
-import { recommendPlan, type Goal, type Level, type Place, type Schedule, type SetupAnswers } from '../../domain/onboarding';
-import { dedupeForRotation, enableRotation, rotationOrder, rotationTitle, setRotationPerWeek } from '../../domain/rotation';
-import { PLAN_TEMPLATES } from '../../data/plan-templates';
+import { buildSetup, recommendPlan, type Goal, type Level, type Place, type Schedule, type SetupAnswers } from '../../domain/onboarding';
+import { rotationOrder, rotationTitle } from '../../domain/rotation';
 import { useAppStore } from '../../store';
 import { Sheet } from '../../ui/Sheet';
 import { dayTitle } from '../../ui/format';
@@ -35,7 +34,7 @@ const STEPS: Step[] = [
   ] }
 ];
 
-/** Primeira abertura guiada: cinco toques e o app monta o plano a partir de um modelo pronto. */
+/** Primeira abertura guiada: cinco toques e o app monta o plano a partir dos modelos prontos. */
 export function GuidedSetup({ open, onClose, onOther }: { open: boolean; onClose: () => void; onOther: () => void }) {
   const run = useAppStore(s => s.run);
   const [answers, setAnswers] = useState<Partial<SetupAnswers>>({});
@@ -44,19 +43,12 @@ export function GuidedSetup({ open, onClose, onOther }: { open: boolean; onClose
   const current = STEPS[step];
   const done = step >= STEPS.length;
   const choice = done ? recommendPlan(answers as SetupAnswers) : null;
-  const template = choice ? PLAN_TEMPLATES.find(t => t.id === choice.templateId) : undefined;
-  const built = template?.build('2000-01-01', 'previa');
-  const preview = built && choice?.rotation ? enableRotation(dedupeForRotation(built)) : built;
+  // C3: a prévia é o mesmo plano que será salvo
+  const preview = choice ? buildSetup(answers as SetupAnswers, '2000-01-01', 'previa') : null;
 
   const use = () => {
-    if (!template || !choice) return;
-    run((d, now) => {
-      let plan = template.build(toDateKey(now), newId('plano'));
-      // a meta de treinos por semana é a que a pessoa respondeu, não o número de treinos do modelo
-      if (choice.rotation) plan = setRotationPerWeek(enableRotation(dedupeForRotation(plan)), answers.days ?? 3);
-      if (choice.linear) plan = { ...plan, progression: 'linear' };
-      return addPlan(d, plan, now);
-    });
+    if (!choice) return;
+    run((d, now) => addPlan(d, buildSetup(answers as SetupAnswers, toDateKey(now), newId('plano')), now));
     close();
   };
 
@@ -82,14 +74,15 @@ export function GuidedSetup({ open, onClose, onOther }: { open: boolean; onClose
             )}
           </>
         )}
-        {done && template && choice && preview && (
+        {choice && preview && (
           <>
             <p className="text-xs font-semibold text-muted">Seu plano</p>
-            <h3 className="mt-1 text-xl font-black">{template.name}</h3>
+            <h3 className="mt-1 text-xl font-black">{preview.name}</h3>
             <p className="mt-1 text-sm text-muted">{choice.why}</p>
             <ul className="mt-2 space-y-1 text-sm">
+              <li>• {choice.days} treinos por semana{choice.rotation ? ', nos dias que der' : ''}.</li>
               {choice.rotation && <li>• Em rotação A/B/C: o próximo treino é o seguinte ao último feito, em qualquer dia.</li>}
-              <li>• {choice.linear ? 'Progressão linear: completou todas as séries, a carga sobe no próximo treino.' : 'Progressão dupla: primeiro as repetições, depois a carga.'}</li>
+              <li>• {choice.linear ? 'Progressão linear: completou todas as séries, a carga sobe (no máximo uma vez por semana).' : 'Progressão dupla: primeiro as repetições, depois a carga.'}</li>
               <li>• As cargas começam em zero: anote as suas no primeiro treino.</li>
             </ul>
             <ul className="mt-3 space-y-2 rounded-xl bg-surface-2 p-3 text-sm">
@@ -100,6 +93,13 @@ export function GuidedSetup({ open, onClose, onOther }: { open: boolean; onClose
                 </li>
               ))}
             </ul>
+            {choice.fewer && (
+              <div className="mt-3 rounded-xl border border-line p-3">
+                <p className="text-sm text-muted">Se preferir um dia de descanso entre os treinos, dá para fazer {choice.fewer} por semana.</p>
+                <button type="button" onClick={() => setAnswers(a => ({ ...a, days: choice.fewer! }))}
+                  className="mt-2 h-11 w-full rounded-xl bg-surface-2 text-sm font-semibold">Ver com {choice.fewer} dias</button>
+              </div>
+            )}
             <button type="button" onClick={use} className="mt-4 h-12 w-full rounded-xl bg-primary text-base font-bold text-white">Usar este plano</button>
             <button type="button" onClick={() => { close(); onOther(); }} className="mt-2 h-11 w-full rounded-xl font-semibold text-muted">Ver outros modelos</button>
             <button type="button" onClick={() => setStep(0)} className="mt-1 h-11 w-full rounded-xl font-semibold text-muted">Refazer as perguntas</button>

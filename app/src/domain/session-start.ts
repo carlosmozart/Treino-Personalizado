@@ -1,28 +1,30 @@
 // Sessão de treino: montar os exercícios e começar (plano, treino livre, passado, repetir), aquecimento automático e treino mais leve (ver session.ts).
-import type { DayKey } from './ai-plan';
+import { DAY_KEYS, type DayKey } from './ai-plan';
 import type { DateKey } from './dates';
 import { toDateKey } from './dates';
 import { normalizeExerciseName } from './text';
 import { dayKeyOf, loadSourceOf, type AppData, type DailyForm, type ExerciseMode, type LightKind, type PlanExercise, type Settings, type Workout } from './model';
 import { lastSessionBefore, workSets } from './workouts';
 import { isCardioName } from '../data/exercise-library';
-import { repRange, suggestProgression, type Progression } from './progression';
+import { comparableSessions, repRange, suggestProgression, type PositionOf, type Progression } from './progression';
 import { rotationTitle } from './rotation';
 import { isDeloadDate, progressionWorkouts } from './deload';
 import { isCompound, warmupConfig, warmupRamp } from './warmup';
 import { loadStep } from './load-step';
 import { ownedLoads, snapStack } from './stack';
+import { isAssisted } from './assisted';
+import { easier, fitLoad } from './load';
 import { type SessionSet, type SessionExercise, type ActiveSession } from './session-types';
 import { applyFinisher } from './finisher';
 import { applyBackoff, markFailures } from './set-schemes';
-import { weekText, wendlerPosition, wendlerSets } from './wendler';
+import { uses531, wendlerToday } from './wendler';
 
 export const round1 = (n: number) => Math.round(n * 10) / 10;
 /** Carga em centésimos (41,25 kg existe com anilhas de 1,25). */
 export const roundKg = (n: number) => Math.round(n * 100) / 100;
 export const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
-export type PlanTarget = Pick<PlanExercise, 'sets' | 'reps' | 'weight' | 'seconds' | 'repMin' | 'repMax' | 'increment' | 'lockWeight' | 'stack' | 'finisher' | 'toFailure' | 'tm' | 'tmSince' | 'backoff'> & { linear?: boolean };
+export type PlanTarget = Pick<PlanExercise, 'sets' | 'reps' | 'weight' | 'seconds' | 'repMin' | 'repMax' | 'increment' | 'lockWeight' | 'stack' | 'finisher' | 'toFailure' | 'wendler' | 'tm' | 'tmSince' | 'backoff'> & { linear?: boolean; position?: PositionOf | undefined; /** KT07: o treino do ciclo 5/3/1 desta posição do plano. */ cycle?: ReturnType<typeof wendlerToday> | undefined };
 
 /** Y34/Y41: marca as séries de trabalho normais que o plano leva até a falha (ver `markFailures`). */
 export function markToFailure(sets: SessionSet[], on: PlanExercise['toFailure']): SessionSet[] {
@@ -43,7 +45,10 @@ export function initialSets(data: AppData, name: string, mode: ExerciseMode, pla
   const step = plan && loadStep(name, plan, data.settings);
   if (plan && step) plan = { ...plan, increment: step };
   // M32: a carga sugerida vem dos treinos normais; na semana de deload, sem subir carga
-  const last = lastSessionBefore(progressionWorkouts(data.workouts), key, date);
+  // KT06: só séries do mesmo tipo (segundos não viram repetições) e, na automática, da mesma posição do plano
+  const source = loadSourceOf(data.settings);
+  const last = (mode === 'reps' && plan && source === 'auto' ? comparableSessions(data.workouts, key, plan, date).sessions.at(-1) : undefined)
+    ?? lastSessionBefore(progressionWorkouts(data.workouts), key, date, mode);
   const lastSets = last ? workSets(last.entry) : [];
   // W14: sem plano nem histórico, os números que a pessoa escolheu para exercício novo
   const count = plan?.sets || lastSets.length || data.settings.newExerciseSets || 3;
@@ -59,22 +64,25 @@ export function initialSets(data: AppData, name: string, mode: ExerciseMode, pla
   // Y34: a última série normal até a falha, se o plano pedir
   // Y40: back-off depois da principal, na carga que dá para montar
   const finish = (sets: SessionSet[]) => (mode === 'reps'
-    ? markToFailure(applyFinisher(applyBackoff(sets, plan?.backoff, warmupConfig(name, data.settings), stack), plan?.finisher, lastSets), plan?.toFailure)
+    ? markToFailure(applyFinisher(applyBackoff(sets, plan?.backoff, warmupConfig(name, data.settings), stack, name), plan?.finisher, lastSets, name, stack), plan?.toFailure)
     : sets);
-  const source = loadSourceOf(data.settings);
   // T23/Y48: a pilha da máquina ou os halteres que a pessoa tem
-  const stack = ownedLoads(name, plan?.stack, data.settings.dumbbells)?.stack;
+  const owned = ownedLoads(name, plan?.stack, data.settings.dumbbells);
+  const stack = owned?.stack;
   if (source === 'plan' && plan) {
     weight = plan.weight;
     if (mode === 'reps') reps = planReps ?? reps;
   }
   // Y36: 5/3/1: as séries da semana do ciclo, calculadas da TM; a progressão é a do método
-  if (plan?.tm && mode === 'reps') {
-    const { week, cycle } = wendlerPosition(data.workouts, name, plan.tmSince ?? '0000-00-00', date);
-    const sets = wendlerSets(plan.tm, week, plan.increment && plan.increment > 0 ? plan.increment : 2.5);
+  if (plan?.cycle) {
+    const { sets, reason } = plan.cycle;
     const top = sets[sets.length - 1]!;
-    const reason = `5/3/1 · semana ${week} (${weekText(week)}) · TM ${String(plan.tm).replace('.', ',')} kg${cycle ? ` · ciclo ${cycle + 1}` : ''}`;
     return { sets, progression: { kind: 'keep', weight: top.weight, reps: top.reps, reason } };
+  }
+  // KT04: 5/3/1 sem a TM (plano recebido sem cargas): nada de cargas do ciclo até a pessoa dizer a dela
+  if (plan && uses531(plan) && mode === 'reps') {
+    const sets = Array.from({ length: count }, () => ({ reps, weight, kind: 'work' as const, done: false }));
+    return { sets, progression: { kind: 'keep', weight, reps, reason: '5/3/1 · defina a sua carga máxima de treino (TM) no Plano para abrir com as séries do ciclo' } };
   }
   // carga travada: a do plano (ou, sem ela, a da última vez), e a progressão não sugere subir
   if (plan?.lockWeight) {
@@ -82,26 +90,46 @@ export function initialSets(data: AppData, name: string, mode: ExerciseMode, pla
     const sets = Array.from({ length: count }, () => ({ reps, weight, kind: 'work' as const, done: false }));
     return { sets: finish(sets) };
   }
-  let progression = mode === 'reps' && plan && source === 'auto' && !isDeloadDate(data, date)
-    ? suggestProgression(data.workouts, key, plan, date) ?? undefined
+  const progression = mode === 'reps' && plan && source === 'auto' && !isDeloadDate(data, date)
+    ? suggestProgression(data.workouts, key, { ...plan, stack, owned: owned?.kind }, date) ?? undefined
     : undefined;
   if (progression) ({ reps, weight } = progression);
-  // T23: com a pilha da máquina, a carga cai num peso que o pino escolhe (subir é o próximo pino);
-  // Y48: com os halteres da pessoa, o mesmo de halter em halter
-  if (stack?.length && weight > 0) {
-    const lastWeight = lastStraight ? lastStraight.weight : weight;
-    weight = progression?.kind === 'up' ? snapStack(lastWeight, stack, 'up')
-      : progression?.kind === 'deload' ? snapStack(weight + 1e-6, stack, 'down')
-      : snapStack(weight, stack, 'near');
-    if (progression) {
-      // o "+2,5 kg" da progressão vira o salto de verdade até o próximo peso
-      const jump = roundKg(weight - lastWeight);
-      const reason = progression.kind === 'up' && jump > 0 ? progression.reason.replace(/^\+[\d.,]+ kg/, `+${String(jump).replace('.', ',')} kg`) : progression.reason;
-      progression = { ...progression, weight, reason };
-    }
-  }
+  // T23/Y48: a sugestão já vem num peso que existe; as outras fontes caem no mais perto
+  else if (weight > 0) weight = snapStack(weight, stack, 'near');
   const sets = finish(Array.from({ length: count }, () => ({ reps, weight, kind: 'work' as const, done: false })));
   return progression?.reason ? { sets, progression } : { sets };
+}
+
+/** Faixas que não se encostam (5 e 8–12) ou método 5/3/1 contra séries comuns: cargas que não se comparam. */
+function differs(a: PlanExercise, b: PlanExercise): boolean {
+  const x = repRange(a), y = repRange(b);
+  return uses531(a) !== uses531(b) || x.max < y.min || y.max < x.min;
+}
+
+/**
+ * KT06: com o mesmo exercício noutro lugar do plano em faixa ou método diferente, diz de qual posição é
+ * cada registro (pelo vínculo Y26). Sem isso no plano, `undefined`: vale o histórico do exercício.
+ */
+function positionIn(data: AppData, ex: PlanExercise): PositionOf | undefined {
+  const plan = Object.values(data.plans).find(p => Object.values(p.days).some(d => d.exercises.includes(ex)));
+  const key = normalizeExerciseName(ex.name);
+  const same = (p: PlanExercise) => p.mode === 'reps' && normalizeExerciseName(p.name) === key;
+  if (!plan || !Object.values(plan.days).some(d => d.exercises.some(p => p !== ex && same(p) && differs(p, ex)))) return undefined;
+  return (w, e) => {
+    const day = e.slotDay ?? w.dayKey;
+    const slot = e.slot && day && (e.slotPlan ?? w.planId) === plan.id ? plan.days[day].exercises.find(p => p.id === e.slot && same(p)) : undefined;
+    return !slot ? 'unknown' : slot === ex || !differs(slot, ex) ? 'same' : 'other';
+  };
+}
+
+/** KT07: o treino do ciclo 5/3/1 para um exercício com TM (fora de um plano, o primeiro). */
+function cycleIn(data: AppData, ex: PlanExercise, date: DateKey) {
+  if (!ex.tm || ex.mode !== 'reps') return undefined;
+  for (const plan of Object.values(data.plans)) {
+    const day = DAY_KEYS.find(k => plan.days[k].exercises.includes(ex));
+    if (day) return wendlerToday(data, plan, day, ex, date);
+  }
+  return wendlerToday(data, null, 'SEG', ex, date);
 }
 
 export function fromPlanExercise(data: AppData, ex: PlanExercise, date: DateKey, linear = false): SessionExercise {
@@ -115,7 +143,7 @@ export function fromPlanExercise(data: AppData, ex: PlanExercise, date: DateKey,
     note: '',
     alternatives: ex.alternatives
   };
-  const start = initialSets(data, ex.name, ex.mode, { ...ex, linear }, date);
+  const start = initialSets(data, ex.name, ex.mode, { ...ex, linear, position: positionIn(data, ex), cycle: cycleIn(data, ex, date) }, date);
   out.sets = start.sets;
   if (start.progression) out.progression = start.progression;
   if (ex.mode === 'time' && ex.seconds) out.seconds = ex.seconds;
@@ -143,12 +171,14 @@ export function fromPlanExercise(data: AppData, ex: PlanExercise, date: DateKey,
   return withAutoWarmup(out, data.settings);
 }
 
-/** Uma série de aquecimento antes das de trabalho: metade da carga da primeira, 10 reps. */
+/** Uma série de aquecimento antes das de trabalho: metade da carga da primeira (no assistido, metade a mais de ajuda), 10 reps. */
 export function warmupInto(ex: SessionExercise): SessionExercise {
   if (ex.mode === 'cardio' || ex.sets.length >= 20) return ex;
   const firstWork = ex.sets.find(x => x.kind === 'work');
   const at = ex.sets.filter(x => x.kind === 'warmup').length;
-  const weight = Math.round(((firstWork?.weight ?? 0) / 2) * 2) / 2;
+  const work = firstWork?.weight ?? 0;
+  const half = easier(ex.name, work, 0.5);
+  const weight = work > 0 && ex.stack?.length ? snapStack(half, ex.stack, 'near') : Math.round(half * 2) / 2;
   const sets = [...ex.sets];
   sets.splice(at, 0, { reps: 10, weight, kind: 'warmup', done: false });
   return { ...ex, sets };
@@ -168,29 +198,35 @@ export function setSessionForm(s: ActiveSession, form: DailyForm): ActiveSession
  * W2: treino de hoje mais leve. 'carga': 10% a menos nas séries de trabalho ainda não feitas,
  * arredondado para baixo ao passo da carga (anilhas aos pares na barra); 'series': uma série de
  * trabalho a menos por exercício (a última ainda não feita, se sobrar pelo menos uma).
+ * KT05: no assistido, 10% a mais de ajuda; se o equipamento não tem mais ajuda, uma série a menos.
  */
 export function lightenSession(s: ActiveSession, kind: LightKind, settings: Pick<Settings, 'barWeight' | 'plates' | 'barWeights' | 'exerciseBars'>): ActiveSession {
   if (s.light) return s;
   const exercises = s.exercises.map(ex => {
     if (ex.mode === 'cardio') return ex;
-    if (kind === 'series') {
+    const assisted = isAssisted(ex.name);
+    const fewerSets = () => {
       const work = ex.sets.filter(x => x.kind === 'work');
       if (work.length < 2) return ex;
       const i = ex.sets.map((x, j) => (x.kind === 'work' && !x.done ? j : -1)).filter(j => j >= 0).pop();
       return i === undefined ? ex : { ...ex, sets: ex.sets.filter((_, j) => j !== i) };
-    }
+    };
+    if (kind === 'series') return fewerSets();
     const { bar, step } = warmupConfig(ex.name, settings);
     const lighter = (kg: number) => {
       if (kg <= 0) return kg;
-      const target = kg * 0.9;
+      const target = easier(ex.name, kg, 0.1);
       // X11: na máquina com pilha (T23), o pino logo abaixo dos 90% (ou o mais leve da pilha)
-      if (ex.stack?.length) return Math.min(kg, [...ex.stack].reverse().find(w => w <= target + 1e-9) ?? ex.stack[0]!);
+      if (ex.stack?.length) return fitLoad(ex.name, kg, target, 'menos', ex.stack).weight;
       const st = bar === null && kg < 20 ? 0.5 : step;
+      if (assisted) return roundKg(Math.ceil(target / st - 1e-9) * st);
       const base = bar ?? 0;
       const out = target <= base ? Math.min(kg, base) : base + Math.floor((target - base) / st + 1e-9) * st;
       return roundKg(out);
     };
     const moved = { ...ex, sets: ex.sets.map(x => (x.kind === 'work' && !x.done ? { ...x, weight: lighter(x.weight) } : x)) };
+    const pending = ex.sets.some(x => x.kind === 'work' && !x.done && x.weight > 0);
+    if (assisted && pending && moved.sets.every((x, i) => x.weight === ex.sets[i]!.weight)) return fewerSets();
     return refreshAutoWarmup(moved);
   });
   return { ...s, exercises, light: kind };
@@ -210,9 +246,9 @@ export const topWork = (sets: readonly SessionSet[]) => Math.max(0, ...sets.filt
  * e o exercício é composto, por repetições e com carga.
  */
 export function withAutoWarmup(ex: SessionExercise, settings: Pick<Settings, 'autoWarmup' | 'barWeight' | 'plates' | 'barWeights' | 'exerciseBars' | 'warmupRamp'>): SessionExercise {
-  if (!settings.autoWarmup || ex.mode !== 'reps' || ex.perSide || !isCompound(ex.name) || ex.sets.some(x => x.kind === 'warmup')) return ex;
+  if (!settings.autoWarmup || ex.mode !== 'reps' || isAssisted(ex.name) || ex.perSide || !isCompound(ex.name) || ex.sets.some(x => x.kind === 'warmup')) return ex;
   const config = warmupConfig(ex.name, settings);
-  const ramp = warmupRamp(topWork(ex.sets), config);
+  const ramp = warmupRamp(topWork(ex.sets), config, ex.stack);
   // sem rampa agora (carga 0 ou leve), mas guarda o jeito: se a carga subir no treino, ela aparece
   return { ...ex, autoWarmup: config, sets: [...ramp.map(r => ({ ...r, kind: 'warmup' as const, done: false, auto: true as const })), ...ex.sets] };
 }
@@ -227,7 +263,7 @@ export function refreshAutoWarmup(ex: SessionExercise): SessionExercise {
   // a pessoa mexeu no aquecimento à mão (editou ou pôs outro): a rampa para de acompanhar
   if (ex.sets.some(x => x.kind === 'warmup' && !x.auto && !x.done)) return ex;
   const floor = Math.max(0, ...ex.sets.filter(x => x.kind === 'warmup' && x.done).map(x => x.weight));
-  const ramp = warmupRamp(topWork(ex.sets), ex.autoWarmup).filter(r => r.weight > floor);
+  const ramp = warmupRamp(topWork(ex.sets), ex.autoWarmup, ex.stack).filter(r => r.weight > floor);
   const pending = ex.sets.filter(x => isAuto(x) && !x.done);
   if (pending.length === ramp.length && pending.every((x, i) => x.weight === ramp[i]!.weight && x.reps === ramp[i]!.reps)) return ex;
   const kept = ex.sets.filter(x => !(isAuto(x) && !x.done));
@@ -298,30 +334,40 @@ export function removeExerciseFromSession(s: ActiveSession, index: number): Acti
 
 /**
  * Repetir hoje (R4): um treino do histórico vira o treino de hoje, com os mesmos exercícios e os
- * mesmos números, nada marcado. Dica, descanso e reservas vêm do plano quando o exercício está nele.
+ * mesmos números, nada marcado. Cada série guarda a função (drop-set, back-off, falha do plano) e perde o
+ * que foi execução (hora, esforço, nota, falha que aconteceu). Dica, descanso e reservas vêm do plano quando o exercício está nele.
  */
 export function repeatSession(data: AppData, workout: Workout, now: Date, id: string): ActiveSession | null {
   if (!workout.entries.length) return null;
-  const planId = workout.planId && data.plans[workout.planId] ? workout.planId : (data.activePlanId ?? '');
+  // KT07: repetir um treino livre (ou de um plano que não existe mais) não conta como treino da rotação
+  const planId = workout.planId && data.plans[workout.planId] ? workout.planId : '';
   const dayKey = workout.dayKey ?? dayKeyOf(now);
-  const planExercises = Object.values(data.plans[planId]?.days ?? {}).flatMap(d => d.exercises);
+  const days = data.plans[planId || (data.activePlanId ?? '')]?.days;
+  // o do próprio dia vem antes de um igual noutro dia do plano
+  const planExercises = days ? [...days[dayKey].exercises, ...Object.values(days).flatMap(d => d.exercises)] : [];
   const exercises = workout.entries.map((entry, i): SessionExercise => {
     const planEx = planExercises.find(p => normalizeExerciseName(p.name) === entry.key);
     const ex: SessionExercise = {
-      slotId: planEx?.id ?? `repetir-${i}`,
+      // KT07: com as cargas de antes, não é o treino do ciclo 5/3/1: fica sem o vínculo, para não andar
+      slotId: planEx && !uses531(planEx) ? planEx.id : `repetir-${i}`,
       name: entry.name,
       key: entry.key,
       mode: entry.mode,
       optional: false,
-      sets: entry.sets.map(set => ({ reps: set.reps, weight: set.weight, kind: set.kind, done: false })),
+      sets: entry.sets.map(({ reps, weight, kind, technique, backoff, amrap }) => ({
+        reps, weight, kind, done: false, ...(technique ? { technique } : {}), ...(backoff ? { backoff } : {}), ...(amrap ? { failure: true as const, amrap } : {})
+      })),
       note: '',
       alternatives: planEx?.alternatives ?? []
     };
-    if (entry.mode === 'cardio') ex.cardio = { minutes: entry.cardio?.minutes ?? 20, km: entry.cardio?.km ?? 0, done: false };
+    if (entry.mode === 'cardio') ex.cardio = { minutes: entry.cardio?.minutes ?? 20, km: entry.cardio?.km ?? 0, done: false, ...(entry.cardio?.level ? { level: entry.cardio.level } : {}) };
     if (entry.mode === 'time' && entry.sets[0]) ex.seconds = entry.sets[0].reps;
     if (planEx?.restSeconds !== undefined) ex.restSeconds = planEx.restSeconds;
     if (planEx?.tip) ex.tip = planEx.tip;
-    if (entry.perSide) ex.perSide = true;
+    if (entry.perSide) {
+      ex.perSide = true;
+      if (planEx?.sideRestSeconds) ex.sideRestSeconds = planEx.sideRestSeconds;
+    }
     return ex;
   });
   return {

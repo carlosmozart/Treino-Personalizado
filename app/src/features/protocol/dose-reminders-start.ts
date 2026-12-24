@@ -9,17 +9,17 @@ const load = () => (loading ??= import('./dose-reminders-sync'));
 export function startDoseRemindersSync(): void {
   if (!notificationsAvailable()) return;
   let wasOn = false;
-  const check = () => {
+  const check = (resumed = false) => {
     const s = useAppStore.getState().data?.settings;
     const on = !!(s?.protocolEnabled && s.doseReminders);
     if (!on && !wasOn) return;
     wasOn = on;
-    void load().then(m => m.syncDoseRemindersNow());
+    void load().then(m => m.syncDoseRemindersNow(false, resumed));
   };
   check();
   useAppStore.subscribe((s, p) => { if (s.data !== p.data) check(); });
   // a lista cobre só os próximos dias: refaz quando o app volta à tela
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(true); });
 }
 
 /** Depois de ligar e conceder a permissão: refaz na hora. */

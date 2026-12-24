@@ -38,6 +38,7 @@ public class RestTimerPlugin extends Plugin {
         s.alertChannel = call.getString("alertChannel", "treino-descanso-v3");
         s.sound = Boolean.TRUE.equals(call.getBoolean("sound", true));
         s.vibrate = Boolean.TRUE.equals(call.getBoolean("vibrate", true));
+        s.session = call.getString("session", "");
         boolean exact = RestTimer.show(ctx, s);
         JSObject ret = new JSObject();
         ret.put("exact", exact);
@@ -62,6 +63,14 @@ public class RestTimerPlugin extends Plugin {
         else o.put("endsAt", JSObject.NULL);
         o.put("total", s.total);
         o.put("seq", s.seq);
+        o.put("session", s.session);
+        if (s.lastEndAt > 0) {
+            JSObject last = new JSObject();
+            last.put("at", s.lastEndAt);
+            last.put("lateMs", s.lastLateMs);
+            last.put("exact", s.lastExact);
+            o.put("lastEnd", last);
+        }
         return o;
     }
 

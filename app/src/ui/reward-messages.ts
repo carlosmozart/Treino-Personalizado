@@ -16,7 +16,7 @@ export function rewardToast(event: RewardEvent): Toast | null {
     case 'water-goal': return { text: `Meta de água batida! +${event.xp} XP`, tone: 'trophy' };
     case 'birthday': return { text: `Feliz aniversário${event.name ? `, ${event.name}` : ''}! Que o novo ano venha com mais força e saúde.`, tone: 'trophy' };
     case 'record': {
-      const set = `${formatNumber(event.weight)} kg × ${event.reps}`;
+      const set = event.time ? `${event.reps} s com ${formatNumber(event.weight)} kg` : `${formatNumber(event.weight)} kg × ${event.reps}`;
       if (event.records.includes('e1rm') && event.e1rm) return { text: `Recorde em ${event.name}: 1RM estimado ${formatNumber(event.e1rm)} kg (${set})`, tone: 'trophy' };
       if (event.records.includes('weight')) return { text: `Recorde de carga em ${event.name}: ${set}`, tone: 'trophy' };
       return { text: `Recorde de volume em ${event.name}`, tone: 'trophy' };

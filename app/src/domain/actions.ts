@@ -49,7 +49,7 @@ export function finishWorkout(data: AppData, session: ActiveSession, now: Date):
     // a série que conta: a do 1RM estimado quando ele é recorde; senão a mais pesada
     const strongest = bestE1rm(entry);
     const set = records.includes('e1rm') && strongest ? strongest.set : bestSet(entry)!;
-    events.push({ kind: 'record', name: entry.name, reps: set.reps, weight: set.weight, records, e1rm: strongest?.value ?? null });
+    events.push({ kind: 'record', name: entry.name, reps: set.reps, weight: set.weight, records, e1rm: strongest?.value ?? null, ...(entry.mode === 'time' ? { time: true as const } : {}) });
   }
 
   const { complete } = sessionProgress(session);

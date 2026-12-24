@@ -6,6 +6,7 @@ test('modo foco: um exercício por vez, navegação e preferência lembrada; aqu
   await page.getByRole('button', { name: 'Escolher um modelo' }).click();
   await page.getByRole('button', { name: 'Usar PPL do app original' }).click();
   await page.getByRole('button', { name: /^Começar / }).first().click();
+  await page.getByRole('button', { name: 'Opções do treino' }).click();
   await page.getByRole('button', { name: 'Um exercício por vez' }).click();
   await expect(page.getByText(/^Exercício 1\/\d+$/)).toBeVisible();
   await expect(page.getByRole('article')).toHaveCount(1);
@@ -21,7 +22,7 @@ test('modo foco: um exercício por vez, navegação e preferência lembrada; aqu
   await page.waitForTimeout(400);
   await page.reload();
   await page.getByRole('button', { name: 'Treino', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Ver todos os exercícios' })).toBeVisible();
+  await page.getByRole('button', { name: 'Opções do treino' }).click();
   await page.getByRole('button', { name: 'Ver todos os exercícios' }).click();
   await expect(page.getByRole('article').nth(1)).toBeVisible();
 });

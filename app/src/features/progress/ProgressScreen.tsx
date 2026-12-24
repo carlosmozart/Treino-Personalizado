@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { withoutWeekday } from '../../domain/text';
-import { heartText } from '../../domain/watch';
+import { heartText, setHeartOff } from '../../domain/watch';
+import { originName } from '../watch/origin';
 import { visibleCards, type ProgressCardId } from '../../domain/progress-layout';
 import { ProgressLayoutSheet, useProgressLayout } from './ProgressLayoutSheet';
 import { WeeklySetsCard } from './WeeklySetsCard';
@@ -16,7 +17,7 @@ import { fromDateKey } from '../../domain/dates';
 import type { Workout, WorkoutEntry } from '../../domain/model';
 import { heatmap, historyByMonth, muscleBalance, statsSummary, untrainedGroups, weeklyVolume, type HeatLevel } from '../../domain/stats';
 import { LibrarySheet } from '../plan/LibrarySheet';
-import { describeEntry, entryMinutes, volumeOptions, workoutVolume } from '../../domain/workouts';
+import { describeEntry, entryMinutes, volumeBasis, volumeOptions, workoutVolume } from '../../domain/workouts';
 import { useVolumeOptions } from '../../hooks/use-volume-options';
 import { useAppStore } from '../../store';
 import { useUiStore, type ProgressView } from '../../store/ui-store';
@@ -71,9 +72,9 @@ export function ProgressScreen() {
       <div role="tablist" data-help="progresso-vistas" className={`mt-4 grid gap-1 rounded-xl bg-surface-2 p-1 ${protocol ? 'grid-cols-4' : 'grid-cols-3'}`}>
         {views.map(v => (
           <button key={v} type="button" role="tab" aria-selected={view === v} aria-label={VIEW_LABEL[v]} onClick={() => setView(v)}
-            className={`min-h-10 min-w-0 rounded-lg font-semibold leading-tight ${protocol ? 'px-0.5 text-sm' : ''} ${view === v ? 'bg-surface text-ink' : 'text-muted'}`}>
-            {/* com quatro abas e texto grande, "Estatísticas" quebra com hífen ("Estatís-ticas") */}
-            {protocol && v === 'stats' ? 'Estatís­ticas' : VIEW_LABEL[v]}
+            className={`min-h-11 min-w-0 rounded-lg px-0.5 font-semibold leading-tight ${protocol ? 'text-sm' : ''} ${view === v ? 'bg-surface text-ink' : 'text-muted'}`}>
+            {/* sem espaço (quatro abas ou texto grande), "Estatísticas" quebra com hífen ("Estatís-ticas") */}
+            {v === 'stats' ? 'Estatís­ticas' : VIEW_LABEL[v]}
           </button>
         ))}
       </div>
@@ -230,7 +231,7 @@ function History() {
   const undoBar = removed && (
     <div role="status" className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-xl items-center justify-between gap-2 rounded-xl bg-ink px-4 py-1 text-sm text-page shadow-xl">
       <span>Treino de {shortDate(removed.w.date)} apagado.</span>
-      <button type="button" onClick={undo} className="h-10 px-2 font-bold">Desfazer</button>
+      <button type="button" onClick={undo} className="h-11 px-2 font-bold">Desfazer</button>
     </div>
   );
   // W10: as atividades entram no mês delas, depois dos treinos (um mês pode ter só atividades)
@@ -268,7 +269,7 @@ function History() {
       <div role="group" aria-label="Ver o histórico como" className="grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1">
         {(['lista', 'calendario'] as const).map(v => (
           <button key={v} type="button" aria-pressed={look === v} onClick={() => setLook(v)}
-            className={`h-10 rounded-lg text-sm font-semibold ${look === v ? 'bg-surface text-ink' : 'text-muted'}`}>
+            className={`h-11 rounded-lg text-sm font-semibold ${look === v ? 'bg-surface text-ink' : 'text-muted'}`}>
             {v === 'lista' ? 'Lista' : 'Calendário'}
           </button>
         ))}
@@ -321,7 +322,7 @@ function SetDetails({ w, entry }: { w: Workout; entry: WorkoutEntry }) {
   const workouts = useAppStore(s => s.data?.workouts);
   const compare = useAppStore(s => s.data?.settings.compareSets ?? true);
   if (entry.mode === 'cardio' || !workouts) return null;
-  const trends = compare ? setTrends(previousWorkSets(workouts, entry.key, w), entry.sets, entry.mode, isAssisted(entry.name)) : [];
+  const trends = compare ? setTrends(previousWorkSets(workouts, entry.key, w, entry.mode), entry.sets, entry.mode, isAssisted(entry.name)) : [];
   // W8: o troféu de cada série, como apareceu no treino
   const trophies = trophiesFor(entry.sets.map(s => ({ ...s, done: true })), bestsBefore(workouts, entry.key, { id: w.id, date: w.date, ...(w.startedAt ? { startedAt: w.startedAt } : {}) }), entry.mode).kinds;
   const notes = entry.sets.map((s, i) => ({ i, note: s.note })).filter(n => n.note);
@@ -377,7 +378,7 @@ function WorkoutItem({ w, open, onToggle, onDelete, swipe, onSwipeDelete }: { w:
               </li>
             ))}
           </ul>
-          {w.heart && <p className="mt-2 text-sm text-muted" data-testid="batimentos-do-treino">Relógio: {heartText(w.heart)} (mín. {w.heart.min}, {w.heart.n} medidas)</p>}
+          <WatchHeart w={w} />
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <ReopenButton w={w} />
             <RepeatButton w={w} />
@@ -393,6 +394,24 @@ function WorkoutItem({ w, open, onToggle, onDelete, swipe, onSwipeDelete }: { w:
         </div>
       )}
     </SwipeRow>
+  );
+}
+
+/** Os batimentos do relógio, de onde vieram, e a saída para quando são de outra coisa. */
+function WatchHeart({ w }: { w: Workout }) {
+  const run = useAppStore(s => s.run);
+  const watching = useAppStore(s => !!s.data?.settings.watch?.read);
+  if (w.heart) return (
+    <div className="mt-2 text-sm text-muted">
+      <p data-testid="batimentos-do-treino">Relógio: {heartText(w.heart)} (mín. {w.heart.min}, {w.heart.n} medidas{w.heart.origin ? `, de ${originName(w.heart.origin)}` : ''})</p>
+      <button type="button" onClick={() => run((d, t) => setHeartOff(d, w.id, true, t))} className="min-h-11 font-semibold text-primary">Não são deste treino</button>
+    </div>
+  );
+  if (!w.heartOff || !watching) return null;
+  return (
+    <p className="mt-2 text-sm text-muted">Sem os batimentos do relógio, como você pediu.{' '}
+      <button type="button" onClick={() => run((d, t) => setHeartOff(d, w.id, false, t))} className="min-h-11 font-semibold text-primary">Voltar a buscar</button>
+    </p>
   );
 }
 
@@ -437,7 +456,7 @@ function WeeklyVolume() {
           </div>
         ))}
       </div>
-      <p className="mt-1 text-xs text-faint">Semanas de {{ seg: 'segunda a domingo', dom: 'domingo a sábado', sab: 'sábado a sexta' }[data.settings.weekStart ?? 'seg']}; semana sem treino aparece como zero.</p>
+      <p className="mt-1 text-xs text-faint">Semanas de {{ seg: 'segunda a domingo', dom: 'domingo a sábado', sab: 'sábado a sexta' }[data.settings.weekStart ?? 'seg']}; semana sem treino aparece como zero. {volumeBasis(data)}</p>
     </section>
   );
 }

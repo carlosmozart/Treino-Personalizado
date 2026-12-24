@@ -61,12 +61,12 @@ describe('Y36: 5/3/1 pela carga máxima de treino', () => {
 
   it('a semana anda a cada treino feito desde a TM; o treino abre com ela', () => {
     const plan = samplePlan(() => [planExercise('a', 'Supino', { tm: 100, tmSince: '2026-12-01' })]);
-    const done = (date: string) => w(date, `${date}T19:00:00`, [entry('Supino', [[5, 65]])]);
+    const done = (date: string): Workout => ({ ...w(date, `${date}T19:00:00`, [{ ...entry('Supino', [[5, 65], [5, 65], [5, 65]]), slot: 'a' }]), planId: 'p1', dayKey: 'QUA' });
     const workouts = [done('2026-11-28'), done('2026-12-02'), done('2026-12-04')];
-    expect(wendlerPosition(workouts, 'Supino', '2026-12-01', '2026-12-09')).toEqual({ week: 3, cycle: 0 });
+    expect(wendlerPosition(workouts, plan, 'QUA', plan.days.QUA.exercises[0]!, '2026-12-09')).toEqual({ week: 3, cycle: 0 });
     const s = startSession(sampleData({ plans: { p1: plan }, workouts }), 'p1', 'QUA', new Date(2026, 11, 9, 18), 's1')!;
     expect(s.exercises[0]!.sets.map(x => x.weight)).toEqual([75, 85, 95]);
-    expect(s.exercises[0]!.progression?.reason).toBe('5/3/1 · semana 3 (75% × 5, 85% × 3, 95% × 1+) · TM 100 kg');
+    expect(s.exercises[0]!.progression?.reason).toBe('5/3/1 · treino 3 de 4 do ciclo (75% × 5, 85% × 3, 95% × 1+) · TM 100 kg');
     expect(suggestTm(workouts, { name: 'Supino', weight: 40 })).toBe(67.5); // 90% de 65 × (1 + 5/30)
     expect(suggestTm([], { name: 'Supino', weight: 40 })).toBe(40);
   });

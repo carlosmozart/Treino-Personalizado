@@ -1,0 +1,455 @@
+{
+ "app": "treino-personalizado",
+ "backupVersion": 3,
+ "appVersion": "3.43.0",
+ "exportedAt": "2026-12-20T15:00:00.000Z",
+ "data": {
+  "schemaVersion": 1,
+  "profile": {
+   "name": "Pessoa Fictícia",
+   "birthdate": "",
+   "sex": "",
+   "activityLevel": "moderado",
+   "tmbFormula": "mifflin",
+   "heightCm": null,
+   "weightKg": 80,
+   "targetWeightKg": null,
+   "bodyFatPercent": null,
+   "weighIns": [
+    {
+     "date": "2026-12-15",
+     "weight": 80
+    }
+   ]
+  },
+  "plans": {
+   "p1": {
+    "id": "p1",
+    "name": "Força & Saúde — ação",
+    "description": "",
+    "trainingTime": "",
+    "createdAt": "2026-10-01",
+    "updatedAt": "2026-10-01",
+    "days": {
+     "SEG": {
+      "name": "Treino SEG",
+      "focus": "",
+      "optional": false,
+      "exercises": [
+       {
+        "id": "e1",
+        "name": "Supino Reto",
+        "mode": "reps",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": [
+         {
+          "name": "Supino Máquina",
+          "mode": "reps"
+         }
+        ],
+        "repMin": 8,
+        "repMax": 12
+       },
+       {
+        "id": "e2",
+        "name": "Prancha",
+        "mode": "time",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": [],
+        "seconds": 40
+       }
+      ]
+     },
+     "TER": {
+      "name": "Treino TER",
+      "focus": "",
+      "optional": false,
+      "exercises": [
+       {
+        "id": "e1",
+        "name": "Supino Reto",
+        "mode": "reps",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": [
+         {
+          "name": "Supino Máquina",
+          "mode": "reps"
+         }
+        ],
+        "repMin": 8,
+        "repMax": 12
+       },
+       {
+        "id": "e2",
+        "name": "Prancha",
+        "mode": "time",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": [],
+        "seconds": 40
+       }
+      ]
+     },
+     "QUA": {
+      "name": "Treino QUA",
+      "focus": "",
+      "optional": false,
+      "exercises": [
+       {
+        "id": "e1",
+        "name": "Supino Reto",
+        "mode": "reps",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": [
+         {
+          "name": "Supino Máquina",
+          "mode": "reps"
+         }
+        ],
+        "repMin": 8,
+        "repMax": 12
+       },
+       {
+        "id": "e2",
+        "name": "Prancha",
+        "mode": "time",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": [],
+        "seconds": 40
+       }
+      ]
+     },
+     "QUI": {
+      "name": "Treino QUI",
+      "focus": "",
+      "optional": false,
+      "exercises": [
+       {
+        "id": "e1",
+        "name": "Supino Reto",
+        "mode": "reps",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": [
+         {
+          "name": "Supino Máquina",
+          "mode": "reps"
+         }
+        ],
+        "repMin": 8,
+        "repMax": 12
+       },
+       {
+        "id": "e2",
+        "name": "Prancha",
+        "mode": "time",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": [],
+        "seconds": 40
+       }
+      ]
+     },
+     "SEX": {
+      "name": "Treino SEX",
+      "focus": "",
+      "optional": false,
+      "exercises": [
+       {
+        "id": "e1",
+        "name": "Supino Reto",
+        "mode": "reps",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": [
+         {
+          "name": "Supino Máquina",
+          "mode": "reps"
+         }
+        ],
+        "repMin": 8,
+        "repMax": 12
+       },
+       {
+        "id": "e2",
+        "name": "Prancha",
+        "mode": "time",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": [],
+        "seconds": 40
+       }
+      ]
+     },
+     "SAB": {
+      "name": "Treino SAB",
+      "focus": "",
+      "optional": false,
+      "exercises": [
+       {
+        "id": "e1",
+        "name": "Supino Reto",
+        "mode": "reps",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": [
+         {
+          "name": "Supino Máquina",
+          "mode": "reps"
+         }
+        ],
+        "repMin": 8,
+        "repMax": 12
+       },
+       {
+        "id": "e2",
+        "name": "Prancha",
+        "mode": "time",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": [],
+        "seconds": 40
+       }
+      ]
+     },
+     "DOM": {
+      "name": "Treino DOM",
+      "focus": "",
+      "optional": false,
+      "exercises": []
+     }
+    }
+   }
+  },
+  "activePlanId": "p1",
+  "workouts": [
+   {
+    "id": "w1",
+    "date": "2026-12-15",
+    "source": "app",
+    "entries": [
+     {
+      "key": "supino reto",
+      "name": "Supino Reto",
+      "mode": "reps",
+      "sets": [
+       {
+        "reps": 10,
+        "weight": 42.5,
+        "kind": "work"
+       },
+       {
+        "reps": 9,
+        "weight": 42.5,
+        "kind": "work"
+       }
+      ]
+     }
+    ],
+    "planId": "p1",
+    "dayKey": "TER",
+    "startedAt": "2026-12-15T10:00:00.000Z",
+    "endedAt": "2026-12-15T10:50:00.000Z",
+    "durationMin": 50
+   },
+   {
+    "id": "w2",
+    "date": "2026-12-17",
+    "source": "app",
+    "entries": [
+     {
+      "key": "remada",
+      "name": "Remada",
+      "mode": "reps",
+      "sets": [
+       {
+        "reps": 12,
+        "weight": 30,
+        "kind": "work"
+       }
+      ]
+     }
+    ],
+    "planId": "plano-apagado",
+    "deload": true
+   }
+  ],
+  "checkins": {
+   "2026-12-15": {
+    "dayKey": "TER"
+   },
+   "2026-12-17": {
+    "dayKey": null
+   }
+  },
+  "water": {
+   "2026-12-15": 1500
+  },
+  "gamification": {
+   "totalXP": 0,
+   "baseXP": 0,
+   "longestStreak": 0,
+   "checkinXP": {},
+   "waterBonus": {},
+   "streakBonuses": {},
+   "freeMealRewards": {},
+   "achievements": {},
+   "birthdayGreeted": {},
+   "nightCheckins": {},
+   "activatedPlans": {},
+   "bigWeightJump": false
+  },
+  "settings": {
+   "restSeconds": 90,
+   "restAutoStart": true,
+   "restSound": true,
+   "restVibrate": true,
+   "trainingReminders": false,
+   "restBackgroundNotification": false,
+   "restBackgroundHintShown": false,
+   "autoNextExercise": true
+  },
+  "sync": {
+   "changed": {
+    "workout:w1": "2026-12-20T15:00:00.000Z",
+    "workout:w2": "2026-12-20T15:00:00.000Z",
+    "plan:p1": "2026-12-20T15:00:00.000Z",
+    "checkin:2026-12-15": "2026-12-20T15:00:00.000Z",
+    "checkin:2026-12-17": "2026-12-20T15:00:00.000Z",
+    "water:2026-12-15": "2026-12-20T15:00:00.000Z",
+    "daynote:2026-12-16": "2026-12-20T15:00:00.000Z",
+    "measure:2026-12-01": "2026-12-20T15:00:00.000Z",
+    "activity:a1": "2026-12-20T15:00:00.000Z",
+    "protocol:t1": "2026-12-20T15:00:00.000Z",
+    "dose:d1": "2026-12-20T15:00:00.000Z",
+    "health:h1": "2026-12-20T15:00:00.000Z",
+    "profile": "2026-12-20T15:00:00.000Z",
+    "settings": "2026-12-20T15:00:00.000Z",
+    "activePlan": "2026-12-20T15:00:00.000Z"
+   },
+   "deleted": {
+    "workout:apagado": "2026-12-20T15:00:00.000Z"
+   }
+  },
+  "meta": {
+   "hintsSeen": {}
+  },
+  "measurements": {
+   "2026-12-01": {
+    "cintura": 84.5
+   }
+  },
+  "dayNotes": {
+   "2026-12-16": {
+    "reason": "viajando",
+    "text": "Avião ✈️"
+   }
+  },
+  "activities": {
+   "a1": {
+    "id": "a1",
+    "date": "2026-12-13",
+    "kind": "corrida",
+    "minutes": 30
+   }
+  },
+  "protocols": {
+   "t1": {
+    "id": "t1",
+    "name": "Exemplo",
+    "kind": "tratamento",
+    "startDate": "2026-12-01",
+    "items": [
+     {
+      "id": "i1",
+      "name": "Item fictício",
+      "category": "suplemento",
+      "route": "oral",
+      "dose": 1,
+      "unit": "comprimido",
+      "schedule": {
+       "every": 1
+      }
+     }
+    ]
+   }
+  },
+  "doses": {
+   "d1": {
+    "id": "d1",
+    "date": "2026-12-15",
+    "at": "2026-12-15T11:00:00.000Z",
+    "name": "Item fictício",
+    "dose": 1,
+    "unit": "comprimido",
+    "route": "oral",
+    "protocolId": "t1",
+    "itemId": "i1"
+   }
+  },
+  "healthLog": {
+   "h1": {
+    "id": "h1",
+    "date": "2026-12-15",
+    "kind": "pressao",
+    "pressure": {
+     "sys": 120,
+     "dia": 80
+    }
+   }
+  }
+ }
+}

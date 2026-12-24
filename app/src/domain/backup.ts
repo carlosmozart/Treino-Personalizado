@@ -1,13 +1,16 @@
 // Backup do app novo e leitura de qualquer backup já exportado (novo, antigo v1 ou com senha).
 import { SCHEMA_VERSION, type AppData } from './model';
 import { decryptBackup, isEncryptedBackup } from './backup-crypto';
-import { isLegacyBackupEnvelope, parseLegacyData, safeTree } from './legacy/validate';
+import { appDataProblem, isObj, isStr } from './backup-validate';
+import { isLegacyBackupEnvelope, parseLegacyData } from './legacy/validate';
 import { migrateLegacy, type MigrationReport } from './legacy/migrate';
 import { normalizeAppData } from './sync';
 
 export const BACKUP_VERSION = 3;
-/** Teto de tamanho ao ler um arquivo: protege celulares modestos de arquivos errados ou enormes. */
+/** Teto do conteúdo, em bytes, ao gravar e ao ler: protege celulares modestos de arquivos errados ou enormes. */
 export const MAX_BACKUP_BYTES = 15 * 1024 * 1024;
+/** O mesmo conteúdo com senha vira texto (base64) e cresce um terço, mais o cabeçalho. */
+export const MAX_BACKUP_FILE_BYTES = Math.ceil(MAX_BACKUP_BYTES / 3) * 4 + 4096;
 
 export interface BackupFile {
   app: 'treino-personalizado';
@@ -22,49 +25,59 @@ export function buildBackup(data: AppData, appVersion: string, now = new Date())
 }
 
 export type BackupReadResult =
-  | { kind: 'ok'; data: AppData; source: 'current' | 'legacy'; exportedAt: string; report?: MigrationReport }
+  | { kind: 'ok'; data: AppData; source: 'current' | 'legacy'; exportedAt: string; appVersion: string; report?: MigrationReport }
   | { kind: 'needs-password' }
   | { kind: 'invalid'; reason: string };
 
-type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => v !== null && typeof v === 'object' && !Array.isArray(v);
-const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
-const isStr = (v: unknown): v is string => typeof v === 'string';
-const isDate = (v: unknown): boolean => isStr(v) && /^\d{4}-\d{2}-\d{2}$/.test(v);
+/** Os dados são completos e utilizáveis pelo app? */
+export const isAppData = (v: unknown): v is AppData => appDataProblem(v) === null;
 
-/** Conferência estrutural do AppData de um arquivo: o suficiente para nunca carregar lixo. */
-export function isAppData(v: unknown): v is AppData {
-  if (!isObj(v) || v.schemaVersion !== SCHEMA_VERSION || !safeTree(v)) return false;
-  const { profile, plans, workouts, checkins, water, gamification, settings, meta } = v;
-  if (!isObj(profile) || !Array.isArray(profile.weighIns)
-    || !profile.weighIns.every(w => isObj(w) && isDate(w.date) && isNum(w.weight))) return false;
-  if (!isObj(plans) || !Object.values(plans).every(p => isObj(p) && isStr(p.id) && isObj(p.days))) return false;
-  if (!(v.activePlanId === null || isStr(v.activePlanId))) return false;
-  if (!Array.isArray(workouts) || !workouts.every(w => isObj(w) && isStr(w.id) && isDate(w.date) && Array.isArray(w.entries)
-    && w.entries.every(e => isObj(e) && isStr(e.key) && isStr(e.name) && Array.isArray(e.sets)
-      && e.sets.every(s => isObj(s) && isNum(s.reps) && isNum(s.weight) && (s.kind === 'work' || s.kind === 'warmup'))))) return false;
-  if (!isObj(checkins) || !Object.keys(checkins).every(isDate)) return false;
-  if (!isObj(water) || !Object.entries(water).every(([d, ml]) => isDate(d) && isNum(ml))) return false;
-  if (!isObj(gamification) || !isNum(gamification.totalXP)) return false;
-  // W10: atividades (ausentes em backups antigos)
-  const { activities } = v;
-  if (activities !== undefined && !(isObj(activities) && Object.values(activities).every(a => isObj(a) && isStr(a.id) && isDate(a.date) && isStr(a.kind) && isNum(a.minutes)))) return false;
-  // Z1: protocolo, doses e diário de saúde (ausentes em backups antigos)
-  const { protocols, doses, healthLog } = v;
-  if (protocols !== undefined && !(isObj(protocols) && Object.values(protocols).every(p => isObj(p) && isStr(p.id) && isStr(p.name) && isDate(p.startDate)
-    && Array.isArray(p.items) && p.items.every(i => isObj(i) && isStr(i.id) && isStr(i.name) && isNum(i.dose) && isStr(i.unit) && isObj(i.schedule)
-      && (isNum(i.schedule.every) || (Array.isArray(i.schedule.weekdays) && i.schedule.weekdays.every(isStr))))))) return false;
-  if (doses !== undefined && !(isObj(doses) && Object.values(doses).every(d => isObj(d) && isStr(d.id) && isDate(d.date) && isStr(d.at) && isStr(d.name) && isNum(d.dose) && isStr(d.unit)))) return false;
-  if (healthLog !== undefined && !(isObj(healthLog) && Object.values(healthLog).every(e => isObj(e) && isStr(e.id) && isDate(e.date) && isStr(e.kind)
-    && (e.exam === undefined || (Array.isArray(e.exam) && e.exam.every(x => isObj(x) && isStr(x.name) && isNum(x.value))))
-    && (e.pressure === undefined || (isObj(e.pressure) && isNum(e.pressure.sys) && isNum(e.pressure.dia)))
-    && (e.symptoms === undefined || (Array.isArray(e.symptoms) && e.symptoms.every(isStr)))))) return false;
-  if (!isObj(settings) || !isNum(settings.restSeconds)) return false;
-  // carimbos de sincronização: ausentes em backups antigos da 3.0 (completados ao ler)
-  const { sync } = v;
-  if (sync !== undefined && !(isObj(sync) && isObj(sync.changed) && isObj(sync.deleted)
-    && [...Object.values(sync.changed), ...Object.values(sync.deleted)].every(isStr))) return false;
-  return isObj(meta);
+/** Tamanho em UTF-8, o que o arquivo ocupa de verdade (um "ã" são dois bytes). */
+export function utf8Bytes(text: string): number {
+  let n = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    if (c < 0x80) n += 1;
+    else if (c < 0x800) n += 2;
+    else if (c >= 0xd800 && c <= 0xdbff) { n += 4; i++; }
+    else n += 3;
+  }
+  return n;
+}
+
+/** Os dados do arquivo prontos para o app: plano ativo que existe, ids sem repetição e campos novos preenchidos. */
+function complete(data: AppData): AppData {
+  const ids = new Set<string>();
+  const workouts = data.workouts.map(w => {
+    let id = w.id;
+    for (let n = 2; ids.has(id); n++) id = `${w.id}-${n}`;
+    ids.add(id);
+    return id === w.id ? w : { ...w, id };
+  });
+  const plans = Object.fromEntries(Object.entries(data.plans).map(([id, plan]) => [id, {
+    ...plan, description: plan.description ?? '', trainingTime: plan.trainingTime ?? '',
+    days: Object.fromEntries(Object.entries(plan.days).map(([k, d]) => [k, {
+      ...d, focus: d.focus ?? '', optional: d.optional ?? false,
+      exercises: d.exercises.map(ex => ({ ...ex, minutes: ex.minutes ?? 0, km: ex.km ?? 0, optional: ex.optional ?? false, alternatives: ex.alternatives ?? [] }))
+    }])) as AppData['plans'][string]['days']
+  }]));
+  const activePlanId = data.activePlanId && !plans[data.activePlanId] ? Object.keys(plans)[0] ?? null : data.activePlanId;
+  return normalizeAppData({ ...data, plans, workouts, activePlanId }, new Date());
+}
+
+const NEWER = 'Este backup foi feito por uma versão mais nova do app. Atualize o app para abrir.';
+const TOO_BIG = 'Arquivo grande demais para ser um backup do app.';
+
+/**
+ * O próprio app consegue abrir o arquivo que acabou de montar (KT03)? Devolve null, ou o motivo. Só
+ * depois disto o backup é dado como bom.
+ */
+export async function backupFileProblem(text: string, data: AppData, password?: string): Promise<string | null> {
+  const r = await readBackup(text, password);
+  if (r.kind === 'invalid') return r.reason;
+  if (r.kind === 'needs-password') return 'A senha não abriu o arquivo.';
+  const same = r.data.workouts.length === data.workouts.length && Object.keys(r.data.plans).length === Object.keys(data.plans).length;
+  return same ? null : 'O arquivo não tem todos os treinos e planos.';
 }
 
 /**
@@ -72,9 +85,11 @@ export function isAppData(v: unknown): v is AppData {
  * (AES-GCM autentica); sem senha, devolve `needs-password` para a interface pedir.
  */
 export async function readBackup(text: string, password?: string): Promise<BackupReadResult> {
-  if (text.length > MAX_BACKUP_BYTES) return { kind: 'invalid', reason: 'Arquivo grande demais para ser um backup do app.' };
+  const bytes = utf8Bytes(text);
+  if (bytes > MAX_BACKUP_FILE_BYTES) return { kind: 'invalid', reason: TOO_BIG };
   let parsed: unknown;
-  try { parsed = JSON.parse(text); } catch { return { kind: 'invalid', reason: 'O arquivo não é um backup do app (JSON inválido).' }; }
+  try { parsed = JSON.parse(text); } catch { return { kind: 'invalid', reason: bytes > MAX_BACKUP_BYTES ? TOO_BIG : 'O arquivo não é um backup do app (JSON inválido).' }; }
+  if (bytes > MAX_BACKUP_BYTES && !(isObj(parsed) && isEncryptedBackup(parsed))) return { kind: 'invalid', reason: TOO_BIG };
   return readBackupObject(parsed, password);
 }
 
@@ -90,16 +105,22 @@ async function readBackupObject(parsed: unknown, password?: string): Promise<Bac
   }
 
   const exportedAt = isStr(parsed.exportedAt) ? parsed.exportedAt : '';
+  const appVersion = isStr(parsed.appVersion) ? parsed.appVersion : '';
   if (parsed.backupVersion === BACKUP_VERSION) {
-    return isAppData(parsed.data)
-      ? { kind: 'ok', data: normalizeAppData(parsed.data, new Date()), source: 'current', exportedAt }
-      : { kind: 'invalid', reason: 'O backup está incompleto ou corrompido.' };
+    if (isObj(parsed.data) && typeof parsed.data.schemaVersion === 'number' && parsed.data.schemaVersion > SCHEMA_VERSION) return { kind: 'invalid', reason: NEWER };
+    const problem = appDataProblem(parsed.data);
+    return problem === null
+      ? { kind: 'ok', data: complete(parsed.data as AppData), source: 'current', exportedAt, appVersion }
+      : { kind: 'invalid', reason: `O backup está incompleto ou corrompido em: ${problem}. Nada foi alterado.` };
   }
   if (isLegacyBackupEnvelope(parsed)) {
     const legacy = parseLegacyData(parsed.data);
     if (!Object.keys(legacy.values).length) return { kind: 'invalid', reason: 'O backup antigo não tem dados reconhecíveis.' };
     const { data, report } = migrateLegacy(legacy);
-    return { kind: 'ok', data, source: 'legacy', exportedAt, report };
+    const problem = appDataProblem(data);
+    if (problem !== null) return { kind: 'invalid', reason: `O backup antigo tem dados que o app não consegue usar em: ${problem}. Nada foi alterado.` };
+    return { kind: 'ok', data, source: 'legacy', exportedAt, appVersion, report };
   }
+  if (typeof parsed.backupVersion === 'number' && parsed.backupVersion > BACKUP_VERSION) return { kind: 'invalid', reason: NEWER };
   return { kind: 'invalid', reason: 'Versão de backup desconhecida.' };
 }

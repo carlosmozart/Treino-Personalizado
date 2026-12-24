@@ -1,6 +1,7 @@
 // M21: acerta o cronômetro da tela com o que os botões do aviso do descanso mudaram no Android
 // (−15s, +15s, Pular). Confere ao abrir o app, ao voltar a ele e na hora, se ele estiver aberto.
 import { reconcileRest, restTimerPlugin, type NativeRest } from '../../platform/rest-timer';
+import { logEvent, mark } from '../../platform/event-log';
 import { useErrorLog } from '../../platform/error-log';
 import { useAppStore } from '../../store';
 import { useRestStore } from './rest-store';
@@ -10,8 +11,10 @@ let lastSeq: number | null = null;
 
 export function applyNativeRest(native: NativeRest, now = Date.now()): void {
   const rest = useRestStore.getState();
-  const fix = reconcileRest(rest, native, lastSeq, now, useAppStore.getState().session !== null);
+  const fix = reconcileRest(rest, native, lastSeq, now, useAppStore.getState().session?.id ?? null);
   lastSeq = native.seq;
+  if (fix.kind !== 'none') logEvent(`descanso acertado com o Android: ${({ set: 'novo fim', end: 'encerrado', adopt: 'retomado depois de o app fechar', hide: 'aviso sem treino, retirado' })[fix.kind]}`);
+  if (fix.kind === 'adopt') mark('rest.adopt');
   if (fix.kind === 'set') useRestStore.setState({ endsAt: fix.endsAt, total: fix.total });
   // Y38: acabou no aparelho; se o tempo já tinha passado (e não foi um "Pular"), conta o que passou
   else if (fix.kind === 'end') rest.finish(rest.endsAt !== null && rest.endsAt <= now, now);

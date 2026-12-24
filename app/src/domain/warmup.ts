@@ -4,6 +4,7 @@
 // arredondada ao que dá para montar (anilhas aos pares na barra; 2,5 kg nas máquinas e halteres).
 import type { Settings } from './model';
 import { barFor, DEFAULT_PLATES, isBarbell } from './plates';
+import { snapStack } from './stack';
 import { normalizeExerciseName } from './text';
 
 /**
@@ -63,10 +64,12 @@ export function warmupConfig(name: string, settings: Pick<Settings, 'barWeight' 
  * (arredonda para baixo: o aquecimento nunca passa do planejado). Passos repetidos ou que chegam
  * na carga de trabalho somem.
  */
-export function warmupRamp(top: number, config: WarmupConfig): WarmupStep[] {
+export function warmupRamp(top: number, config: WarmupConfig, stack?: readonly number[]): WarmupStep[] {
   const { bar, step } = config;
   if (!(top > 0) || (bar === null && top < MIN_TOP) || (bar !== null && top <= bar)) return [];
   const round = (kg: number) => {
+    // KT05: na máquina ou com os halteres da pessoa, um peso que existe
+    if (stack?.length) return snapStack(kg, stack, 'near');
     if (bar === null) return Math.round(kg / step) * step;
     return bar + Math.max(0, Math.floor((kg - bar) / step + 1e-9)) * step;
   };

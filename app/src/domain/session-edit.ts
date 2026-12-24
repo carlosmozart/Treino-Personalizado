@@ -3,6 +3,8 @@ import { normalizeExerciseName } from './text';
 import { type AppData, type SetTechnique } from './model';
 import { isCardioName } from '../data/exercise-library';
 import { ownedLoads, snapStack } from './stack';
+import { loadText } from './load';
+import { pauseText } from './progression';
 import { type SessionSet, type SessionExercise, type ActiveSession } from './session-types';
 import { round1, roundKg, clamp, initialSets, fromPlanExercise, warmupInto, withAutoWarmup, refreshAutoWarmup } from './session-start';
 
@@ -178,8 +180,8 @@ export function duplicateSet(s: ActiveSession, exIndex: number, setIndex: number
     const set = ex.sets[setIndex];
     if (!set || ex.mode === 'cardio' || ex.sets.length >= 20) return ex;
     const sets = [...ex.sets];
-    // a cópia nasce sem falha, sem a nota e sem o descanso próprio da original
-    const { failure: _f, amrap: _a, note: _n, rest: _r, ...copy } = set;
+    // a cópia nasce sem o que foi execução (falha, esforço, hora, nota) e sem o descanso próprio da original
+    const { failure: _f, amrap: _a, note: _n, rest: _r, rpe: _e, at: _t, ...copy } = set;
     sets.splice(setIndex + 1, 0, { ...copy, done: false });
     return { ...ex, sets };
   });
@@ -246,36 +248,61 @@ export function adjustWeights(s: ActiveSession, exIndex: number, delta: number):
 }
 
 /**
+ * B5: a carga escolhida na volta depois de uma pausa (a mesma, uma acima ou uma abaixo). Muda as
+ * séries por fazer; back-off, drop-set e aquecimento acompanham na proporção.
+ */
+export function answerPause(s: ActiveSession, exIndex: number, weight: number): ActiveSession {
+  return mapExercise(s, exIndex, ex => {
+    if (!ex.progression?.pause) return ex;
+    const { pause, ...progression } = ex.progression;
+    // a carga de agora, que a pessoa pode já ter mudado à mão
+    const main = (set: SessionSet) => set.kind === 'work' && !set.technique && !set.backoff;
+    const from = ex.sets.find(set => main(set) && !set.done)?.weight ?? progression.weight;
+    const move = (set: SessionSet) => {
+      if (set.done || (set.kind === 'warmup' && set.auto)) return set;
+      if (main(set)) return { ...set, weight };
+      return weight === from || !(from > 0) ? set : { ...set, weight: snapStack(Math.round((set.weight * weight / from) * 2) / 2, ex.stack, 'near') };
+    };
+    const reason = `${pauseText(pause.days)}: você escolheu ${loadText(ex.name, weight)}.`;
+    return refreshAutoWarmup({ ...ex, sets: ex.sets.map(move), progression: { ...progression, weight, reason } });
+  });
+}
+
+/**
  * Troca o exercício neste treino: pela reserva do plano, de volta ao original ou por qualquer
  * nome (biblioteca ou digitado). O plano não muda.
  */
 export function swapExercise(s: ActiveSession, data: AppData, exIndex: number, name: string): ActiveSession {
   return mapExercise(s, exIndex, ex => {
     const original = ex.swappedFrom ?? ex.name;
-    const planEx = data.plans[ex.fromPlan ?? s.planId]?.days[ex.fromDay ?? s.dayKey].exercises.find(p => p.id === ex.slotId);
+    const plan = data.plans[ex.fromPlan ?? s.planId], linear = plan?.progression === 'linear';
+    // M48: trocado ou não, continua sendo do dia (e do plano) de onde foi juntado
+    const from = { ...(ex.fromDay ? { fromDay: ex.fromDay } : {}), ...(ex.fromPlan ? { fromPlan: ex.fromPlan } : {}) };
+    const planEx = plan?.days[ex.fromDay ?? s.dayKey].exercises.find(p => p.id === ex.slotId);
     const backToOriginal = normalizeExerciseName(name) === normalizeExerciseName(original);
     if (!name.trim() || normalizeExerciseName(name) === normalizeExerciseName(ex.name)) return ex;
     const option = backToOriginal ? null
       : ex.alternatives.find(a => normalizeExerciseName(a.name) === normalizeExerciseName(name))
         ?? { name: name.trim(), mode: isCardioName(name) ? 'cardio' as const : ex.mode === 'cardio' ? 'reps' as const : ex.mode };
     if (backToOriginal && planEx) {
-      const restored = fromPlanExercise(data, planEx, s.date, data.plans[ex.fromPlan ?? s.planId]?.progression === 'linear');
+      const restored = fromPlanExercise(data, planEx, s.date, linear);
       // a marca do superset é a do treino (pode ter sido juntado ou separado na hora)
       const { superset: _planMark, ...rest } = restored;
-      return { ...rest, note: ex.note, ...(ex.superset ? { superset: ex.superset } : {}) };
+      return { ...rest, ...from, note: ex.note, ...(ex.superset ? { superset: ex.superset } : {}) };
     }
     const mode = option?.mode ?? ex.mode;
     const swapped: SessionExercise = {
       slotId: ex.slotId, name: name.trim(), key: normalizeExerciseName(name), mode, optional: ex.optional,
-      sets: [], note: ex.note, alternatives: ex.alternatives, swappedFrom: original
+      sets: [], note: ex.note, alternatives: ex.alternatives, swappedFrom: original, ...from
     };
-    // a pilha da máquina do plano é de outro aparelho: o trocado só anda nos halteres da pessoa (Y48)
-    const start = initialSets(data, name, mode, planEx && mode === planEx.mode ? { ...planEx, weight: 0, stack: undefined, linear: data.plans[s.planId]?.progression === 'linear' } : null, s.date);
+    // a TM do 5/3/1 é do exercício do plano; a pilha da máquina também é de outro aparelho: o trocado só anda nos halteres da pessoa (Y48)
+    const start = initialSets(data, name, mode, planEx && mode === planEx.mode ? { ...planEx, weight: 0, stack: undefined, tm: undefined, wendler: undefined, linear } : null, s.date);
     swapped.sets = start.sets;
     if (start.progression) swapped.progression = start.progression;
     if (ex.restSeconds !== undefined) swapped.restSeconds = ex.restSeconds;
     if (ex.tip) swapped.tip = ex.tip;
     if (ex.superset) swapped.superset = ex.superset;
+    if (ex.supersetRest) swapped.supersetRest = ex.supersetRest;
     const owned = mode === 'cardio' ? null : ownedLoads(name, undefined, data.settings.dumbbells);
     if (owned) { swapped.stack = owned.stack; swapped.owned = 'halteres'; }
     if (mode === 'cardio') swapped.cardio = { minutes: planEx?.minutes || 20, km: 0, done: false };

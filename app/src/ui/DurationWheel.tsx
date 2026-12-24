@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 
-const ITEM = 40; // altura de cada linha (px)
+// altura de cada linha, em px: a rolagem conta nela, então as alturas abaixo também são em px (em rem,
+// com o texto ampliado, a roda parava no número errado)
+const ITEM = 44;
 
 /** Uma coluna que gira com o dedo e encaixa no valor; tocar num número também escolhe. */
 function Column({ values, value, onChange, label, format }: {
@@ -16,9 +18,9 @@ function Column({ values, value, onChange, label, format }: {
   }, [index]);
 
   return (
-    <div className="relative h-40 flex-1">
+    <div className="relative h-[176px] flex-1">
       {/* faixa do valor escolhido */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-1 top-[60px] h-10 rounded-lg bg-surface" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-1 top-[66px] h-[44px] rounded-lg bg-surface" />
       <div ref={ref} role="listbox" aria-label={label} tabIndex={0}
         className="relative h-full snap-y snap-mandatory overflow-y-auto overscroll-contain [scrollbar-width:none]"
         onScroll={e => {
@@ -36,7 +38,7 @@ function Column({ values, value, onChange, label, format }: {
         <div style={{ height: ITEM * 1.5 }} />
         {values.map(v => (
           <button key={v} type="button" role="option" aria-selected={v === value} tabIndex={-1} onClick={() => onChange(v)}
-            className={`flex h-10 w-full snap-center items-center justify-center text-xl tabular-nums ${v === value ? 'font-black text-ink' : 'text-faint'}`}>
+            className={`flex h-[44px] w-full snap-center items-center justify-center text-xl tabular-nums ${v === value ? 'font-black text-ink' : 'text-faint'}`}>
             {format(v)}
           </button>
         ))}

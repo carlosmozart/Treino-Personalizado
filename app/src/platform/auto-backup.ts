@@ -1,6 +1,6 @@
 // Backup automático (O11): depois de um treino, pesagem, mudança no plano ou outro registro, grava a
-// cópia do dia em Downloads/TreinoPersonalizado, mantendo as 7 mais recentes. Desligável nas
-// configurações, e com senha se a pessoa quiser (Downloads é visível para quem abrir a pasta).
+// cópia do dia, mantendo as 7 mais recentes. Sem senha, ela fica dentro do app; com senha, em
+// Downloads/TreinoPersonalizado, que qualquer um abre. Desligável nas configurações.
 import { buildBackup } from '../domain/backup';
 import { encryptWithKey, type BackupKey } from '../domain/backup-crypto';
 import { toDateKey } from '../domain/dates';
@@ -34,28 +34,37 @@ export async function autoBackupContent(data: AppData, appVersion: string, now: 
 
 interface Deps {
   subscribe(listener: (next: AppData | null, prev: AppData | null) => void): void;
-  save(fileName: string, content: string): Promise<void>;
+  /** `locked`: o conteúdo saiu com senha. */
+  save(fileName: string, content: string, locked: boolean): Promise<void>;
   /** A chave da senha, se houver. Se a leitura falha, a cópia não é gravada (nunca sai sem senha por engano). */
   loadKey(): Promise<BackupKey | null>;
   onError(error: unknown): void;
+  onSaved?(at: Date): void;
   appVersion: string;
   delayMs?: number;
 }
 
-export function startAutoBackup({ subscribe, save, loadKey, onError, appVersion, delayMs = 3000 }: Deps) {
+export function startAutoBackup({ subscribe, save, loadKey, onError, onSaved, appVersion, delayMs = 3000 }: Deps) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let latest: AppData | null = null;
+  const off = () => latest?.settings.autoBackup === false;
   subscribe((next, prev) => {
     latest = next;
+    if (off()) clearTimeout(timer);
     if (!worthAutoBackup(prev, next)) return;
     clearTimeout(timer);
     timer = setTimeout(() => {
       const data = latest;
-      if (!data) return;
+      if (!data || off()) return;
       const now = new Date();
       loadKey()
-        .then(key => autoBackupContent(data, appVersion, now, key))
-        .then(content => save(autoBackupName(now), content))
+        // desligado enquanto a cópia era preparada: não grava
+        .then(async key => {
+          const content = await autoBackupContent(data, appVersion, now, key);
+          if (off()) return;
+          await save(autoBackupName(now), content, !!key);
+          onSaved?.(now);
+        })
         .catch(onError);
     }, delayMs);
   });

@@ -1,0 +1,32 @@
+// KT10: regras e contratos do app em Kotlin puro. Sem Android, Capacitor, Compose nem Room: a fronteira
+// é conferida por BoundaryTest. Também sem java.time, que só existe do Android 8 em diante (o app vai do 7).
+apply plugin: 'org.jetbrains.kotlin.jvm'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21
+        allWarningsAsErrors = true
+    }
+}
+
+// o exemplo do contrato que os testes do TypeScript também leem
+def contract = rootProject.file('../app/src/platform/fixtures/native-bridge.json')
+// KT14: os casos do motor de treino, lidos também pelo Vitest (nunca vão no APK)
+def trainingCases = rootProject.file('../tests/contratos/treino')
+
+dependencies {
+    testImplementation "junit:junit:$junitVersion"
+    testImplementation 'org.json:json:20240303'
+}
+
+test {
+    inputs.file(contract)
+    systemProperty 'bridge.contract', contract.absolutePath
+    inputs.dir(trainingCases)
+    systemProperty 'training.cases', trainingCases.absolutePath
+}

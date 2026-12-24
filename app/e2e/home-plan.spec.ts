@@ -54,6 +54,7 @@ test('treino: trocar pelo treino de outro dia e cancelar sem salvar', async ({ p
   await first.getByRole('button', { name: 'Série 1 feita' }).click();
   await page.getByRole('button', { name: 'Pular' }).click();
 
+  await page.getByRole('button', { name: 'Opções do treino' }).click();
   await page.getByRole('button', { name: 'Trocar ou cancelar treino' }).click();
   await expect(page.getByText('A série marcada não será salva.')).toBeVisible();
   await page.screenshot({ path: 'test-results/trocar-treino.png' });
@@ -62,6 +63,7 @@ test('treino: trocar pelo treino de outro dia e cancelar sem salvar', async ({ p
   await expect(page.getByRole('heading', { name: 'Inferior A', level: 1 })).toBeVisible();
   await expect(page.getByText(/0\/\d+ séries/)).toBeVisible();
 
+  await page.getByRole('button', { name: 'Opções do treino' }).click();
   await page.getByRole('button', { name: 'Trocar ou cancelar treino' }).click();
   await page.getByRole('button', { name: 'Cancelar treino', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Começar Segunda: Superior A' })).toBeVisible();

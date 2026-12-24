@@ -17,7 +17,7 @@ export function DumbbellsField({ value, onChange }: { value: readonly number[] |
         {parsed.length ? `${parsed.length} halteres: ${formatStack(parsed)}. A carga dos exercícios com halteres anda neles.` : 'Opcional: com a lista, a carga dos exercícios com halteres sobe e desce nos halteres que existem, em vez de 2,5 em 2,5.'}
       </p>
       {changed && (
-        <button type="button" onClick={() => onChange(parsed.length ? parsed : undefined)} className="mt-1 h-10 rounded-lg bg-surface-2 px-3 text-sm font-semibold">
+        <button type="button" onClick={() => onChange(parsed.length ? parsed : undefined)} className="mt-1 h-11 rounded-lg bg-surface-2 px-3 text-sm font-semibold">
           {parsed.length ? 'Salvar os halteres' : 'Tirar a lista'}
         </button>
       )}

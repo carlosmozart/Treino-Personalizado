@@ -1,4 +1,8 @@
 include ':app'
+// KT10: regras e contratos em Kotlin puro
+include ':core:domain'
+// KT11: o banco Room e os contratos de leitura e gravação; KT12: o ensaio da cópia
+include ':core:data'
 include ':capacitor-cordova-android-plugins'
 project(':capacitor-cordova-android-plugins').projectDir = new File('./capacitor-cordova-android-plugins/')
 

@@ -23,6 +23,8 @@ function plugin(): LocalNotificationsPlugin | null {
   return (globalThis as { Capacitor?: { Plugins?: { LocalNotifications?: LocalNotificationsPlugin } } }).Capacitor?.Plugins?.LocalNotifications ?? null;
 }
 
+/** A contagem do descanso, mostrada pelo próprio Android (COUNTDOWN_ID, no RestTimer.java). */
+export const REST_COUNTDOWN_ID = 4198;
 export const REST_NOTIFICATION_ID = 4199;
 /** Mesmo canal do app atual, criado no MainActivity (som e vibração ficam no canal). */
 const REST_CHANNEL = 'treino-descanso-v3';
@@ -63,6 +65,8 @@ export interface RestAlarmOptions {
   countdown: boolean;
   /** Aviso de fim do descanso (som ou vibração ligados). */
   alert: boolean;
+  /** O treino deste descanso. */
+  session: string;
 }
 
 /**
@@ -80,7 +84,7 @@ export async function scheduleRestAlarm(at: Date, o: RestAlarmOptions): Promise<
       endsAt: at.getTime(), total: Math.max(1, Math.round(o.total)), countdown: o.countdown, alert: o.alert,
       title: 'Descanso', body: o.body.startsWith('Próxima') ? o.body : '',
       alertTitle: 'Descanso concluído', alertBody: o.body, alertChannel: restChannelId(o.sound, o.vibrate),
-      sound: o.sound, vibrate: o.vibrate
+      sound: o.sound, vibrate: o.vibrate, session: o.session
     });
     return o.alert ? (r.exact ? 'exact' : 'inexact') : null;
   }
@@ -108,64 +112,54 @@ export async function cancelRestAlarm(): Promise<void> {
   await p.cancel({ notifications: [{ id: REST_NOTIFICATION_ID }] }).catch(() => undefined);
 }
 
-// ---------- lembretes de dose (Z4) ----------
+// ---------- lembretes com data (treino e dose) ----------
+
+export interface ReminderNotification { id: number; at: Date; title: string; body: string }
+
+interface ReminderCategory { type: string; channel: { id: string } & Record<string, unknown> }
+
+/** Lembretes de treino (M47). O canal é versionado porque o Android congela o que já foi criado. */
+export const TRAINING_REMINDERS: ReminderCategory = {
+  type: 'training-reminder',
+  channel: { id: 'treino-avisos-v2', name: 'Avisos de treino', description: 'Horários de treino e fim dos descansos', importance: 5, visibility: 1 }
+};
 
 /**
- * Canal próprio, com o conteúdo escondido na tela bloqueada (visibility 0 = privado): o aviso de dose
- * é coisa de saúde e não deve aparecer para quem pega o celular.
+ * Lembretes de dose (Z4), em canal próprio com o conteúdo escondido na tela bloqueada (visibility 0 =
+ * privado): é coisa de saúde e não deve aparecer para quem pega o celular.
  */
-const DOSE_CHANNEL = 'protocolo-doses-v1';
+export const DOSE_REMINDERS: ReminderCategory = {
+  type: 'dose-reminder',
+  channel: { id: 'protocolo-doses-v1', name: 'Lembretes de dose', description: 'Hora das doses do Protocolo', importance: 4, visibility: 0 }
+};
 
-export interface DoseReminderNotification { id: number; at: Date; title: string; body: string }
-
-/** Refaz os lembretes de dose: cancela todos os ids e agenda os de agora. Desligado ou sem permissão, só cancela. */
-export async function syncDoseReminders(ids: number[], reminders: DoseReminderNotification[], enabled: boolean): Promise<boolean> {
-  const p = plugin();
-  if (!p) return false;
-  await p.cancel({ notifications: ids.map(id => ({ id })) }).catch(() => undefined);
-  if (!enabled || !reminders.length || !(await ensureNotificationPermission(false))) return false;
-  await p.createChannel?.({
-    id: DOSE_CHANNEL, name: 'Lembretes de dose', description: 'Hora das doses do Protocolo',
-    importance: 4, visibility: 0, sound: 'default', vibration: true, lights: true
-  });
-  await p.schedule({
-    notifications: reminders.map(r => ({
-      id: r.id, title: r.title, body: r.body, channelId: DOSE_CHANNEL,
-      extra: { type: 'dose-reminder' },
-      schedule: { at: r.at, allowWhileIdle: true },
-      isExactNotification: false
-    }))
-  });
-  return true;
-}
-
-// ---------- lembretes de treino (por data, M47) ----------
-
-/** Canal dos lembretes (o mesmo do app atual; versionado porque o Android congela o canal criado). */
-const REMINDER_CHANNEL = 'treino-avisos-v2';
-
-export interface ReminderNotification { id: number; at: Date; body: string }
+/** Um pedido de cada vez por categoria: dois ao mesmo tempo misturariam o que um cancela com o que o outro agenda. */
+const queues = new Map<string, Promise<unknown>>();
 
 /**
- * Refaz os lembretes: cancela todos os ids (inclusive os semanais antigos) e agenda os de agora. Desligado ou sem permissão, só
- * cancela. Devolve se ficaram agendados.
+ * Refaz os lembretes de uma categoria: cancela todos os ids dela e agenda os de agora. Desligado, só
+ * cancela. 'denied': falta a permissão, e quem chama tenta de novo quando o app voltar à tela.
  */
-export async function syncTrainingReminders(ids: number[], reminders: ReminderNotification[], enabled: boolean): Promise<boolean> {
-  const p = plugin();
-  if (!p) return false;
-  await p.cancel({ notifications: ids.map(id => ({ id })) }).catch(() => undefined);
-  if (!enabled || !reminders.length || !(await ensureNotificationPermission(false))) return false;
-  await p.createChannel?.({
-    id: REMINDER_CHANNEL, name: 'Avisos de treino', description: 'Horários de treino e fim dos descansos',
-    importance: 5, visibility: 1, sound: 'default', vibration: true, lights: true
-  });
-  await p.schedule({
-    notifications: reminders.map(r => ({
-      id: r.id, title: 'Hora do treino', body: r.body, channelId: REMINDER_CHANNEL,
-      extra: { type: 'training-reminder' },
-      schedule: { at: r.at, allowWhileIdle: true },
-      isExactNotification: false
-    }))
-  });
-  return true;
+export function syncReminders(category: ReminderCategory, ids: number[], reminders: ReminderNotification[], enabled: boolean): Promise<'done' | 'denied'> {
+  const { type, channel } = category;
+  const work = async (): Promise<'done' | 'denied'> => {
+    const p = plugin();
+    if (!p) return 'done';
+    await p.cancel({ notifications: ids.map(id => ({ id })) }).catch(() => undefined);
+    if (!enabled || !reminders.length) return 'done';
+    if (!(await ensureNotificationPermission(false))) return 'denied';
+    await p.createChannel?.({ ...channel, sound: 'default', vibration: true, lights: true });
+    await p.schedule({
+      notifications: reminders.map(r => ({
+        id: r.id, title: r.title, body: r.body, channelId: channel.id,
+        extra: { type },
+        schedule: { at: r.at, allowWhileIdle: true },
+        isExactNotification: false
+      }))
+    });
+    return 'done';
+  };
+  const next = (queues.get(type) ?? Promise.resolve()).then(work, work);
+  queues.set(type, next);
+  return next;
 }

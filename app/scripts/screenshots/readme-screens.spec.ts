@@ -70,7 +70,7 @@ function demoData(): AppData {
     [addDays(today, -1)]: { cintura: 75, quadril: 97, braco: 28.5, coxa: 57, gordura: 24 }
   };
   data.settings = { ...data.settings, trainingReminders: false, favorites: ['supino reto (barra)'] };
-  data.meta = { ...data.meta, lastSeenVersion: pkg.version, lastBackupAt: NOW.toISOString(), hintsSeen: { welcome: true, progressao: true, iosInstall: true } };
+  data.meta = { ...data.meta, lastSeenVersion: pkg.version, lastBackupAt: NOW.toISOString(), hintsSeen: { welcome: true, progressao: true, iosInstall: true, tour: true } };
   return data;
 }
 
@@ -80,11 +80,16 @@ async function load(page: Page) {
   await page.clock.setFixedTime(NOW);
   await page.goto('/');
   await page.getByRole('button', { name: 'Perfil', exact: true }).click();
-  page.once('dialog', d => d.accept());
   await page.getByLabel('Arquivo de backup').setInputFiles(file);
-  await expect(page.getByRole('status').filter({ hasText: 'Backup restaurado' })).toBeVisible();
-  // as conquistas liberadas pela restauração aparecem uma a uma; espera todas sumirem
-  await expect(page.getByText(/Conquista desbloqueada/)).toHaveCount(0, { timeout: 60_000 });
+  const sheet = page.getByRole('dialog', { name: 'Restaurar backup' });
+  await sheet.getByRole('button', { name: /Substituir tudo pelo backup/ }).click();
+  const confirm = sheet.getByRole('button', { name: 'Substituir', exact: true });
+  if (await confirm.count()) await confirm.click();
+  await expect(sheet).toHaveCount(0);
+  // conquistas e desafios liberados pela restauração aparecem um a um; toca em cada um até acabarem
+  const toast = page.getByRole('button', { name: /^(Conquista desbloqueada|Desafio do mês)/ });
+  await expect(toast).toBeVisible();
+  await expect(async () => { while (await toast.count()) await toast.first().click({ timeout: 2000 }); await expect(toast).toHaveCount(0); }).toPass();
 }
 
 const shot = (page: Page, name: string) => page.screenshot({ path: join(OUT, `${name}.png`) });
@@ -110,10 +115,12 @@ test('capturas do README', async ({ page }) => {
   await shot(page, 'treino');
 
   await page.getByRole('button', { name: 'Plano', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Plano', level: 1 })).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 0));
   await shot(page, 'plano-rotacao');
 
   await page.getByRole('button', { name: 'Progresso', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Evolução por exercício' })).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 0));
   await shot(page, 'progresso');
 

@@ -3,7 +3,8 @@
 // segundos. Só séries de trabalho, na ordem: a 2ª de hoje contra a 2ª da última vez.
 import type { ExerciseMode, SetKind, Workout, WorkoutSet } from './model';
 import { e1rm } from './strength';
-import { sessionsOf, workSets } from './workouts';
+import { progressionWorkouts } from './deload';
+import { cameBefore, sessionsOf, workSets } from './workouts';
 
 export type SetTrend = 'up' | 'same' | 'down';
 type SetLike = { reps: number; weight: number };
@@ -33,12 +34,13 @@ export function compareSet(prev: SetLike | undefined, cur: SetLike, mode: Exerci
 
 /**
  * As séries de trabalho da última sessão do exercício antes deste treino: data anterior ou, no
- * mesmo dia, começada antes (nunca um treino depois, nem o próprio).
+ * mesmo dia, começada antes (nunca um treino depois, nem o próprio). B1: num treino normal, a última
+ * normal, se houver; com `mode`, só séries do mesmo tipo.
  */
-export function previousWorkSets(workouts: readonly Workout[], key: string, w: Pick<Workout, 'date' | 'id' | 'startedAt'>): WorkoutSet[] | null {
-  const before = sessionsOf(workouts, key).filter(s => s.workout.id !== w.id && (s.workout.date < w.date ||
-    (s.workout.date === w.date && !!s.workout.startedAt && !!w.startedAt && s.workout.startedAt < w.startedAt)));
-  const last = before[before.length - 1];
+export function previousWorkSets(workouts: readonly Workout[], key: string, w: Pick<Workout, 'date' | 'id' | 'startedAt' | 'light' | 'deload'>, mode?: ExerciseMode): WorkoutSet[] | null {
+  const before = sessionsOf(workouts, key).filter(s => (!mode || s.entry.mode === mode) && cameBefore(s.workout, w));
+  const normal = w.light || w.deload ? [] : before.filter(s => progressionWorkouts([s.workout]).length);
+  const last = normal[normal.length - 1] ?? before[before.length - 1];
   return last ? workSets(last.entry) : null;
 }
 
@@ -53,8 +55,9 @@ export const TREND_ARROW: Record<SetTrend, string> = { up: '↑', same: '=', dow
 const kg = (n: number) => `${String(Math.round(n * 100) / 100).replace('.', ',')} kg`;
 
 /** Frase para o leitor de tela: "Mais que da última vez (40 kg × 10)". */
-export function trendLabel(trend: SetTrend, prev: SetLike, mode: ExerciseMode): string {
-  const word = trend === 'up' ? 'Mais que da última vez' : trend === 'down' ? 'Menos que da última vez' : 'Igual à última vez';
-  const was = mode === 'time' ? `${prev.reps} s${prev.weight ? ` com ${kg(prev.weight)}` : ''}` : `${kg(prev.weight)} × ${prev.reps}`;
+export function trendLabel(trend: SetTrend, prev: SetLike, mode: ExerciseMode, assisted = false): string {
+  // KT05: no assistido, "mais" confundiria com mais ajuda
+  const word = assisted ? (trend === 'up' ? 'Melhor que da última vez' : trend === 'down' ? 'Abaixo da última vez' : 'Igual à última vez') : trend === 'up' ? 'Mais que da última vez' : trend === 'down' ? 'Menos que da última vez' : 'Igual à última vez';
+  const was = mode === 'time' ? `${prev.reps} s${prev.weight ? ` com ${kg(prev.weight)}` : ''}` : `${kg(prev.weight)}${assisted && prev.weight ? ' de ajuda' : ''} × ${prev.reps}`;
   return `${word} (${was})`;
 }

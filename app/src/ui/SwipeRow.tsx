@@ -7,6 +7,8 @@ const MAX = 140;
 const START = 10;
 
 interface Props {
+  /** Para rolar até a linha. */
+  id?: string;
   enabled: boolean;
   /** Apagar: arrastar para a esquerda. Sem `onDelete`, a linha resiste e volta. */
   onDelete?: () => void;
@@ -19,19 +21,19 @@ interface Props {
 }
 
 /** Linha que desliza (R2): esquerda apaga, direita copia. Toques nos campos seguem normais. */
-export function SwipeRow({ enabled, onDelete, onCopy, className = '', outerClassName = 'rounded-xl', children }: Props) {
+export function SwipeRow({ id, enabled, onDelete, onCopy, className = '', outerClassName = 'rounded-xl', children }: Props) {
   const [dx, setDx] = useState(0);
   const [settling, setSettling] = useState(false);
   const start = useRef<{ x: number; y: number; id: number } | null>(null);
   const dragging = useRef(false);
   const justDragged = useRef(false);
 
-  if (!enabled) return <li className={className}>{children}</li>;
+  if (!enabled) return <li id={id} className={className}>{children}</li>;
 
   const reset = () => { setSettling(true); setDx(0); start.current = null; dragging.current = false; };
 
   return (
-    <li data-swipe-row className={`relative overflow-hidden ${outerClassName}`} style={{ touchAction: 'pan-y' }}
+    <li id={id} data-swipe-row className={`relative overflow-hidden ${outerClassName}`} style={{ touchAction: 'pan-y' }}
       onPointerDown={e => { if (e.button === 0) start.current = { x: e.clientX, y: e.clientY, id: e.pointerId }; setSettling(false); }}
       onPointerMove={e => {
         const s = start.current;

@@ -19,6 +19,7 @@ test('modo foco: deslizar o cartão troca de exercício, sem atrapalhar o desliz
   await page.getByRole('button', { name: 'Escolher um modelo' }).click();
   await page.getByRole('button', { name: 'Usar Em casa 3×' }).click();
   await page.getByRole('button', { name: /^Começar / }).first().click();
+  await page.getByRole('button', { name: 'Opções do treino' }).click();
   await page.getByRole('button', { name: 'Um exercício por vez' }).click();
   await expect(page.getByText('Exercício 1/8')).toBeVisible();
   const card = page.getByTestId('deslizar-exercicio');

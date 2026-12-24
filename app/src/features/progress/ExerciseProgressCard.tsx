@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { exerciseOutlook, nextTime, type Outlook } from '../../domain/exercise-outlook';
+import { setText } from '../../domain/load';
 import { bodyWeightAt, entryVolume, exerciseProgress, exercisesInHistory, sessionsOf, workSets } from '../../domain/workouts';
 import { liftOf, repRecords, strengthLevel, LEVELS } from '../../domain/strength-levels';
 import { toDateKey } from '../../domain/dates';
@@ -9,6 +11,7 @@ import { NumberField } from '../../ui/NumberField';
 import { formatNumber } from '../../ui/format';
 import { useAppStore } from '../../store';
 import { MAX_KEY_LIFTS, splitKeyLifts, toggleKeyLift } from '../../domain/key-lifts';
+import { isAssisted } from '../../domain/assisted';
 import { useVolumeOptions } from '../../hooks/use-volume-options';
 import { LineChart } from '../../ui/LineChart';
 import { shortDate } from '../../ui/format';
@@ -57,6 +60,8 @@ export function ExerciseProgressCard({ initialKey }: { initialKey?: string }) {
   const isPinned = pinned.some(e => e.key === selected.key);
   const points = exerciseProgress(workouts, selected.key);
   const cardio = workouts.some(w => w.entries.some(e => e.key === selected.key && e.mode === 'cardio'));
+  // B4: por tempo, o gráfico é dos segundos (vale o tipo da última vez)
+  const timed = sessionsOf(workouts, selected.key).at(-1)?.entry.mode === 'time';
   // M3: 1RM estimado por sessão (só séries até 12 reps), com a série que o gerou
   const e1rms = cardio ? [] : sessionsOf(workouts, selected.key).flatMap(({ workout, entry }) => {
     const b = bestE1rm(entry);
@@ -64,6 +69,7 @@ export function ExerciseProgressCard({ initialKey }: { initialKey?: string }) {
   });
   // M43: mais repetições numa série e volume da sessão, além de carga e 1RM
   const repsPts = cardio ? [] : sessionsOf(workouts, selected.key).flatMap(({ workout, entry }) => {
+    if ((entry.mode === 'time') !== timed) return [];
     const r = Math.max(0, ...workSets(entry).map(x => x.reps));
     return r > 0 ? [{ date: workout.date, value: r }] : [];
   });
@@ -78,14 +84,17 @@ export function ExerciseProgressCard({ initialKey }: { initialKey?: string }) {
     return body ? [{ date: p.date, value: Math.round((p.value / body) * 100) / 100 }] : [];
   }) : [];
   const series: Record<Metric, { date: string; value: number }[]> = { e1rm: e1rms, weight: weightPts, reps: repsPts, volume: volumePts, rel: relPts };
-  const available = (Object.keys(METRICS) as Metric[]).filter(m => series[m].length > 0);
+  const available = (Object.keys(METRICS) as Metric[]).filter(m => series[m].length > 0).sort((a, b) => (timed ? Number(b === 'reps') - Number(a === 'reps') : 0));
   // padrão: 1RM; sem carga (peso do corpo), as repetições
   const shown: Metric = metric && available.includes(metric) ? metric : (available[0] ?? 'weight');
   const charted = cardio ? weightPts : series[shown];
   const best = e1rms.reduce<(typeof e1rms)[number] | null>((m, p) => (!m || p.value > m.value ? p : m), null);
   // Y39: de quanto a quanto vão as fórmulas na série do melhor 1RM
   const range = best ? e1rmRange(best.set.weight, best.set.reps) : null;
-  const unit = cardio ? 'min' : METRICS[shown].unit;
+  const unit = cardio ? 'min' : timed && shown === 'reps' ? 's' : METRICS[shown].unit;
+  // KT05: no assistido os quilos são ajuda, e a linha que desce é melhora
+  const assisted = isAssisted(selected.name);
+  const metricLabel = (m: Metric) => (m === 'weight' && assisted ? 'Ajuda' : m === 'reps' && timed ? 'Maior tempo' : METRICS[m].label);
   return (
     <section className="rounded-2xl border border-line bg-surface p-4">
       <h2 className="font-bold">Evolução por exercício</h2>
@@ -115,30 +124,34 @@ export function ExerciseProgressCard({ initialKey }: { initialKey?: string }) {
           {isPinned ? '★ Principal (tocar para soltar)' : pinned.length >= MAX_KEY_LIFTS ? `Já são ${MAX_KEY_LIFTS} principais` : '☆ Fixar como principal'}
         </button>
       )}
-      {/* V10: nomes duplicados do mesmo exercício */}
-      <MergeExerciseButton name={selected.name} onMerged={to => setKey(normalizeExerciseName(to))} />
+      {!cardio && <OutlookBlock name={selected.name} exerciseKey={selected.key} withNext={remember} />}
       {!cardio && available.length > 1 && (
         <div role="group" aria-label="Medida do gráfico" className="mt-3 flex flex-wrap gap-1">
           {available.map(id => (
             <button key={id} type="button" aria-pressed={shown === id} onClick={() => setMetric(id)}
-              className={`h-11 rounded-lg px-3 text-xs font-semibold ${shown === id ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`}>{METRICS[id].label}</button>
+              className={`h-11 rounded-lg px-3 text-xs font-semibold ${shown === id ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`}>{metricLabel(id)}</button>
           ))}
         </div>
       )}
       <div className="mt-3">
         <LineChart unit={unit} points={charted.map(p => ({ label: shortDate(p.date), value: p.value, date: p.date }))}
-          summary={`${selected.name}: ${cardio ? 'minutos' : METRICS[shown].label.toLowerCase()} em ${charted.length} sessões, de ${charted[0]?.value ?? 0} a ${charted.at(-1)?.value ?? 0} ${unit}`} />
+          summary={`${selected.name}: ${cardio ? 'minutos' : metricLabel(shown).toLowerCase()} em ${charted.length} sessões, de ${charted[0]?.value ?? 0} a ${charted.at(-1)?.value ?? 0} ${unit}`} />
       </div>
+      {assisted && !cardio && shown === 'weight' && <p className="mt-1 text-xs text-muted">Ajuda da melhor série de cada treino: quanto menor, mais forte.</p>}
       {best && (
         <div className="mt-3 rounded-xl bg-surface-2 p-3 text-sm">
-          <p><strong>1RM estimado: {formatNumber(best.value)} kg</strong>{range && <span className="text-faint" aria-label={`faixa entre as fórmulas: de ${formatNumber(range.low)} a ${formatNumber(range.high)} kg`}> ({formatNumber(range.low)}–{formatNumber(range.high)})</span>} <span className="text-muted">({formatNumber(best.set.weight)} kg × {best.set.reps} em {shortDate(best.date)})</span></p>
-          <div className="mt-2 flex items-center gap-2">
+          <p><strong>{best.set.reps === 1 ? '1RM registrado' : '1RM estimado'}: {formatNumber(best.value)} kg</strong>{range && <span className="text-faint" aria-label={`faixa entre as fórmulas: de ${formatNumber(range.low)} a ${formatNumber(range.high)} kg`}> ({formatNumber(range.low)}–{formatNumber(range.high)})</span>} <span className="text-muted">({formatNumber(best.set.weight)} kg × {best.set.reps}{best.set.rpe ? `, RPE ${formatNumber(best.set.rpe)}` : ''} em {shortDate(best.date)})</span></p>
+          {/* KT09: a conta e a ressalva ficam para quem quer ver */}
+          <details>
+            <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-primary">Calculadora e como é estimado</summary>
+          <div className="flex items-center gap-2">
             <span className="text-muted">Para</span>
             <span className="w-16 shrink-0"><NumberField label="Repetições para a calculadora" value={reps} onChange={n => setReps(Math.min(12, Math.max(1, Math.round(n))))} /></span>
             <span className="text-muted">reps:</span>
             <strong className="whitespace-nowrap">{formatNumber(weightForReps(best.value, reps))} kg</strong>
           </div>
-          <p className="mt-1 text-xs text-faint">Estimativa pela fórmula de Epley, só com séries de até 12 repetições. Entre parênteses, de quanto a quanto vão outras fórmulas nessas repetições; uma série de 1 é medida, sem faixa.</p>
+          <p className="mt-1 text-xs text-faint">Estimativa pela fórmula de Epley, só com séries de até 12 repetições. Entre parênteses, o quanto outras fórmulas discordam nessas repetições; não é margem de erro. Uma série de 1 vale a carga feita, mesmo que desse para mais.</p>
+          </details>
         </div>
       )}
       {best && <LevelLine name={selected.name} oneRm={best.value} profile={profile} />}
@@ -151,7 +164,48 @@ export function ExerciseProgressCard({ initialKey }: { initialKey?: string }) {
           </li>
         ))}
       </ul>
+      {/* V10: nomes duplicados do mesmo exercício */}
+      <MergeExerciseButton name={selected.name} onMerged={to => setKey(normalizeExerciseName(to))} />
     </section>
+  );
+}
+
+const TREND: Record<NonNullable<Outlook['before']>['trend'], { text: string; tone: string }> = {
+  up: { text: '↑ Melhor que a anterior', tone: 'text-success' },
+  same: { text: '= Igual à anterior', tone: 'text-muted' },
+  down: { text: '↓ Abaixo da anterior', tone: 'text-warning' },
+  first: { text: '', tone: '' }
+};
+
+/** KT09: a última vez contra a anterior, o recorde e o que vem no próximo treino, antes do gráfico. */
+function OutlookBlock({ name, exerciseKey, withNext }: { name: string; exerciseKey: string; withNext: boolean }) {
+  const data = useAppStore(s => s.data);
+  const today = toDateKey(new Date());
+  const outlook = useMemo(() => (data ? exerciseOutlook(data.workouts, exerciseKey) : null), [data, exerciseKey]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `today` está aqui para recalcular na virada do dia
+  const next = useMemo(() => (data && withNext ? nextTime(data, exerciseKey, new Date()) : null), [data, exerciseKey, withNext, today]);
+  if (!outlook) return null;
+  const { last, before, record } = outlook;
+  const text = (set: { weight: number; reps: number }) => setText({ name, mode: last.mode }, set);
+  return (
+    <div data-testid="resumo-do-exercicio" className="mt-3 rounded-xl bg-surface-2 p-3 text-sm">
+      <dl className="space-y-2">
+        <Line term={`Última vez, ${shortDate(last.date)}`} value={text(last.set)}>
+          {before && <span className="text-muted"><span className={`font-semibold ${TREND[before.trend].tone}`}>{TREND[before.trend].text}</span> ({text(before.set)})</span>}
+        </Line>
+        <Line term={`${record.label}, ${shortDate(record.date)}`} value={text(record.set)} />
+        {next && <Line term={`Próxima vez, ${next.dayName}`} value={next.text}>{next.reason && <span className="text-muted">{next.reason}</span>}</Line>}
+      </dl>
+    </div>
+  );
+}
+
+function Line({ term, value, children }: { term: string; value: string; children?: ReactNode }) {
+  return (
+    <div>
+      <dt className="text-muted">{term}</dt>
+      <dd><span className="block text-base font-bold tabular-nums">{value}</span>{children}</dd>
+    </div>
   );
 }
 
@@ -161,6 +215,7 @@ function LevelLine({ name, oneRm, profile }: { name: string; oneRm: number; prof
   if (!lift || !profile) return null;
   const body = bodyWeightAt({ weighIns: [...profile.weighIns].sort((a, b) => a.date.localeCompare(b.date)), weightKg: profile.weightKg }, toDateKey(new Date()));
   if (!body) return <p className="mt-3 text-sm text-muted">Registre o seu peso para ver o nível de força neste exercício.</p>;
+  if (!profile.sex) return <p className="mt-3 text-sm text-muted">Informe o sexo no Perfil para ver o nível de força: a referência é diferente para cada um.</p>;
   const v = strengthLevel(lift, oneRm, body, profile.sex);
   if (!v) return null;
   const step = LEVELS.indexOf(v.level);
@@ -171,7 +226,7 @@ function LevelLine({ name, oneRm, profile }: { name: string; oneRm: number; prof
         {LEVELS.map((l, i) => <span key={l} className={`h-1.5 rounded-full ${i <= step ? 'bg-primary' : 'bg-page'}`} />)}
       </div>
       {v.next && <p className="mt-1 text-muted">{v.next.level} a partir de {formatNumber(v.next.kg)} kg de 1RM estimado.</p>}
-      <p className="mt-1 text-xs text-faint">Referência geral para adultos{profile.sex ? '' : ' (sem o sexo no Perfil, usa a referência masculina)'}; varia com a idade e o tempo de treino.</p>
+      <p className="mt-1 text-xs text-faint">Referência geral para adultos; varia com a idade e o tempo de treino.</p>
     </div>
   );
 }
@@ -181,9 +236,9 @@ function RepRecordsTable({ workouts, exerciseKey }: { workouts: readonly Workout
   const rows = repRecords(workouts, exerciseKey);
   if (!rows.length) return null;
   return (
-    <details className="mt-3 rounded-xl bg-surface-2 p-3 text-sm">
-      <summary className="cursor-pointer font-semibold">Recordes por repetição</summary>
-      <table className="mt-2 w-full tabular-nums">
+    <details className="mt-3 rounded-xl bg-surface-2 px-3 text-sm open:pb-3">
+      <summary className="flex min-h-11 cursor-pointer items-center font-semibold">Recordes por repetição</summary>
+      <table className="w-full tabular-nums">
         <thead><tr className="text-left text-xs text-muted"><th className="font-semibold">Reps</th><th className="font-semibold">Carga</th><th className="font-semibold">Quando</th></tr></thead>
         <tbody>
           {rows.filter(r => r.weight !== null || r.estimate !== null).map(r => (

@@ -13,9 +13,9 @@ export const LIFT_NAME: Record<Lift, string> = {
 
 /** Pares: b ÷ a esperado. */
 const PAIRS: { a: Lift; b: Lift; expected: number; weakA: string; weakB: string }[] = [
-  { a: 'supino', b: 'remada', expected: 0.9, weakA: 'o peito e o tríceps', weakB: 'as costas' },
-  { a: 'agachamento', b: 'terra', expected: 1.2, weakA: 'o quadríceps', weakB: 'o posterior e as costas' },
-  { a: 'supino', b: 'desenvolvimento', expected: 0.65, weakA: 'o peito', weakB: 'os ombros' }
+  { a: 'supino', b: 'remada', expected: 0.9, weakA: 'ao peito e ao tríceps', weakB: 'às costas' },
+  { a: 'agachamento', b: 'terra', expected: 1.2, weakA: 'ao quadríceps', weakB: 'ao posterior e às costas' },
+  { a: 'supino', b: 'desenvolvimento', expected: 0.65, weakA: 'ao peito', weakB: 'aos ombros' }
 ];
 /** Diferença da proporção esperada a partir da qual vale apontar. */
 const TOLERANCE = 0.15;
@@ -64,8 +64,8 @@ export function liftBalance(workouts: readonly Workout[], today: string): LiftPa
     const text = weaker === null
       ? `Na proporção comum (${LIFT_NAME[p.b].toLowerCase()} perto de ${Math.round(p.expected * 100)}% do ${LIFT_NAME[p.a].toLowerCase()}).`
       : weaker === p.b
-        ? `${LIFT_NAME[p.b]} uns ${gap}% abaixo do comum para o seu ${LIFT_NAME[p.a].toLowerCase()} (${kg(aKg)}): vale dar atenção a ${p.weakB}.`
-        : `${LIFT_NAME[p.a]} uns ${gap}% abaixo do comum para o seu ${LIFT_NAME[p.b].toLowerCase()} (${kg(bKg)}): vale dar atenção a ${p.weakA}.`;
+        ? `${LIFT_NAME[p.b]} uns ${gap}% abaixo do comum para o seu ${LIFT_NAME[p.a].toLowerCase()} (${kg(aKg)}): vale dar atenção ${p.weakB}.`
+        : `${LIFT_NAME[p.a]} uns ${gap}% abaixo do comum para o seu ${LIFT_NAME[p.b].toLowerCase()} (${kg(bKg)}): vale dar atenção ${p.weakA}.`;
     out.push({ a: p.a, b: p.b, aKg, bKg, ratio, expected: p.expected, weaker, gap, text });
   }
   return out;

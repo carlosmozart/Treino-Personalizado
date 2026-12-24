@@ -39,14 +39,14 @@ export function CurveCard({ protocols }: { protocols: Protocol[] }) {
         <div role="radiogroup" aria-label="Substância da curva" className="mt-2 flex flex-wrap gap-1.5">
           {options.map(o => (
             <button key={o.id} type="button" role="radio" aria-checked={o.id === pick.id} onClick={() => { setChosen(o.id); setActive(null); }}
-              className={`h-10 rounded-full px-3 text-sm font-semibold ${o.id === pick.id ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`}>{o.i.name}</button>
+              className={`h-11 rounded-full px-3 text-sm font-semibold ${o.id === pick.id ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`}>{o.i.name}</button>
           ))}
         </div>
       )}
       <div role="radiogroup" aria-label="Doses da curva" className="mt-2 grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1">
         {([['plan', 'Previstas'], ['logged', 'Registradas']] as const).map(([m, label]) => (
           <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => { setMode(m); setActive(null); }}
-            className={`min-h-10 rounded-lg text-sm font-semibold ${mode === m ? 'bg-surface text-ink' : 'text-muted'}`}>{label}</button>
+            className={`min-h-11 rounded-lg text-sm font-semibold ${mode === m ? 'bg-surface text-ink' : 'text-muted'}`}>{label}</button>
         ))}
       </div>
       <p className="mt-2 text-sm text-muted">
@@ -58,7 +58,7 @@ export function CurveCard({ protocols }: { protocols: Protocol[] }) {
         <>
           <p className="mt-2 text-sm text-muted">Fica perto do estável depois de umas {curve.steadyWeeks} {curve.steadyWeeks === 1 ? 'semana' : 'semanas'} (cerca de 5 meias-vidas desde a primeira dose).</p>
           <details className="mt-2">
-            <summary className="min-h-10 cursor-pointer text-sm font-semibold text-primary">Ver por semana</summary>
+            <summary className="min-h-11 cursor-pointer text-sm font-semibold text-primary">Ver por semana</summary>
             <table className="mt-1 w-full text-sm">
               <thead><tr className="text-left text-faint"><th className="font-semibold">Semana</th><th className="text-right font-semibold">Maior</th><th className="text-right font-semibold">Menor</th></tr></thead>
               <tbody>

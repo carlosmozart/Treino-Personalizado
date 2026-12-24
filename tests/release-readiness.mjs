@@ -37,8 +37,10 @@ assert.match(capacitorConfig, /"LocalNotifications"/, 'Ícone de notificações 
 assert.match(pkg, /@capacitor\/local-notifications/, 'Pacote de notificações deve permanecer instalado.');
 assert.match(notifications, /id: REST_NOTIFICATION_ID,[^}]*?extra: \{ type: 'rest-finished' \},[\s\S]{0,120}?isExactNotification: true/, 'O aviso de descanso deve usar alarme exato.');
 for (const type of ['dose-reminder', 'training-reminder']) {
-  assert.match(notifications, new RegExp(`type: '${type}' \\},[\\s\\S]{0,120}?isExactNotification: false`), `${type}: lembretes devem evitar alarmes exatos sem necessidade.`);
+  assert.ok(notifications.includes(`type: '${type}'`), `${type}: falta a categoria.`);
 }
+assert.match(notifications, /extra: \{ type \},[\s\S]{0,120}?isExactNotification: false/, 'Lembretes devem evitar alarmes exatos sem necessidade.');
+assert.equal(notifications.match(/isExactNotification: true/g).length, 1, 'Só o descanso usa alarme exato.');
 assert.match(notifications, /checkExactNotificationSetting/, 'O app precisa verificar a autorização de alarmes exatos.');
 const restChannel = /REST_CHANNEL = '([^']+)'/.exec(notifications)?.[1];
 assert.ok(restChannel && mainActivity.includes(`REST_CHANNEL_ID = "${restChannel}"`), 'O canal do descanso deve ser o mesmo no app e no Android.');

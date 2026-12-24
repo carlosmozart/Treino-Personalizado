@@ -28,6 +28,7 @@ test('desafios do mês, nível de força, recordes por repetição e ritmo do pe
   await page.goto('/');
   // peso: três pesagens em três semanas, descendo
   await page.getByRole('button', { name: 'Perfil', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Sexo' }).selectOption('masculino');
   await weighIn(page, '2026-11-01', /^Peso de 1 .* em kg$/, '82');
   await weighIn(page, '2026-11-08', /^Peso de 8 .* em kg$/, '81,4');
   await weighIn(page, '2026-11-15', /^Peso de 15 .* em kg$/, '80,9');

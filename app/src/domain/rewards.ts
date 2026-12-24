@@ -9,7 +9,7 @@ import {
   applyCheckinXP, bonusXP, freeMealThreshold, fullCheckinXP, isBirthday, isNightCheckin, levelInfo,
   STREAK_BONUS_PCT, streakBonusKey, WATER_BONUS_PCT
 } from './gamification';
-import { waterTargetMl } from './health';
+import { waterGoalMl } from './health';
 import { computeTotalXP, trainingDaysPerWeek, weekStartSetting, type AppData } from './model';
 import { scheduledDay } from './reschedule';
 
@@ -23,7 +23,7 @@ export type RewardEvent =
   | { kind: 'free-meal' }
   | { kind: 'water-goal'; xp: number }
   | { kind: 'birthday'; name: string }
-  | { kind: 'record'; name: string; reps: number; weight: number; records: RecordKind[]; e1rm: number | null }
+  | { kind: 'record'; name: string; reps: number; weight: number; records: RecordKind[]; e1rm: number | null; /** Série por tempo: `reps` são segundos. */ time?: true }
   | { kind: 'achievement'; name: string }
   | { kind: 'challenge'; title: string; goal: string; xp: number };
 
@@ -134,7 +134,7 @@ export function revokeCheckin(draft: AppData, date: DateKey, events: RewardEvent
 }
 
 export function checkWaterGoal(draft: AppData, date: DateKey, events: RewardEvent[]): void {
-  const target = waterTargetMl(draft.profile.weightKg ?? 0, draft.profile.activityLevel);
+  const target = waterGoalMl(draft.profile);
   if (target <= 0 || (draft.water[date] ?? 0) < target || draft.gamification.waterBonus[date] !== undefined) return;
   const xp = bonusXP(fullXPOf(draft), WATER_BONUS_PCT);
   draft.gamification.waterBonus[date] = xp;

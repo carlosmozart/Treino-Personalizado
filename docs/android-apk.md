@@ -1,35 +1,12 @@
 # Gerar o APK Android
 
-## Versão 3.x e migração gradual
-
-**Na 3.43.0, os atalhos de build da raiz ainda copiam o app 2.x.** Até concluir
-[KT02](dev/migracao-kotlin/android.md#kt02--um-build-da-versão-certa), usar estes fluxos em GitHub Actions.
-
-- Para instalar em paralelo, o workflow [APK de teste do app novo](../.github/workflows/android-app-novo-apk.yml)
-  gera um artefato com sufixo `.novo` e dados separados. Não valida atualização sobre a instalação principal.
-- Para o mesmo pacote, escolher **app = novo** em [Android release APK](../.github/workflows/android-release-apk.yml).
-  A opção padrão `atual` seleciona o legado. Em um ensaio, desmarcar **Publicar como Release**.
-  A publicação efetiva continua usando o GitHub e o atualizador do APK.
-- Preservar `com.treinopersonalizado.app`, assinatura compatível e um código de versão crescente.
-  O projeto `android/` já existe. A [transição para a Play Store](dev/migracao-kotlin/android.md#kt21--passagem-do-github-para-a-play-store)
-  tem critérios próprios e ocorre apenas quando esse canal for adotado.
-
 O projeto usa [Capacitor](https://capacitorjs.com/docs), que põe o app compilado de `app/dist`
 dentro de um aplicativo Android. Os dados de treino ficam no aparelho; não há servidor nem conta
 obrigatória.
 
-## Referência histórica da versão 2.x
-
-Os procedimentos a seguir, até a seção de atualização pelo GitHub, descrevem o empacotamento antigo.
-Não os executar para gerar a versão 3.x.
-
-O projeto usa [Capacitor](https://capacitorjs.com/docs), que empacota os mesmos arquivos HTML,
-CSS e JavaScript do PWA dentro de um aplicativo Android. Os dados de treino continuam locais no
-aparelho; não há servidor nem conta obrigatória.
-
 ## Pré-requisitos
 
-- Node.js 22 ou superior.
+- Node.js 24 (o número fica em `.nvmrc`, que o GitHub também usa) e JDK 21.
 - Android Studio instalado com Android SDK e Platform Tools. O Android Studio instala o JDK
   necessário. O Capacitor 8 suporta Android 7 (API 24) ou mais recente.
 
@@ -61,6 +38,18 @@ O arquivo sai em `android/app/build/outputs/apk/release/`, com o nome
 
 Para testar no celular sem mexer no app oficial, rode o workflow **APK de teste** no GitHub: ele gera
 um APK com outro identificador, que instala ao lado do oficial, com dados separados.
+
+## Conferir o pacote
+
+```powershell
+node scripts/check-apk.mjs android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+Abre o APK e compara com `app/dist`: os arquivos têm de ser os mesmos, na versão certa, sem sobra de
+outra versão e sem mapas de código. Confere também o id, a versão e a assinatura. Use `--teste` no APK
+com `.novo` e `--oficial` no de lançamento. Os workflows do GitHub rodam a mesma conferência; no
+lançamento, ela exige também a mesma chave de assinatura da versão já publicada. Num `.aab`, só o
+conteúdo é conferido.
 
 ## Lançar uma versão
 
@@ -120,7 +109,7 @@ que `__APP_VERSION__`, o aplicativo oferece a atualização.
 A versão web não consulta o GitHub em busca de atualizações do APK.
 
 Para publicar uma atualização da 3.x, suba a versão (e a entrada do CHANGELOG) e rode o workflow
-**Android release APK** com **app = novo** e "Publicar como Release" marcado. Ele cria a tag `vX.Y.Z`, anexa o
+**Android release APK** com "Publicar como Release" marcado (vem desmarcado: sem ele, é só um ensaio). Ele cria a tag `vX.Y.Z`, anexa o
 `.apk` e o `.apk.sha256` e usa a seção da versão do CHANGELOG como notas, com a linha `SHA-256:`
 no fim. Se a release já existir, o workflow falha em vez de sobrescrever. Releases marcadas como
 *pre-release* ou rascunho são ignoradas pelo app.

@@ -94,7 +94,7 @@ describe('estagnação', () => {
   it('3 treinos na mesma carga sem mais reps: deload de ~10% no incremento', () => {
     const p = suggest(stuck([10, 9, 8], [10, 8, 8], [10, 9, 8]));
     expect(p).toMatchObject({ kind: 'deload', weight: 35, reps: 10 });
-    expect(p?.reason).toBe('−10%: 3 treinos sem evoluir com 40 kg.');
+    expect(p?.reason).toBe('−5 kg (−12,5%): 3 treinos sem evoluir com 40 kg.');
   });
 
   it('reps crescendo não é estagnação', () => {

@@ -5,10 +5,11 @@
   "description": "Projeto Android (Capacitor) e scripts de lançamento do app que fica em app/.",
   "scripts": {
     "prepare:web": "node scripts/prepare-web.mjs",
-    "test": "node tests/release-readiness.mjs",
+    "test": "node tests/release-readiness.mjs && node --test tests/check-apk.test.mjs tests/backup-limits.test.mjs",
     "verify": "npm run test && npm run verify --prefix app",
     "sync:android": "npm run build --prefix app && npm run prepare:web && npx cap sync android",
     "open:android": "npm run sync:android && npx cap open android",
+    "check:apk": "node scripts/check-apk.mjs",
     "build:apk": "npm run sync:android && cd android && gradlew.bat assembleRelease",
     "build:aab": "npm run sync:android && cd android && gradlew.bat bundleRelease"
   },

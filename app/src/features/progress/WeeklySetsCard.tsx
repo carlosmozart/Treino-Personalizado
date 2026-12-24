@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { updateSettings } from '../../domain/actions';
 import { mostRoom, targetFor, TARGET_GROUPS, weeklySets, withTarget, type GroupWeek } from '../../domain/weekly-sets';
+import { weekStartSetting } from '../../domain/model';
 import { useNow } from '../../hooks/use-now';
 import { useAppStore } from '../../store';
 import { useUiStore } from '../../store/ui-store';
@@ -42,9 +43,9 @@ export function WeeklySetsCard() {
       <div className="flex items-start justify-between gap-2">
         <div>
           <h2 className="font-bold">Séries da semana</h2>
-          <p className="text-sm text-muted">Séries de trabalho por grupo, contra a faixa que costuma fazer crescer.</p>
+          <p className="text-sm text-muted">Séries diretas de cada grupo desde {{ seg: 'segunda', dom: 'domingo', sab: 'sábado' }[weekStartSetting(data.settings)]}. Drop-set e rest-pause contam; grupos que só ajudam, não. A faixa é uma referência que você pode ajustar.</p>
         </div>
-        <button type="button" onClick={() => setEditing(true)} className="h-10 shrink-0 rounded-xl bg-surface-2 px-3 text-sm font-semibold">Faixas</button>
+        <button type="button" onClick={() => setEditing(true)} className="h-11 shrink-0 rounded-xl bg-surface-2 px-3 text-sm font-semibold">Faixas</button>
       </div>
       <ul className="mt-3 space-y-2.5">{weeks.map(g => <Row key={g.group} g={g} />)}</ul>
       <TargetsSheet open={editing} onClose={() => setEditing(false)} />

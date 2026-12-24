@@ -7,7 +7,8 @@ import { UpdateBanner, UpdateOffer } from './features/profile/UpdateOffer';
 import { WhatsNew } from './features/profile/WhatsNew';
 import { useUiStore } from './store/ui-store';
 import { useToday } from './hooks/use-today';
-import { useAppStore } from './store';
+import { useAppStore, useSwitching } from './store';
+import { SwitchingNotice } from './features/recovery/BaseSwitch';
 import { WorkoutScreen } from './features/workout/WorkoutScreen';
 import { ForgottenWatcher } from './features/workout/WorkoutExtras';
 import { RestBar } from './features/workout/RestBar';
@@ -30,6 +31,7 @@ export function App() {
   // redesenha tudo na virada do dia (as telas calculam "hoje" ao desenhar)
   const today = useToday(s => s.today);
   const status = useAppStore(s => s.status);
+  const switching = useSwitching(s => s.on);
   const rpgOn = useAppStore(s => !!s.data?.rpg?.enabled);
 
   return (
@@ -40,7 +42,7 @@ export function App() {
         <div className="absolute inset-x-0 top-full h-[min(0.5rem,env(safe-area-inset-top))] bg-linear-to-b from-page to-transparent" />
       </div>
       <main data-today={today} className="mx-auto max-w-xl px-4">
-        {status === 'ready' && tab in SCREENS ? <Suspense fallback={<div className="pt-6" aria-busy="true" />}>{SCREENS[tab as keyof typeof SCREENS]()}</Suspense> : status === 'error' ? <DataErrorScreen /> : (
+        {status === 'ready' && tab in SCREENS ? <Suspense fallback={<div className="pt-6" aria-busy="true" />}>{SCREENS[tab as keyof typeof SCREENS]()}</Suspense> : status === 'error' ? <DataErrorScreen /> : switching ? <SwitchingNotice /> : (
           <>
             <h1 className="pt-6 text-3xl font-black tracking-tight">{TAB_LABELS[tab]}</h1>
             <p className="mt-6 text-base text-muted" role="status">Carregando seus dados…</p>
@@ -57,7 +59,7 @@ export function App() {
       <UpdateOffer />
       <UpdateBanner />
       <WhatsNew />
-      {status !== 'error' && <TabBar />}
+      {status !== 'error' && !switching && <TabBar />}
       {status === 'ready' && <HelpSheet />}
       {status === 'ready' && <Tour />}
     </div>

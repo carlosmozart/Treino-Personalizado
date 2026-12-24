@@ -46,6 +46,10 @@ valores ficam em `app/src/index.css`; as cores de destaque, em `app/src/ui/theme
 - Quando a escolha é da pessoa (privacidade, por exemplo), os dois botões têm o mesmo destaque.
 - Campos: fundo `surface-2`, rótulo acima, texto de 16 px ou mais. Campos numéricos usam o
   `inputMode` adequado.
+- Barras de baixo (descanso, cronômetro, avisos): posição só por `ui/bottom-bar.ts`. Uma de cada vez:
+  o aviso espera o descanso acabar.
+- Com texto grande, o botão cresce ou desce para outra linha (`min-h-*`, `flex-wrap`); não corte nem
+  aperte o rótulo. Altura fixa só para rótulo de uma palavra.
 - Janelas: `ui/Sheet.tsx`, com título explícito e saída visível. Diga o efeito irreversível antes da
   confirmação.
 
@@ -53,7 +57,18 @@ valores ficam em `app/src/index.css`; as cores de destaque, em `app/src/ui/theme
 
 1. Mostre primeiro a ação de hoje ou o dado que exige decisão.
 2. Depois, a informação que ajuda a executar a ação.
-3. Por último, histórico, detalhes e explicações.
+3. Por último, histórico, detalhes e explicações, recolhidos quando são contas ou ressalvas.
+
+Onde cada coisa fica (KT09):
+
+- **Treino:** título numa linha só dele; pausar, opções e concluir abaixo. Ajustes, um exercício por
+  vez e trocar ficam em "Opções do treino". Ao marcar uma série, a próxima aparece acima do descanso.
+- **Início:** treino em andamento primeiro. Sem plano: modelo, montar plano ou treinar agora. Os dados
+  pessoais só são pedidos depois do primeiro plano ou treino, e são opcionais.
+- **Perfil:** dados, saúde, treino, aparência, backup, modo RPG, temas de época e Sobre. Atalhos e
+  busca no topo.
+- **Progresso:** a evolução do exercício vem primeiro: última vez contra a anterior, recorde e próxima
+  vez. O recorde diz o que é melhor ali: maior carga, menor ajuda, maior tempo ou mais repetições.
 
 Números de treino devem trazer unidade (`kg`, `min`, `ml`, `km`, `XP`). Não mostre precisão falsa:
 use estimativas com `~` e o texto “estimado”. Para saúde, evite diagnóstico e inclua orientação
@@ -63,9 +78,13 @@ para profissional quando houver risco ou limitação.
 
 - Ações que salvam, concluem ou falham mostram feedback breve em toast.
 - Preserve `aria-label` em ícones e botões sem texto.
-- Áreas de toque devem ter pelo menos 44 × 44 px (`h-11`).
+- Áreas de toque devem ter pelo menos 44 × 44 px (`h-11`). Exceção: os sete dias da semana, com 44 px
+  só de altura.
+- Gesto de deslizar ou arrastar sempre tem um botão que faz o mesmo.
+- Cronômetros não anunciam cada segundo ao leitor de tela: só a mudança de fase e o fim.
 - Textos de 12 px ou mais (`text-xs`). A exceção é o calendário do histórico, com sete colunas.
-- As telas precisam funcionar em 360 px de largura e com o texto "Bem maior".
+- As telas precisam funcionar em 320 e 360 px de largura e com o texto "Bem maior", com e sem
+  decoração de época. `app/e2e/usabilidade.spec.ts` confere alvos, cortes e sobreposição.
 - Não dependa de hover; o fluxo principal deve funcionar por toque.
 - Truncamento de nomes precisa oferecer acesso ao conteúdo completo por tooltip, modal ou detalhe.
 
@@ -78,6 +97,8 @@ fotografia, texto dentro de imagens e efeitos realistas que destoem do ícone.
 Para Android, use fonte PNG quadrada de no mínimo 1024 × 1024 e mantenha área de respiro para o
 recorte adaptativo. Para telas internas, prefira ícones simples já usados no app a ilustrações
 decorativas.
+
+As capturas do README saem de `npm run screenshots`, em `app/`, depois de `npm run build`.
 
 ## Checklist para novo conteúdo
 

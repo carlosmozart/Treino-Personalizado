@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { groupOf } from '../../data/exercise-library';
-import {
-  addSet, restAfterMark, resumeSession, setExerciseLock, setExerciseRest, setSetNote, setSetRest, SET_NOTE_MAX, supersetBlock, toggleSupersetWithNext, addWarmupSet, adjustWeights, removeWarmupSet, completeExercise, isExerciseDone, duplicateSet, insertSet, removeExerciseFromSession, removeSet, setNote, setSetEffort, effortLabel, RPE_VALUES, RIR_VALUES, toggleFailure, toggleTechnique, toggleSet, updateCardio, updateSet,
+import { answerPause,
+  addSet, restAfterMark, resumeSession, setExerciseLock, setExerciseRest, setSetNote, setSetRest, supersetBlock, toggleSupersetWithNext, addWarmupSet, removeWarmupSet, completeExercise, isExerciseDone, duplicateSet, insertSet, removeExerciseFromSession, removeSet, setNote, setSetEffort, effortLabel, toggleFailure, toggleTechnique, toggleSet, updateCardio, updateSet,
   type ActiveSession, type SessionExercise, type SessionSet
 } from '../../domain/session';
 import { bestSet, hasCardioLevel, lastSessionBefore, sessionsOf, suspiciousWeight, workSets } from '../../domain/workouts';
@@ -11,11 +11,11 @@ import { LockMark } from '../../ui/LockMark';
 import { isAssisted } from '../../domain/assisted';
 import { NumberField } from '../../ui/NumberField';
 import { ExerciseIllustration, hasIllustration } from '../../ui/ExerciseIllustration';
-import { markBigWeightJump, toggleFavorite, updateSettings } from '../../domain/actions';
+import { toggleFavorite, updateSettings } from '../../domain/actions';
 import { Sheet, SheetAction } from '../../ui/Sheet';
 import { RestSheet, restLabel } from '../../ui/RestSheet';
 import { LoadStepSheet } from '../../ui/LoadStepSheet';
-import { loadStep, stepButtons } from '../../domain/load-step';
+import { loadStep } from '../../domain/load-step';
 import { previousWorkSets, setTrends, TREND_ARROW, trendLabel, type SetTrend } from '../../domain/set-compare';
 import { bestsBefore, recordHint, recordLabel, trophiesFor } from '../../domain/set-records';
 import { swapInPlan } from '../../domain/plan-swap';
@@ -32,10 +32,11 @@ import { ExerciseProgressCard } from '../progress/ExerciseProgressCard';
 import { SwipeRow } from '../../ui/SwipeRow';
 import { useSearchPool } from '../../hooks/use-search-pool';
 import { isBarbell } from '../../domain/plates';
-import { isBodyweight } from '../../domain/progression';
+import { beats, loadText, setText } from '../../domain/load';
+import { progressionWorkouts } from '../../domain/deload';
+import { SetMenu, TECHNIQUE_MARK, TECHNIQUE_NAME } from './SetMenu';
+import { WeightAdjust } from './WeightAdjust';
 import { SwapSheet } from './SwapSheet';
-
-const ADJUSTS = [-5, -0.5, 0.5, 5, 10] as const;
 
 interface Props {
   session: ActiveSession;
@@ -47,25 +48,27 @@ interface Props {
 }
 
 /** Contexto do exercício (N4): última vez e melhor série, pelo histórico do nome. */
-function useExerciseContext(ex: SessionExercise, date: string) {
+function useExerciseContext(ex: SessionExercise, date: string, light: boolean) {
   const workouts = useAppStore(s => s.data?.workouts);
   return useMemo(() => {
-    if (!workouts || ex.mode === 'cardio') return { last: null, best: null };
+    if (!workouts || ex.mode === 'cardio') return { last: null, normal: null, best: null };
     const last = lastSessionBefore(workouts, ex.key, date);
+    // B1: depois de um dia leve, a base é o último treino normal: mostra os dois
+    const eased = !!last && (!!last.workout.light || !!last.workout.deload);
+    const normal = eased && !light ? lastSessionBefore(progressionWorkouts(workouts), ex.key, date, ex.mode) : null;
     let best: { reps: number; weight: number } | null = null;
     for (const { entry } of sessionsOf(workouts, ex.key)) {
+      if (entry.mode !== ex.mode) continue;
       const b = bestSet(entry);
-      if (b && (!best || b.weight > best.weight || (b.weight === best.weight && b.reps > best.reps))) best = b;
+      if (b && (!best || beats(b, best, entry))) best = b;
     }
-    const lastText = last
-      ? {
-          when: relativeDate(last.workout.date, date),
-          date: shortDate(last.workout.date),
-          sets: `${workSets(last.entry).map(s => `${formatNumber(s.weight)}×${s.reps}`).join(', ')}${last.entry.aggregated ? ' (registro antigo)' : ''}`
-        }
-      : null;
-    return { last: lastText, best };
-  }, [workouts, ex.key, ex.mode, date]);
+    const text = (last: NonNullable<ReturnType<typeof lastSessionBefore>>) => ({
+      when: relativeDate(last.workout.date, date),
+      date: shortDate(last.workout.date),
+      sets: `${workSets(last.entry).map(s => (last.entry.mode === 'time' ? setText(last.entry, s) : `${formatNumber(s.weight)}×${s.reps}`)).join(', ')}${last.entry.aggregated ? ' (registro antigo)' : ''}`
+    });
+    return { last: last ? { ...text(last), eased } : null, normal: normal ? text(normal) : null, best };
+  }, [workouts, ex.key, ex.mode, date, light]);
 }
 
 export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Props) {
@@ -90,8 +93,8 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
   const [restSet, setRestSet] = useState<number | null>(null);
   // V1: a mesma série da última vez (só séries de trabalho, na ordem)
   const compare = data?.settings.compareSets ?? true;
-  const prevSets = useMemo(() => (compare && data ? previousWorkSets(data.workouts, ex.key, { date: session.date, id: session.id, startedAt: session.startedAt }) : null),
-    [compare, data, ex.key, session.date, session.id, session.startedAt]);
+  const prevSets = useMemo(() => (compare && data ? previousWorkSets(data.workouts, ex.key, { date: session.date, id: session.id, startedAt: session.startedAt, ...(session.light ? { light: session.light } : {}) }, ex.mode) : null),
+    [compare, data, ex.key, ex.mode, session.date, session.id, session.startedAt, session.light]);
   const assisted = isAssisted(ex.name);
   const trends = setTrends(prevSets, ex.sets, ex.mode, assisted);
   // W8: troféu na série que bate um recorde, e quanto falta na próxima
@@ -182,7 +185,9 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
     const text = patch.repMin !== undefined ? `Salvar a faixa de ${patch.repMin} a ${patch.repMax} repetições no plano?` : `Salvar ${patch.reps} repetições no plano?`;
     setAsk({ text, save: () => savePlan(patch) });
   };
-  const topWeight = Math.max(0, ...ex.sets.filter(x => x.kind === 'work').map(x => x.weight));
+  // KT05: no assistido, a série principal é a de menos ajuda
+  const workWeights = ex.sets.filter(x => x.kind === 'work').map(x => x.weight);
+  const topWeight = !workWeights.length ? 0 : isAssisted(ex.name) ? Math.min(...workWeights) : Math.max(...workWeights);
   const toggleLock = () => {
     const on = !ex.lockWeight;
     update(s => setExerciseLock(s, index, on));
@@ -216,7 +221,7 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
   };
   // R6: "há 3 dias"; tocar mostra a data
   const [showDate, setShowDate] = useState(false);
-  const { last, best } = useExerciseContext(ex, session.date);
+  const { last, normal, best } = useExerciseContext(ex, session.date, !!session.light);
   const group = groupOf(ex.name, data?.settings.customExercises);
   const done = isExerciseDone(ex);
   const unit = ex.mode === 'time' ? 'Seg' : ex.perSide ? 'Reps/lado' : 'Reps';
@@ -251,6 +256,10 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
     if (goTo !== null) {
       if (onGoTo) onGoTo(goTo);
       else document.getElementById(`exercicio-${goTo}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      // KT09: a próxima série não fica atrás da barra do descanso
+      const next = ex.sets.findIndex((x, j) => j !== setIndex && !x.done);
+      if (next >= 0) document.getElementById(`serie-${index}-${next}`)?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
     }
   }
 
@@ -294,9 +303,10 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
           <Icon name="opcoes" className="size-7" />
         </button>
       </header>
-      <div className="mt-2 flex gap-3">
+      <div className="mt-2 flex flex-wrap gap-3">
         {showIllustrations && <ExerciseIllustration name={ex.name} size={data?.settings.illustrationSize ?? 'medium'} />}
-        <div className="min-w-0 flex-1">
+        {/* KT09: sem espaço ao lado da figura, o texto desce em vez de espremer */}
+        <div className="min-w-0 flex-1 basis-44">
           <div className="flex flex-wrap gap-1.5 text-xs font-semibold">
             {group && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-muted">{group}</span>}
             {ex.optional && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-muted">Opcional</span>}
@@ -307,7 +317,7 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
             {/* Y42: segurar cada repetição, com o guia que conta */}
             {ex.repHold && ex.mode === 'reps' && (
               <button type="button" onClick={() => setHoldGuide(true)} aria-label={`Guia: segurar ${ex.repHold} s em cada repetição de ${ex.name}`}
-                className="flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-info"><Icon name="relogio" className="size-3.5" />Segurar {ex.repHold} s · guia</button>
+                className="flex min-h-11 items-center gap-1 rounded-full bg-primary/15 px-3 text-info"><Icon name="relogio" className="size-3.5" />Segurar {ex.repHold} s · guia</button>
             )}
             {/* T11: a carga é a ajuda; menos é mais forte */}
             {assisted && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-muted">Assistido: menos ajuda = mais forte</span>}
@@ -317,24 +327,34 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
                 Superset {index - block.start + 1}/{block.end - block.start + 1} · com {session.exercises.slice(block.start, block.end + 1).filter((_, i) => i + block.start !== index).map(e => e.name).join(', ')}
               </span>
             )}
-            {best && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-muted">Melhor: {formatNumber(best.weight)} kg × {best.reps}</span>}
-            {ex.mode !== 'cardio' && (
-              <button type="button" onClick={() => setRestOpen(true)} aria-label={`Descanso de ${ex.name}: ${restLabel(ex.restSeconds, defaultRest)}. Mudar`}
-                className="flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-muted">
-                <Icon name="relogio" className="size-3.5" />{ex.restSeconds === undefined ? formatClock(defaultRest) : restLabel(ex.restSeconds, defaultRest)}
-              </button>
-            )}
+            {best && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-muted">Melhor: {setText(ex, best)}</span>}
           </div>
-          {last && (
-            <button type="button" onClick={() => setShowDate(v => !v)} title={last.date} aria-label={`Última vez em ${last.date}: ${last.sets}`}
-              className="mt-1.5 block text-left text-sm text-muted">
-              Última vez, {showDate ? `em ${last.date}` : last.when}: {last.sets}
+          {ex.mode !== 'cardio' && (
+            <button type="button" onClick={() => setRestOpen(true)} aria-label={`Descanso de ${ex.name}: ${restLabel(ex.restSeconds, defaultRest)}. Mudar`}
+              className="mt-2 flex h-11 items-center gap-1.5 rounded-xl bg-surface-2 px-3 text-sm font-semibold text-muted">
+              <Icon name="relogio" className="size-4" />{ex.restSeconds === undefined ? formatClock(defaultRest) : restLabel(ex.restSeconds, defaultRest)}
             </button>
           )}
+          {last && (
+            <button type="button" onClick={() => setShowDate(v => !v)} title={last.date} aria-label={`Última vez em ${last.date}: ${last.sets}`}
+              className="block min-h-11 py-1 text-left text-sm text-muted">
+              Última vez{last.eased ? ' (mais leve)' : ''}, {showDate ? `em ${last.date}` : last.when}: {last.sets}
+            </button>
+          )}
+          {normal && <p className="mt-1 text-sm text-muted">Último treino normal, {showDate ? `em ${normal.date}` : normal.when}: {normal.sets}</p>}
           {ex.progression && (
             <p className={`mt-1 text-sm font-semibold ${ex.progression.kind === 'up' ? 'text-success' : ex.progression.kind === 'deload' ? 'text-warning' : 'text-muted'}`}>
               {ex.progression.reason}
             </p>
+          )}
+          {/* B5: a volta depois de uma pausa: a pessoa escolhe a carga antes da primeira série */}
+          {ex.progression?.pause && ex.progression.weight > 0 && !ex.sets.some(x => x.done) && (
+            <div role="group" aria-label={`Carga para voltar em ${ex.name}`} className="mt-2 flex flex-wrap gap-2">
+              {([['Manter', ex.progression.weight], ['Mais leve:', ex.progression.pause.down], ['Subir para', ex.progression.pause.up]] as const).map(([label, kg]) => kg !== undefined && (
+                <button key={label} type="button" onClick={() => update(s => answerPause(s, index, kg))}
+                  className="h-11 rounded-xl bg-surface-2 px-3 text-sm font-semibold">{label} {loadText(ex.name, kg)}</button>
+              ))}
+            </div>
           )}
           {/* Y34: a série do plano até a falha: as repetições são as que saírem */}
           {ex.sets.some(x => x.amrap && !x.done) && (
@@ -367,17 +387,18 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
       ) : (
         <div className="mt-3">
           {/* N1: cabeçalho de colunas, carga antes das repetições */}
-          <div className="grid grid-cols-[2rem_1fr_1fr_2.75rem] gap-2 px-0.5 text-xs font-semibold text-faint">
-            <span>Série</span><span className="text-center">{assisted ? 'Ajuda (kg)' : 'Carga (kg)'}</span><span className="text-center">{unit}</span><span className="sr-only">Feita</span>
+          <div className="grid grid-cols-[2.75rem_1fr_1fr_2.75rem] gap-1.5 text-xs font-semibold text-faint">
+            <span className="text-center">Série</span><span className="text-center">{assisted ? 'Ajuda (kg)' : 'Carga (kg)'}</span><span className="text-center">{unit}</span><span className="sr-only">Feita</span>
           </div>
           <ol className="mt-1 space-y-2">
             {ex.sets.map((set, i) => {
               const trend = set.done ? trends[i] : null;
               const prev = trend ? prevSets?.[ex.sets.slice(0, i).filter(s => s.kind === 'work').length] : undefined;
               return (
-                <SwipeRow key={i} enabled={swipe} onCopy={() => changeSets(s => duplicateSet(s, index, i), set.kind === 'warmup' ? 'aquecimento' : 'series')}
+                <SwipeRow key={i} id={`serie-${index}-${i}`} enabled={swipe} onCopy={() => changeSets(s => duplicateSet(s, index, i), set.kind === 'warmup' ? 'aquecimento' : 'series')}
                   {...(ex.sets.length > 1 ? { onDelete: () => removeWithUndo(i) } : {})}
-                  className={`grid grid-cols-[2rem_1fr_1fr_2.75rem] items-center gap-x-2 gap-y-0.5 rounded-xl ${set.done ? 'bg-success/10' : ''}`}>
+                  outerClassName="scroll-mb-52 scroll-mt-48 rounded-xl"
+                  className={`grid grid-cols-[2.75rem_1fr_1fr_2.75rem] items-center gap-x-1.5 gap-y-0.5 rounded-xl ${set.done ? 'bg-success/10' : ''}`}>
                   {/* V2: o número abre o menu da série (até a falha e nota); V1: a seta contra a última vez */}
                   <div className="relative">
                     <button type="button" onClick={() => setMenuSet(i)} title={set.kind === 'warmup' ? 'Aquecimento' : undefined}
@@ -395,7 +416,7 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
                       </span>
                     </button>
                     {trend && prev && (
-                      <span role="img" aria-label={`Série ${i + 1}: ${trendLabel(trend, prev, ex.mode)}`}
+                      <span role="img" aria-label={`Série ${i + 1}: ${trendLabel(trend, prev, ex.mode, assisted)}`}
                         className={`pointer-events-none absolute -right-1.5 -top-0.5 text-sm font-black leading-none ${TREND_TONE[trend]}`}>{TREND_ARROW[trend]}</span>
                     )}
                     {showTrophies && !!trophies.kinds[i]?.length && (
@@ -408,7 +429,7 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
                   <DoneButton done={set.done} label={`Série ${i + 1} feita`} onClick={() => toggle(i)} />
                   {set.note && (
                     <button type="button" onClick={() => setMenuSet(i)} aria-label={`Nota da série ${i + 1}: ${set.note}. Mudar`}
-                      className="col-span-4 -mt-1 truncate px-1 pb-1 text-left text-sm italic text-muted">✎ {set.note}</button>
+                      className="col-span-4 -mt-1 min-h-11 truncate px-1 text-left text-sm italic text-muted">✎ {set.note}</button>
                   )}
                 </SwipeRow>
               );
@@ -417,15 +438,15 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
           {removed && (
             <div role="status" className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-surface-2 px-3 py-1 text-sm">
               <span>Série apagada.</span>
-              <button type="button" onClick={undoRemove} className="h-10 px-2 font-bold text-info">Desfazer</button>
+              <button type="button" onClick={undoRemove} className="h-11 px-2 font-bold text-info">Desfazer</button>
             </div>
           )}
           {ask && (
             <div role="group" aria-label="Salvar no plano" className="mt-2 rounded-xl border border-primary/50 bg-primary/5 p-3 text-sm">
               <p className="font-semibold">{ask.text}</p>
               <div className="mt-2 flex gap-2">
-                <button type="button" onClick={() => { ask.save(); setAsk(null); }} className="h-10 flex-1 rounded-lg bg-primary font-bold text-white">Salvar no plano</button>
-                <button type="button" onClick={() => setAsk(null)} className="h-10 flex-1 rounded-lg bg-surface-2 font-semibold">Só hoje</button>
+                <button type="button" onClick={() => { ask.save(); setAsk(null); }} className="h-11 flex-1 rounded-lg bg-primary font-bold text-white">Salvar no plano</button>
+                <button type="button" onClick={() => setAsk(null)} className="h-11 flex-1 rounded-lg bg-surface-2 font-semibold">Só hoje</button>
               </div>
             </div>
           )}
@@ -443,30 +464,11 @@ export function ExerciseCard({ session, index, alwaysOpen = false, onGoTo }: Pro
           })()}
           {ex.perSide && !!ex.sideRestSeconds && ex.sets.some(set => !set.done) && (
             <button type="button" onClick={() => useRestStore.getState().start(ex.sideRestSeconds!)}
-              className="mt-2 h-10 w-full rounded-lg bg-surface-2 text-sm font-semibold text-muted">
+              className="mt-2 h-11 w-full rounded-lg bg-surface-2 text-sm font-semibold text-muted">
               Trocar de lado · descanso de {formatClock(ex.sideRestSeconds)}
             </button>
           )}
-          {/* T5: peso do corpo sem carga não tem o que ajustar */}
-          {(data?.settings.weightButtons ?? true) && ex.sets.some(set => !set.done) && !(isBodyweight(ex.name) && ex.sets.every(set => set.weight === 0)) && (
-            <div className="mt-2 flex items-center gap-1" role="group" aria-label={`Ajustar a carga das séries não feitas de ${ex.name}`}>
-              <span className="mr-1 flex items-center gap-1 text-xs font-semibold text-faint">{assisted ? 'Ajuda' : 'Carga'}{ex.lockWeight && <LockMark />}</span>
-              {/* T23: com a pilha da máquina, um pino para baixo ou para cima */}
-              {ex.stack?.length ? ([-1, 1] as const).map(d => (
-                <button key={d} type="button" onClick={() => update(s => adjustWeights(s, index, d))}
-                  aria-label={ex.owned === 'halteres' ? (d > 0 ? 'O próximo halter' : 'O halter anterior') : d > 0 ? 'Um pino a mais' : 'Um pino a menos'}
-                  className="h-10 flex-1 rounded-lg bg-surface-2 text-sm font-bold text-muted active:bg-line">
-                  {/* Y48: com os halteres da pessoa, de halter em halter */}
-                  {ex.owned === 'halteres' ? (d > 0 ? 'Halter mais pesado' : 'Halter mais leve') : d > 0 ? '+1 pino' : '−1 pino'}
-                </button>
-              )) : (step ? stepButtons(step) : ADJUSTS).map(d => (
-                <button key={d} type="button" onClick={() => { update(s => adjustWeights(s, index, d)); if (d >= 10) run(markBigWeightJump); }}
-                  className="h-10 flex-1 rounded-lg bg-surface-2 text-sm font-bold text-muted active:bg-line">
-                  {d > 0 ? '+' : '−'}{formatNumber(Math.abs(d))}
-                </button>
-              ))}
-            </div>
-          )}
+          {(data?.settings.weightButtons ?? true) && <WeightAdjust ex={ex} index={index} step={step} />}
         </div>
       )}
 
@@ -647,15 +649,6 @@ function LastSessions({ exerciseKey, date }: { exerciseKey: string; date: string
   );
 }
 
-const TREND_TONE: Record<SetTrend, string> = { up: 'text-success', same: 'text-faint', down: 'text-warning' };
-
-/**
- * V2: menu da série, aberto pelo número: até a falha (S5, só nas de trabalho) e uma nota curta, com a
- * mesma série da última vez para lembrar.
- */
-/** M49: marca da série e o nome. */
-const TECHNIQUE_MARK: Record<SetTechnique, string> = { drop: 'D', restpause: 'RP' };
-
 /** Y34/Y41: o aviso das séries do plano até a falha (só a última, ou mais de uma). */
 function failureNotice(sets: readonly SessionSet[]): string {
   const plain = sets.filter(x => x.kind === 'work' && !x.technique);
@@ -664,78 +657,8 @@ function failureNotice(sets: readonly SessionSet[]): string {
   if (marked.length === plain.length) return 'Todas as séries até a falha: anote quantas repetições saíram em cada uma.';
   return `As séries marcadas com F (${marked.length}) vão até a falha: anote quantas repetições saíram.`;
 }
-const TECHNIQUE_NAME: Record<SetTechnique, string> = { drop: 'drop-set', restpause: 'rest-pause' };
-const TECHNIQUE_HINT: Record<SetTechnique, string> = { drop: 'carga menor logo depois da anterior, sem descanso', restpause: 'a mesma carga depois de 15 s' };
 
-function SetMenu({ open, exName, index, set, prev, unit, restText, onClose, onFailure, onNote, onRest, canTechnique, onTechnique, effortScale, onEffort }: {
-  open: boolean; exName: string; index: number; set: SessionSet | undefined; prev: { reps: number; weight: number } | undefined; unit: string;
-  /** T17: o descanso depois desta série, para o botão (null = sem descanso aqui, como no cardio). */
-  restText: string | null;
-  onClose: () => void; onFailure: () => void; onNote: (note: string) => void; onRest: () => void;
-  /** M49: drop-set e rest-pause só depois de uma série de trabalho. */
-  canTechnique: boolean; onTechnique: (t: SetTechnique) => void;
-  /** M22: escala do esforço (ausente = não anotar). */
-  effortScale: 'rir' | 'rpe' | undefined; onEffort: (rpe: number | null) => void;
-}) {
-  const [note, setNote] = useState('');
-  useEffect(() => { if (open) setNote(set?.note ?? ''); }, [open, set?.note]);
-  if (!set) return null;
-  const work = set.kind === 'work';
-  return (
-    <Sheet title={`${exName} · série ${index + 1}${work ? '' : ' (aquecimento)'}`} open={open} onClose={onClose}>
-      <div className="space-y-3 px-1 pb-3">
-        {prev && <p className="text-sm text-muted">Última vez: {formatNumber(prev.weight)} kg × {prev.reps} {unit === 'Seg' ? 's' : 'reps'}</p>}
-        {work && (
-          <button type="button" onClick={() => { onFailure(); onClose(); }} aria-pressed={!!set.failure}
-            className={`flex h-12 w-full items-center gap-3 rounded-xl px-3 text-left font-semibold ${set.failure ? 'bg-danger/15 text-danger' : 'bg-surface-2'}`}>
-            <span className="flex size-7 items-center justify-center rounded-md bg-danger/15 text-sm font-black text-danger">F</span>
-            {set.failure ? 'Desmarcar "até a falha"' : 'Marcar como até a falha'}
-          </button>
-        )}
-        {work && effortScale && (
-          <div>
-            <p className="text-sm font-semibold text-muted">{effortScale === 'rir' ? 'Repetições na reserva (RIR): quantas ainda daria' : 'Esforço (RPE): 10 = não daria mais nenhuma'}</p>
-            <div role="group" aria-label={`Esforço da série ${index + 1}`} className="mt-1 flex flex-wrap gap-1.5">
-              {(effortScale === 'rir' ? RIR_VALUES.map(r => 10 - Math.min(r, 4)) : RPE_VALUES).map(rpe => (
-                <button key={rpe} type="button" aria-pressed={set.rpe === rpe} onClick={() => onEffort(set.rpe === rpe ? null : rpe)}
-                  className={`h-11 min-w-11 rounded-xl px-2 font-bold tabular-nums ${set.rpe === rpe ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`}>
-                  {effortScale === 'rir' ? effortLabel(rpe, 'rir').replace('RIR ', '') : String(rpe).replace('.', ',')}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-        {work && canTechnique && (['drop', 'restpause'] as const).map(t => (
-          <button key={t} type="button" onClick={() => { onTechnique(t); onClose(); }} aria-pressed={set.technique === t}
-            className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left font-semibold ${set.technique === t ? 'bg-primary/15 text-info' : 'bg-surface-2'}`}>
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary/15 text-xs font-black text-info">{TECHNIQUE_MARK[t]}</span>
-            <span className="min-w-0 flex-1">{set.technique === t ? `Desmarcar ${TECHNIQUE_NAME[t]}` : `Marcar como ${TECHNIQUE_NAME[t]}`}
-              <span className="block text-sm font-normal text-muted">{TECHNIQUE_HINT[t]}; fora dos recordes e da progressão</span></span>
-          </button>
-        ))}
-        {restText !== null && (
-          <button type="button" onClick={() => { onClose(); onRest(); }}
-            className="flex min-h-12 w-full items-center gap-3 rounded-xl bg-surface-2 px-3 text-left font-semibold">
-            <Icon name="relogio" className="size-6 text-muted" />
-            <span className="min-w-0 flex-1">Descanso depois desta série<span className="block text-sm font-normal text-muted">{set.rest !== undefined ? `${restText}, só neste treino` : restText}</span></span>
-          </button>
-        )}
-        <label className="block text-sm font-semibold text-muted">Nota da série
-          <input value={note} maxLength={SET_NOTE_MAX} onChange={e => setNote(e.target.value)} placeholder="Ex.: pegada escorregou, senti o ombro"
-            className="mt-1 h-12 w-full rounded-xl border border-line bg-surface-2 px-3 text-base text-ink" />
-        </label>
-        <div className="flex gap-2">
-          {set.note && (
-            <button type="button" onClick={() => { onNote(''); onClose(); }} className="h-12 flex-1 rounded-xl bg-surface-2 font-semibold">Apagar nota</button>
-          )}
-          <button type="button" disabled={note.trim() === (set.note ?? '')} onClick={() => { onNote(note); onClose(); }}
-            className="h-12 flex-1 rounded-xl bg-primary font-bold text-white disabled:opacity-50">Salvar nota</button>
-        </div>
-      </div>
-    </Sheet>
-  );
-}
+const TREND_TONE: Record<SetTrend, string> = { up: 'text-success', same: 'text-faint', down: 'text-warning' };
 
 /** V12: busca no YouTube pelo nome do exercício + "execução". */
 export const youtubeSearch = (name: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(`${name} execução`)}`;
-

@@ -23,7 +23,7 @@ export function useRpgView(): RpgView | null {
   return useMemo(() => (data ? rpgView(data, new Date()) : null), [data, today]);
 }
 
-/** Topo do Perfil: convite (desligado) ou o personagem (ligado). */
+/** No Perfil, depois dos ajustes: convite (desligado) ou o personagem (ligado). */
 export function RpgCard() {
   const data = useAppStore(s => s.data);
   const run = useAppStore(s => s.run);

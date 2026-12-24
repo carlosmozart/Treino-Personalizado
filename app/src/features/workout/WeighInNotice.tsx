@@ -34,7 +34,7 @@ export function WeighInNotice({ session }: { session: ActiveSession }) {
       <RecentWeighIns weighIns={data.profile.weighIns} day={session.date} />
       {asking && jump && <WeighInJumpNotice jump={jump} kg={kg} onConfirm={commit} />}
       <button type="button" onClick={() => run((d, now) => updateSettings(d, { weighBeforeWorkout: false }, now))}
-        className="mt-1 h-9 text-xs font-semibold text-faint">Não perguntar mais</button>
+        className="mt-1 h-11 text-xs font-semibold text-faint">Não perguntar mais</button>
     </section>
   );
 }

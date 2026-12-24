@@ -34,7 +34,7 @@ export function StockCard({ protocols, today }: { protocols: Protocol[]; today: 
               <StockLine view={view} />
             </div>
             <button type="button" onClick={() => setOpen({ p, item })} aria-label={`${view ? (isBox(item) ? 'Caixa nova' : 'Frasco novo') : isBox(item) ? 'Informar a caixa' : 'Informar o frasco'} de ${item.name}`}
-              className="h-10 shrink-0 rounded-xl bg-surface-2 px-3 text-sm font-semibold">{view ? (isBox(item) ? 'Caixa nova' : 'Frasco novo') : 'Informar'}</button>
+              className="h-11 shrink-0 rounded-xl bg-surface-2 px-3 text-sm font-semibold">{view ? (isBox(item) ? 'Caixa nova' : 'Frasco novo') : 'Informar'}</button>
           </li>
         ))}
       </ul>

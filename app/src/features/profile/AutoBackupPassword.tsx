@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { createBackupKey } from '../../domain/backup-crypto';
 import { autoBackupContent, autoBackupName } from '../../platform/auto-backup';
 import { autoSaveBackupFile } from '../../platform/backup-file';
+import { autoBackupFailed, autoBackupSaved, updateCopyPlace, useAutoBackupStatus } from '../../platform/auto-backup-status';
 import { useErrorLog } from '../../platform/error-log';
 import { repo, useAppStore } from '../../store';
 import { INPUT } from './profile-ui';
@@ -11,6 +12,7 @@ import { INPUT } from './profile-ui';
  * nos dados nem nos backups, e quem esquecer a senha não abre as cópias.
  */
 export function AutoBackupPassword() {
+  const place = useAutoBackupStatus(s => s.place);
   const [on, setOn] = useState<boolean | null>(null);
   const [editing, setEditing] = useState(false);
   const [password, setPassword] = useState('');
@@ -33,17 +35,22 @@ export function AutoBackupPassword() {
       const key = newPassword === null ? null : await createBackupKey(newPassword);
       await repo.saveAutoBackupKey(key);
       setOn(!!key);
+      await updateCopyPlace(!!key);
       setEditing(false);
       setPassword('');
       setRepeat('');
-      if (!key) { setMessage('As próximas cópias saem sem senha.'); return; }
+      if (!key) { setMessage('As próximas cópias saem sem senha e ficam só dentro do app.'); return; }
       // a de hoje é trocada já; as de outros dias ficam como estavam
       const { data } = useAppStore.getState();
       const now = new Date();
       try {
-        if (data) await autoSaveBackupFile(autoBackupName(now), await autoBackupContent(data, __APP_VERSION__, now, key));
-        setMessage('Senha ativada, e a cópia de hoje já saiu com ela. As cópias de outros dias continuam sem senha na pasta: apague as que não quiser deixar ali.');
+        if (data) {
+          await autoSaveBackupFile(autoBackupName(now), await autoBackupContent(data, __APP_VERSION__, now, key), !!key);
+          autoBackupSaved(now);
+        }
+        setMessage('Senha ativada, e a cópia de hoje já saiu com ela. Cópias antigas sem senha podem continuar em Downloads/TreinoPersonalizado: apague as que não quiser deixar ali.');
       } catch (e) {
+        autoBackupFailed(e);
         useErrorLog.getState().report(e, 'Backup automático');
         setMessage('Senha ativada, mas a cópia de agora não pôde ser gravada. A próxima sai com senha.');
       }
@@ -60,8 +67,8 @@ export function AutoBackupPassword() {
     <div role="group" aria-label="Senha no backup automático" data-ajuste="Senha no backup automático" className="space-y-2 rounded-xl bg-surface-2 p-3">
       <p className="text-sm font-semibold">{on ? 'A cópia automática tem senha' : 'A cópia automática está sem senha'}</p>
       <p className="text-sm text-muted">
-        {on ? 'Para restaurar, o app pede a senha. Se você esquecer, essas cópias não abrem.'
-          : 'Quem mexer nos seus arquivos consegue ler tudo, inclusive saúde e Protocolo.'}
+        {on ? `${place === 'downloads' ? 'Ela vai para Downloads/TreinoPersonalizado e continua lá se o app for desinstalado. ' : 'Neste Android, ela fica só dentro do app. '}Para restaurar, o app pede a senha. Se você esquecer, essas cópias não abrem.`
+          : 'Por isso ela fica só dentro do app, e some se ele for desinstalado. Com uma senha, ela vai para Downloads e sobrevive.'}
       </p>
       {editing ? (
         <form className="space-y-2" onSubmit={e => { e.preventDefault(); if (!problem) void apply(password); }}>

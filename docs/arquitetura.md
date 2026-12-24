@@ -5,8 +5,7 @@
 Desde a 3.0 o app ativo está em [app/](../app/), com React, TypeScript, Zustand e Capacitor.
 O Android já usa Kotlin no Health Connect. O [plano de migração](dev/migracao-kotlin/README.md)
 define a ordem de entrada de Room, domínio Kotlin e Compose, com testes e recuperação por etapa.
-As instruções de build da raiz abaixo descrevem a versão 2.x. Para a 3.x, consultar o
-[guia Android](android-apk.md) antes de preparar qualquer pacote.
+O [guia Android](android-apk.md) explica como preparar e conferir o pacote.
 
 O app roda inteiro no aparelho: não há servidor nem coleta automática de dados. O Android é a versão
 principal; a versão web sai do mesmo código e recebe o que vier de graça.
@@ -21,8 +20,11 @@ O projeto é uma aplicação web local, empacotada no Android com Capacitor. Nã
 |---|---|
 | `app/` | O app: React 19, TypeScript, Tailwind 4 e Zustand, com dependências e lockfile próprios |
 | `android/` | O projeto Android (Capacitor) e as partes nativas, em Kotlin e Java |
-| `scripts/` | Lançamento (`release.mjs`), conferência de versão e a cópia do app para o Android |
+| `android/core/domain/` | Regras e contratos em Kotlin puro, sem Android nem Capacitor (KT10) |
+| `android/core/data/` | O banco Room, com o esquema de cada versão em `schemas/` (KT11), e a cópia de ensaio (KT12). Não é a base do app ainda |
+| `scripts/` | Lançamento (`release.mjs`), conferência de versão, a cópia do app para o Android e a conferência do APK pronto (`check-apk.mjs`) |
 | `tests/release-readiness.mjs` | Contratos do lançamento: projeto Android, notificações e versões |
+| `tests/check-apk.test.mjs` | Testes da conferência do APK |
 | `site/convite/` | A página de divulgação, publicada junto com a versão web |
 | `docs/` | Esta documentação; `docs/dev/` tem o modelo de dados e as regras de treino |
 
@@ -31,10 +33,11 @@ Dentro de `app/src`:
 - `domain/`: as regras (progressão, estatísticas, backup, sincronização), puras e tipadas, sem React
   nem DOM. É a parte com mais testes.
 - `data/`: conteúdo fixo, como a biblioteca de exercícios, os modelos de plano e as novidades.
-- `storage/`: gravação no IndexedDB.
+- `storage/`: gravação no IndexedDB. `records.ts` e `room-repository.ts` são o caminho para o Room, ainda sem uso no app; `rehearsal.ts` ensaia a cópia no APK de teste.
 - `store/`: o estado do app, com Zustand. As ações passam por `run`, que aplica uma regra e grava.
 - `platform/`: o que depende do aparelho (arquivos, notificações, relógio, atualização). É a única
-  camada que conversa com os plugins nativos.
+  camada que conversa com os plugins nativos. `native-core.ts` pergunta ao Android onde está a base
+  antes de abrir os dados.
 - `features/`: as telas, uma pasta por assunto. `ui/`: componentes usados em várias telas.
 
 ## Comandos
@@ -45,6 +48,12 @@ npm --prefix app run dev        # http://localhost:5173
 npm run verify                  # contratos do lançamento, tipos, build e testes de unidade
 npm --prefix app run lint
 npm --prefix app run test:e2e   # testes de tela sobre o build de produção
+```
+
+Os testes do Android rodam no computador, sem celular, dentro de `android/`:
+
+```powershell
+.\gradlew.bat :core:domain:test :core:data:testDebugUnitTest :app:testDebugUnitTest
 ```
 
 Para o Android, ver [android-apk.md](android-apk.md). O CI (`.github/workflows/ci.yml`) roda tudo
@@ -59,8 +68,8 @@ isso a cada envio e compila o APK com o app de verdade dentro.
   recuperação em vez de um app vazio.
 - Cada registro leva o carimbo da última mudança (`domain/sync.ts`), usado para juntar um backup aos
   dados atuais.
-- Saídas possíveis dos dados: o backup manual, o backup automático em Downloads (com senha, se a
-  pessoa quiser), a planilha CSV, os treinos gravados no Health Connect e a cópia do Android na conta
+- Saídas possíveis dos dados: o backup manual, o backup automático em Downloads (só com
+  senha; sem ela, a cópia fica dentro do app), a planilha CSV, os treinos gravados no Health Connect e a cópia do Android na conta
   Google. Esta última só acontece com o sim da pessoa (`SystemBackupAgent`).
 - A única chamada de rede do app é a busca por atualização, e só no APK.
 

@@ -86,6 +86,8 @@ export interface Workout {
   autoFinished?: true;
   /** Relógio: batimentos do treino, lidos do Health Connect pelo horário. */
   heart?: WorkoutHeart;
+  /** KT10: a pessoa disse que os batimentos achados não eram deste treino: não buscar de novo. */
+  heartOff?: true;
 }
 
 /** W2: como o treino ficou mais leve: carga 10% menor ou uma série a menos por exercício. */
@@ -134,6 +136,11 @@ export interface PlanExercise {
   lockWeight?: true | undefined;
   /** Y12: as últimas `sets` séries de trabalho são drop-set ou rest-pause (contam em `sets`). */
   finisher?: { technique: SetTechnique; sets: number } | undefined;
+  /**
+   * KT04: o exercício segue o 5/3/1, com ou sem a TM. Um plano recebido sem cargas traz só isto, e as
+   * séries do ciclo esperam a pessoa dizer a TM dela. Planos antigos têm só `tm`: use `uses531`.
+   */
+  wendler?: true | undefined;
   /** Y36: 5/3/1: carga máxima de treino (TM, kg); o treino abre com as séries da semana do ciclo. */
   tm?: number | undefined;
   /** Y36: desde quando a TM vale (o ciclo conta os treinos a partir daqui). */
@@ -194,6 +201,8 @@ export interface PlanRotation {
   perWeek: number;
   /** "Recomeçar do A": treinos antes deste instante não contam para achar o próximo. */
   restartAt?: string;
+  /** KT07: lugar da volta de onde ela segue depois de `restartAt` (a pessoa corrigiu o próximo treino). */
+  startIndex?: number;
 }
 
 export type MeasureKey = 'cintura' | 'quadril' | 'peito' | 'braco' | 'coxa' | 'panturrilha' | 'gordura';
@@ -344,6 +353,8 @@ export interface UserProfile {
   targetWeightKg: number | null;
   bodyFatPercent: number | null;
   weightGoal?: WeightGoal;
+  /** KT08: meta de água escolhida pela pessoa, em ml. Ausente = a sugerida pelo peso. */
+  waterGoalMl?: number | undefined;
   weighIns: WeighIn[];
 }
 

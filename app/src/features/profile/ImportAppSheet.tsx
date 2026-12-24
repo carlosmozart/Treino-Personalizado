@@ -66,7 +66,7 @@ function ImportAppSheet({ onClose }: { onClose: () => void }) {
                 <div role="radiogroup" aria-label="Unidade das cargas" className="mt-1 grid grid-cols-2 gap-1 rounded-xl bg-surface p-1">
                   {(['kg', 'lb'] as const).map(u => (
                     <button key={u} type="button" role="radio" aria-checked={unit === u} onClick={() => setUnit(u)}
-                      className={`min-h-10 rounded-lg text-sm font-semibold ${unit === u ? 'bg-primary text-white' : 'text-muted'}`}>{u === 'kg' ? 'Quilos (kg)' : 'Libras (lb), converter'}</button>
+                      className={`min-h-11 rounded-lg text-sm font-semibold ${unit === u ? 'bg-primary text-white' : 'text-muted'}`}>{u === 'kg' ? 'Quilos (kg)' : 'Libras (lb), converter'}</button>
                   ))}
                 </div>
               </div>

@@ -6,6 +6,8 @@
 import type { PlanExercise } from './model';
 import type { SessionSet } from './session-types';
 import type { WarmupConfig } from './warmup';
+import { isAssisted } from './assisted';
+import { easier } from './load';
 import { snapStack } from './stack';
 
 export type Backoff = NonNullable<PlanExercise['backoff']>;
@@ -20,10 +22,15 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /**
  * Y40: a carga do back-off: `percent` da principal, no peso mais perto que dá para montar (barra +
- * pares de anilhas, pino da pilha ou o passo do halter), nunca acima da principal.
+ * pares de anilhas, pino da pilha ou o passo do halter), nunca acima da principal. No assistido, os
+ * mesmos pontos a mais de ajuda (75% da principal = 25% a mais), nunca abaixo dela.
  */
-export function backoffWeight(top: number, percent: number, config: Pick<WarmupConfig, 'bar' | 'step'>, stack?: readonly number[]): number {
+export function backoffWeight(top: number, percent: number, config: Pick<WarmupConfig, 'bar' | 'step'>, stack?: readonly number[], name = ''): number {
   if (!(top > 0)) return top;
+  if (isAssisted(name)) {
+    const help = easier(name, top, 1 - percent / 100);
+    return Math.max(top, stack?.length ? snapStack(help, stack, 'near') : round2(Math.round(help / config.step) * config.step));
+  }
   const target = (top * percent) / 100;
   if (stack?.length) return Math.min(top, snapStack(target, stack, 'near'));
   const { bar, step } = config;
@@ -37,12 +44,12 @@ export function backoffWeight(top: number, percent: number, config: Pick<WarmupC
  * Y40: a primeira série de trabalho fica como está (a principal); as outras normais (sem drop-set ou
  * rest-pause) viram back-off: a carga na porcentagem e as repetições do back-off (ou as mesmas).
  */
-export function applyBackoff(sets: SessionSet[], backoff: Backoff | undefined, config: Pick<WarmupConfig, 'bar' | 'step'>, stack?: readonly number[]): SessionSet[] {
+export function applyBackoff(sets: SessionSet[], backoff: Backoff | undefined, config: Pick<WarmupConfig, 'bar' | 'step'>, stack?: readonly number[], name = ''): SessionSet[] {
   if (!backoff) return sets;
   const first = sets.findIndex(s => s.kind === 'work');
   if (first < 0) return sets;
   const top = sets[first]!;
-  const weight = backoffWeight(top.weight, backoff.percent, config, stack);
+  const weight = backoffWeight(top.weight, backoff.percent, config, stack, name);
   return sets.map((s, i) => (i > first && s.kind === 'work' && !s.technique
     ? { ...s, weight, reps: backoff.reps ?? s.reps, backoff: true as const }
     : s));

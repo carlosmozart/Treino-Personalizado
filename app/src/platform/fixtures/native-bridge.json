@@ -1,0 +1,19 @@
+{
+  "contract": 1,
+  "bases": ["indexeddb", "room"],
+  "migrations": ["none", "running", "done", "failed"],
+  "features": ["rest-timer", "downloads", "health-connect", "app-update"],
+  "errorCodes": ["UNSUPPORTED_VERSION", "BAD_INPUT", "PERMISSION_DENIED", "UNAVAILABLE", "CONFLICT", "NO_SPACE", "CANCELLED", "INTERNAL", "DRAFT_CONFLICT"],
+  "exerciseNames": {
+    "Supino  Reto (Máquina)": { "key": "supino reto (maquina)", "assisted": false },
+    " Elevação Pélvica ": { "key": "elevacao pelvica", "assisted": false },
+    "Barra Fixa\u00a0Assistida": { "key": "barra fixa assistida", "assisted": true },
+    "PARALELA NO GRAVITRON": { "key": "paralela no gravitron", "assisted": true },
+    "Tríceps\tFrancês": { "key": "triceps frances", "assisted": false }
+  },
+  "dataLimits": { "changes": 200, "partChars": 524288 },
+  "dataCategories": ["root", "profile", "gamification", "settings", "rpg", "sync", "meta", "plans", "checkins", "water", "measurements", "dayNotes", "activities", "protocols", "doses", "healthLog", "moves", "extraDays", "gamification.checkinXP", "gamification.waterBonus", "gamification.streakBonuses", "gamification.challengeBonus", "gamification.freeMealRewards", "gamification.achievements", "gamification.birthdayGreeted", "gamification.nightCheckins", "gamification.activatedPlans", "sync.changed", "sync.deleted", "workouts", "profile.weighIns"],
+  "restNotificationIds": { "countdown": 4198, "alert": 4199 },
+  "journalMarks": ["rest.minus.locked", "rest.plus.locked", "rest.skip.locked", "rest.end.locked", "rest.end.music", "rest.end.inexact", "file.cancel", "file.over", "file.dontkeep"],
+  "describe": { "minContract": 1, "contract": 1, "base": "indexeddb", "migration": "none", "revision": 0, "features": ["rest-timer", "downloads", "health-connect", "app-update"] }
+}

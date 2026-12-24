@@ -152,7 +152,7 @@ export function CompareView({ photos, onClose }: { photos: readonly StoredPhoto[
       <div role="radiogroup" aria-label="Jeito de comparar" className="mx-4 mt-2 grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1">
         {([['lado', 'Lado a lado'], ['deslizar', 'Deslizar']] as const).map(([id, label]) => (
           <button key={id} type="button" role="radio" aria-checked={mode === id} onClick={() => setMode(id)}
-            className={`min-h-10 rounded-lg text-sm font-semibold ${mode === id ? 'bg-primary text-white' : 'text-muted'}`}>{label}</button>
+            className={`min-h-11 rounded-lg text-sm font-semibold ${mode === id ? 'bg-primary text-white' : 'text-muted'}`}>{label}</button>
         ))}
       </div>
 

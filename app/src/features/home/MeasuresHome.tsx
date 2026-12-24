@@ -6,7 +6,7 @@ import { formatNumber, shortDate } from '../../ui/format';
 
 /** Linha pequena com as últimas medições (até 8). */
 function Spark({ values }: { values: number[] }) {
-  if (values.length < 2) return <span className="w-14" />;
+  if (values.length < 2) return null;
   const lo = Math.min(...values), hi = Math.max(...values);
   const pts = values.map((v, i) => `${(i / (values.length - 1)) * 56},${hi === lo ? 10 : 18 - ((v - lo) / (hi - lo)) * 16}`).join(' ');
   return (
@@ -31,7 +31,7 @@ export function MeasuresHome() {
   const open = () => { useUiStore.setState({ progressView: 'goals' }); useUiStore.getState().setTab('progresso'); };
   return (
     <section aria-label="Medidas" className="rounded-2xl border border-line bg-surface p-4">
-      <button type="button" onClick={open} aria-label="Medidas: ver todas" className="flex w-full items-center justify-between gap-2 text-left">
+      <button type="button" onClick={open} aria-label="Medidas: ver todas" className="-mt-2 flex min-h-11 w-full items-center justify-between gap-2 text-left">
         <span className="text-xs font-semibold text-muted">Medidas</span>
         <Icon name="direita" className="size-4 text-faint" />
       </button>

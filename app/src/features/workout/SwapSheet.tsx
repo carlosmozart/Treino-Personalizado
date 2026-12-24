@@ -50,7 +50,7 @@ export function SwapSheet({ session, index, open, onClose, onSwapped }: {
                 const cur = d.settings.availableEquipment ?? [];
                 return updateSettings(d, { availableEquipment: cur.includes(eq) ? cur.filter(x => x !== eq) : [...cur, eq] }, now);
               })}
-              className={`h-9 shrink-0 rounded-full border px-3 text-sm font-semibold ${on ? 'border-primary bg-primary/10 text-ink' : 'border-line text-muted'}`}>
+              className={`h-11 shrink-0 rounded-full border px-3 text-sm font-semibold ${on ? 'border-primary bg-primary/10 text-ink' : 'border-line text-muted'}`}>
               {eq}
             </button>
           );

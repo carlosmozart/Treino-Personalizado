@@ -1,7 +1,9 @@
 import { expect, test } from 'vitest';
 import { PLAN_TEMPLATES, templateById } from './plan-templates';
 import { groupOf, isCardioName } from './exercise-library';
-import { MAX_EXERCISES_PER_DAY, trainingDaysPerWeek } from '../domain/model';
+import { emptyAppData, MAX_EXERCISES_PER_DAY, trainingDaysPerWeek } from '../domain/model';
+import { seedPlan } from './seed-plan';
+import { startSession } from '../domain/session';
 import { addPlan } from '../domain/actions';
 import { sampleData } from '../domain/testing';
 
@@ -19,7 +21,9 @@ test('cada modelo monta um plano válido, só com nomes da biblioteca e modo coe
     for (const [k, day] of Object.entries(plan.days)) {
       expect(day.exercises.length, `${t.id} ${k}`).toBeLessThanOrEqual(MAX_EXERCISES_PER_DAY);
       expect(new Set(day.exercises.map(e => e.id)).size).toBe(day.exercises.length);
-      if (t.id === 'default') continue; // plano original: nomes próprios, com cargas
+      // C4: nenhum modelo recomenda carga, nem o plano original
+      for (const e of day.exercises) expect([e.weight, e.tm, e.wendler], `${t.id} ${e.name}`).toEqual([0, undefined, undefined]);
+      if (t.id === 'default') continue; // plano original: nomes próprios
       for (const e of day.exercises) {
         expect(groupOf(e.name), e.name).not.toBeNull();
         expect(e.mode === 'cardio', e.name).toBe(isCardioName(e.name));
@@ -58,4 +62,16 @@ test('todo exercício dos modelos (fora o cardio) tem grupo muscular: entra no e
   expect([...names].filter(n => !groupOf(n) && !isCardioName(n))).toEqual([]);
   expect(groupOf('Supino Articulado (Pegada Neutra)')).toBe('Peito');
   expect(groupOf('Mesa/Cadeira Flexora')).toBe('Pernas (Posterior/Glúteo)');
+});
+
+test('C4: o PPL do app original abre o primeiro treino sem carga e sem os dados de quem o escreveu', () => {
+  const plan = templateById('default')!.build('2026-12-22', 'p');
+  const data = addPlan(emptyAppData(), plan, MONDAY).data;
+  const s = startSession(data, 'p', 'SEG', MONDAY, 's1')!;
+  expect(s.exercises[0]!.name).toBe('Supino Declinado (Máquina)');
+  expect(s.exercises.flatMap(e => e.sets.map(x => x.weight)).every(w => w === 0)).toBe(true);
+  expect(plan.description).not.toMatch(/escoliose|joelho/);
+  expect(plan.trainingTime).toBe('');
+  // o plano de exemplo dos testes e da migração continua como era
+  expect(seedPlan('2026-12-22').days.SEG.exercises[0]!.weight).toBe(40);
 });

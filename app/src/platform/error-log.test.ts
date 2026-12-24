@@ -3,7 +3,7 @@ import { errorReport, installGlobalErrorHandlers, useErrorLog } from './error-lo
 
 beforeEach(() => { localStorage.clear(); useErrorLog.setState({ entries: [], notice: null }); });
 
-test('erros globais viram aviso e ficam guardados (até 20)', () => {
+test('erros globais viram aviso e ficam guardados (até 40)', () => {
   const target = new EventTarget();
   installGlobalErrorHandlers(target as unknown as Window);
   target.dispatchEvent(Object.assign(new Event('error'), { error: new Error('quebrou') }));
@@ -13,8 +13,8 @@ test('erros globais viram aviso e ficam guardados (até 20)', () => {
   expect(entries.map(e => e.message)).toEqual(['quebrou', 'Promessa: sem rede']);
   expect(notice?.message).toBe('Promessa: sem rede');
   expect(JSON.parse(localStorage.getItem('vigor-error-log')!)).toHaveLength(2);
-  for (let i = 0; i < 30; i++) useErrorLog.getState().report(new Error(`e${i}`));
-  expect(useErrorLog.getState().entries).toHaveLength(20);
+  for (let i = 0; i < 60; i++) useErrorLog.getState().report(new Error(`e${i}`));
+  expect(useErrorLog.getState().entries).toHaveLength(40);
 });
 
 test('relato com versão e detalhes', () => {

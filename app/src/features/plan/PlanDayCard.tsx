@@ -114,7 +114,7 @@ export function DayCard({ plan, dayKey, today, edit, rotation, collapsed }: { pl
       {!rest && !folded && (
         <ul className="mt-3 divide-y divide-line">
           {day.exercises.map((ex, i) => (
-            <ExerciseRow key={ex.id} ex={ex} open={openId === ex.id} first={i === 0} last={i === day.exercises.length - 1} swipe={swipe}
+            <ExerciseRow key={ex.id} plan={plan} dayKey={dayKey} ex={ex} open={openId === ex.id} first={i === 0} last={i === day.exercises.length - 1} swipe={swipe}
               onSwipeRemove={() => removeWithUndo(i)}
               superset={(() => { const b = supersetBlock(day.exercises, i); return b ? { pos: i - b.start + 1, size: b.end - b.start + 1 } : null; })()}
               linkedToNext={!!ex.superset && ex.superset === day.exercises[i + 1]?.superset}
@@ -134,14 +134,14 @@ export function DayCard({ plan, dayKey, today, edit, rotation, collapsed }: { pl
       {swapped && (
         <div role="status" className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-surface-2 px-3 py-1 text-sm">
           <span className="min-w-0">{swapped.before.name} trocado por {swapped.to}.</span>
-          <button type="button" onClick={undoSwap} className="h-10 shrink-0 px-2 font-bold text-info">Desfazer</button>
+          <button type="button" onClick={undoSwap} className="h-11 shrink-0 px-2 font-bold text-info">Desfazer</button>
         </div>
       )}
       <PlanSwapSheet ex={swapping} dayNames={day.exercises.map(e => e.name)} open={!!swapping} onClose={() => setSwapping(null)} onPick={swapTo} />
       {removed && (
         <div role="status" className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-surface-2 px-3 py-1 text-sm">
           <span className="min-w-0 truncate">{removed.ex.name} removido.</span>
-          <button type="button" onClick={undoRemove} className="h-10 shrink-0 px-2 font-bold text-info">Desfazer</button>
+          <button type="button" onClick={undoRemove} className="h-11 shrink-0 px-2 font-bold text-info">Desfazer</button>
         </div>
       )}
 

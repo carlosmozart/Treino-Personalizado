@@ -20,7 +20,7 @@ export function MeasurementsCard() {
     <section aria-label="Medidas do corpo" className="rounded-2xl border border-line bg-surface p-4">
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-bold">Medidas</h2>
-        <button type="button" onClick={() => setLogging(true)} className="h-10 rounded-xl bg-surface-2 px-3 text-sm font-semibold">+ Registrar</button>
+        <button type="button" onClick={() => setLogging(true)} className="h-11 rounded-xl bg-surface-2 px-3 text-sm font-semibold">+ Registrar</button>
       </div>
       {series.length === 0 ? (
         <p className="mt-2 text-sm text-muted">Cintura, braço, coxa, % de gordura… Medir a cada duas ou quatro semanas mostra o que a balança não mostra.</p>

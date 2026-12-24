@@ -24,7 +24,7 @@ import org.json.JSONObject
  * o treino terminado (M50). Tudo fica no aparelho: nada vai para a internet.
  *
  * O Health Connect existe do Android 9 em diante; abaixo disso, tudo responde "unsupported" sem
- * tocar nas classes da biblioteca (ver [HealthConnectBridge]).
+ * tocar nas classes da biblioteca (ver [HealthAccess]).
  */
 @CapacitorPlugin(name = "HealthConnect")
 class HealthConnectPlugin : Plugin() {
@@ -39,11 +39,11 @@ class HealthConnectPlugin : Plugin() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val supported get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
 
-    private fun bridge(): HealthConnectBridge? =
-        if (supported) HealthConnectBridge(context) else null
+    private fun access(): HealthAccess? =
+        if (supported) HealthAccess(context) else null
 
-    private fun run(call: PluginCall, block: suspend (HealthConnectBridge) -> JSObject) {
-        val b = bridge()
+    private fun run(call: PluginCall, block: suspend (HealthAccess) -> JSObject) {
+        val b = access()
         if (b == null || !b.available()) {
             call.reject("Health Connect indisponível neste aparelho.", "UNAVAILABLE")
             return
@@ -59,9 +59,25 @@ class HealthConnectPlugin : Plugin() {
         }
     }
 
+    /** O intervalo da chamada; se não servir, já responde o erro. */
+    private fun range(call: PluginCall): HealthRange? {
+        if (!supported) {
+            call.reject("Health Connect indisponível neste aparelho.", "UNAVAILABLE")
+            return null
+        }
+        val range = HealthRange.parse(call.getString("start"), call.getString("end"))
+        if (range == null) call.reject("Intervalo de horário inválido.", "BAD_INPUT")
+        return range
+    }
+
+    private fun read(call: PluginCall, block: suspend (HealthReader, HealthRange) -> JSObject) {
+        val range = range(call) ?: return
+        run(call) { block(HealthReader(it), range) }
+    }
+
     @PluginMethod
     fun status(call: PluginCall) {
-        val b = bridge()
+        val b = access()
         val out = JSObject()
         if (b == null) {
             out.put("status", "unsupported")
@@ -88,7 +104,7 @@ class HealthConnectPlugin : Plugin() {
     /** Pede as permissões das partes pedidas ("heart", "sleep", "steps", "exercise-read", "exercise-write"). */
     @PluginMethod
     fun request(call: PluginCall) {
-        val b = bridge()
+        val b = access()
         if (b == null || !b.available()) {
             call.reject("Health Connect indisponível neste aparelho.", "UNAVAILABLE")
             return
@@ -110,7 +126,7 @@ class HealthConnectPlugin : Plugin() {
     @ActivityCallback
     private fun onPermissionResult(call: PluginCall?, result: ActivityResult) {
         if (call == null) return
-        val b = bridge() ?: return call.reject("Health Connect indisponível.", "UNAVAILABLE")
+        val b = access() ?: return call.reject("Health Connect indisponível.", "UNAVAILABLE")
         scope.launch {
             val out = JSObject()
             try {
@@ -125,7 +141,7 @@ class HealthConnectPlugin : Plugin() {
     /** Abre o Health Connect (ou a loja, para instalar ou atualizar). */
     @PluginMethod
     fun openSettings(call: PluginCall) {
-        val b = bridge()
+        val b = access()
         val intent = if (b != null && b.available()) b.settingsIntent() else Intent(
             Intent.ACTION_VIEW,
             Uri.parse("market://details?id=com.google.android.apps.healthdata&url=healthconnect%3A%2F%2Fonboarding")
@@ -162,57 +178,61 @@ class HealthConnectPlugin : Plugin() {
     }
 
     @PluginMethod
-    fun heartRate(call: PluginCall) = run(call) { b ->
-        JSObject().put("samples", b.heartRate(call.getString("start")!!, call.getString("end")!!))
+    fun heartRate(call: PluginCall) = read(call) { reader, range ->
+        val (samples, origins) = reader.heartRate(range)
+        JSObject().put("samples", samples).put("origins", origins)
     }
 
     @PluginMethod
-    fun heartTotals(call: PluginCall) = run(call) { b ->
-        JSObject().put("totals", b.heartTotals(call.getString("start")!!, call.getString("end")!!))
+    fun heartTotals(call: PluginCall) = read(call) { reader, range ->
+        JSObject().put("totals", reader.heartTotals(range))
     }
 
     @PluginMethod
-    fun sleepTotals(call: PluginCall) = run(call) { b ->
-        JSObject().put("totals", b.sleepTotals(call.getString("start")!!, call.getString("end")!!))
+    fun sleepTotals(call: PluginCall) = read(call) { reader, range ->
+        JSObject().put("totals", reader.sleepTotals(range))
     }
 
     @PluginMethod
-    fun probe(call: PluginCall) = run(call) { b ->
-        JSObject().put("result", b.probe(call.getString("start")!!, call.getString("end")!!))
+    fun probe(call: PluginCall) = read(call) { reader, range ->
+        JSObject().put("result", reader.probe(range))
     }
 
     @PluginMethod
-    fun sleep(call: PluginCall) = run(call) { b ->
-        JSObject().put("sessions", b.sleep(call.getString("start")!!, call.getString("end")!!))
+    fun sleep(call: PluginCall) = read(call) { reader, range ->
+        JSObject().put("sessions", reader.sleep(range))
     }
 
     @PluginMethod
     fun steps(call: PluginCall) = run(call) { b ->
-        JSObject().put("days", b.steps(call.getString("start")!!, call.getString("end")!!))
+        JSObject().put("days", HealthReader(b).steps(call.getString("start")!!, call.getString("end")!!))
     }
 
     @PluginMethod
-    fun exercises(call: PluginCall) = run(call) { b ->
-        JSObject().put("sessions", b.exercises(call.getString("start")!!, call.getString("end")!!))
+    fun exercises(call: PluginCall) = read(call) { reader, range ->
+        JSObject().put("sessions", reader.exercises(range))
     }
 
     /** Grava (ou atualiza, pelo id do treino) a sessão de musculação. */
     @PluginMethod
-    fun writeWorkout(call: PluginCall) = run(call) { b ->
-        b.writeWorkout(
-            id = call.getString("id")!!,
-            version = call.getLong("version") ?: 0L,
-            start = call.getString("start")!!,
-            end = call.getString("end")!!,
-            title = call.getString("title") ?: "Musculação",
-            notes = call.getString("notes"),
-        )
-        JSObject()
+    fun writeWorkout(call: PluginCall) {
+        val range = range(call) ?: return
+        val id = call.getString("id") ?: return call.reject("Treino sem identificação.", "BAD_INPUT")
+        run(call) { b ->
+            HealthWriter(b).writeWorkout(
+                id = id,
+                version = call.getLong("version") ?: 0L,
+                range = range,
+                title = call.getString("title") ?: "Musculação",
+                notes = call.getString("notes"),
+            )
+            JSObject()
+        }
     }
 
     @PluginMethod
     fun deleteWorkouts(call: PluginCall) = run(call) { b ->
-        b.deleteWorkouts(call.getArray("ids")?.toList<String>() ?: emptyList())
+        HealthWriter(b).deleteWorkouts(call.getArray("ids")?.toList<String>() ?: emptyList())
         JSObject()
     }
 

@@ -137,7 +137,7 @@ function WeighInsCard() {
   const undoBar = removed && (
     <div role="status" className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-surface-2 px-3 py-1 text-sm">
       <span>Pesagem de {shortDate(removed.date)} apagada.</span>
-      <button type="button" onClick={undo} className="h-10 px-2 font-bold text-info">Desfazer</button>
+      <button type="button" onClick={undo} className="h-11 px-2 font-bold text-info">Desfazer</button>
     </div>
   );
   if (!profile || !profile.weighIns.length) return undoBar ? <section className="rounded-2xl border border-line bg-surface p-4"><h2 className="font-bold">Pesagens</h2>{undoBar}</section> : null;
@@ -178,7 +178,7 @@ function WeighInsCard() {
           <span className="font-semibold">Ritmo das últimas 3 semanas: {pace.kgPerWeek > 0 ? '+' : pace.kgPerWeek < 0 ? '−' : ''}{formatNumber(Math.abs(pace.kgPerWeek))} kg por semana</span>
           {' '}({pace.pctPerWeek > 0 ? '+' : pace.pctPerWeek < 0 ? '−' : ''}{formatNumber(Math.abs(pace.pctPerWeek))}% do peso) ·{' '}
           <span className={`font-semibold ${pace.status === 'no ritmo' || pace.status === 'estável' ? 'text-success' : pace.status === 'rápido demais' ? 'text-warning' : 'text-muted'}`}>{pace.status}</span>
-          {pace.range && <span className="block text-xs text-muted">Ritmo saudável para a sua meta: {pace.range}.</span>}
+          {pace.range && <span className="block text-xs text-muted">Referência para a sua meta: {pace.range}. A conta usa a tendência das pesagens, não a última.</span>}
         </p>
       )}
       {/* M38: o peso do dia oscila; a média da semana mostra a tendência */}

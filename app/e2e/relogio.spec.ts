@@ -20,7 +20,7 @@ async function fakeHealthConnect(page: Page) {
           heartRate: async ({ start, end }: { start: string; end: string }) => {
             const samples: [number, number][] = [];
             for (let t = ms(start) + 60_000; t < ms(end); t += 60_000) samples.push([t, 110 + ((t / 60_000) % 40)]);
-            return { samples };
+            return { samples, origins: ['com.mi.health'] };
           },
           sleep: async () => {
             const end = new Date(); end.setHours(7, 0, 0, 0);
@@ -99,6 +99,18 @@ test('relógio: ligar no Perfil, sono e passos no Início, treino gravado e bati
   await page.getByRole('button', { name: 'Fechar' }).click();
   await page.getByRole('button', { name: 'Início', exact: true }).click();
   await expect(page.getByText(/bpm de média, \d+ máx\./)).toBeVisible();
+
+  // KT10: no histórico, dá para dizer que os batimentos não são deste treino, e voltar atrás
+  await page.getByRole('button', { name: 'Progresso', exact: true }).click();
+  await page.getByRole('tab', { name: 'Histórico' }).click();
+  await page.getByRole('button', { name: /bpm de média/ }).click();
+  await expect(page.getByTestId('batimentos-do-treino')).toContainText('de Mi Fitness');
+  await page.getByTestId('batimentos-do-treino').locator('..').screenshot({ path: 'test-results/relogio-desvincular.png' });
+  await page.getByRole('button', { name: 'Não são deste treino' }).click();
+  await expect(page.getByTestId('batimentos-do-treino')).toHaveCount(0);
+  await expect(page.getByText('Sem os batimentos do relógio, como você pediu.')).toBeVisible();
+  await page.getByRole('button', { name: 'Voltar a buscar' }).click();
+  await expect(page.getByText('Sem os batimentos do relógio, como você pediu.')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

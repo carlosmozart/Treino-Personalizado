@@ -10,7 +10,7 @@ import { durationText, sleepScore } from '../../domain/watch';
 import { useWatch } from '../watch/watch-store';
 
 const LIGHT_TEXT: Record<LightKind, string> = {
-  carga: '10% a menos na carga das séries que faltam',
+  carga: 'cerca de 10% a menos na carga das séries que faltam (nos assistidos, mais ajuda ou uma série a menos)',
   series: 'uma série a menos em cada exercício'
 };
 
@@ -69,7 +69,7 @@ export function DailyFormNotice({ session }: { session: ActiveSession }) {
                 return (
                   <button key={n} type="button" role="radio" aria-checked={on} aria-label={`${f.label}: ${n}`}
                     onClick={() => setForm(v => { const next = { ...v }; if (on) delete next[f.key]; else next[f.key] = n; return next; })}
-                    className={`h-10 rounded-lg text-sm font-bold ${on ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`}>{n}</button>
+                    className={`h-11 rounded-lg text-sm font-bold ${on ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`}>{n}</button>
                 );
               })}
             </div>
@@ -81,7 +81,7 @@ export function DailyFormNotice({ session }: { session: ActiveSession }) {
         <button type="button" onClick={() => update(s => setSessionForm(s, {}))} className="h-11 rounded-xl px-3 font-semibold text-muted">Pular</button>
       </div>
       <button type="button" onClick={() => run((d, now) => updateSettings(d, { dailyForm: false }, now))}
-        className="mt-1 h-9 text-xs font-semibold text-faint">Não perguntar mais</button>
+        className="mt-1 h-11 text-xs font-semibold text-faint">Não perguntar mais</button>
     </section>
   );
 }

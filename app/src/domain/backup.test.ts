@@ -13,7 +13,7 @@ test('backup novo vai e volta igual', async () => {
   const data = migrateLegacy(parseLegacyData(LEGACY_FIXTURE)).data;
   const file = buildBackup(data, '3.0.0', new Date('2026-10-04T15:00:00Z'));
   const result = await readBackup(JSON.stringify(file));
-  expect(result).toEqual({ kind: 'ok', data, source: 'current', exportedAt: '2026-10-04T15:00:00.000Z' });
+  expect(result).toEqual({ kind: 'ok', data, source: 'current', exportedAt: '2026-10-04T15:00:00.000Z', appVersion: '3.0.0' });
 });
 
 test('backup antigo v1 é convertido e traz o relatório', async () => {
@@ -41,7 +41,7 @@ test('recusa arquivos que não são backup do app ou estão corrompidos', async 
     readBackup(JSON.stringify({ app: 'treino-personalizado', backupVersion: 9 })),
     readBackup(JSON.stringify({ ...buildBackup(emptyAppData(), '3.0.0'), data: { schemaVersion: 1, workouts: 'x' } })),
     readBackup(JSON.stringify({ ...legacyBackup, data: { treino_xyz: '{}' } })),
-    readBackup('x'.repeat(16 * 1024 * 1024))
+    readBackup('x'.repeat(21 * 1024 * 1024))
   ]);
   expect(reasons.map(r => r.kind)).toEqual(['invalid', 'invalid', 'invalid', 'invalid', 'invalid', 'invalid']);
 });

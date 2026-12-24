@@ -1,7 +1,7 @@
 // Relógio pelo Health Connect: batimentos do treino, noite de sono e o treino gravado (M50).
 import { describe, expect, it } from 'vitest';
 import {
-  heartFromTotals, heartSummary, heartTargets, heartText, hcWorkout, watchActivities, watchSessionFor, hcWritePlan, nightOf, setWorkoutHeart, sleepScore, workoutsNeedingHeart, workoutWindow, durationText
+  heartFromTotals, heartSummary, heartTargets, heartText, hcWorkout, watchActivities, watchSessionFor, hcWritePlan, nightOf, setHeartOff, setWorkoutHeart, sleepScore, workoutsNeedingHeart, workoutWindow, durationText
 } from './watch';
 import type { Workout } from './model';
 import { sampleData } from './testing';
@@ -82,6 +82,50 @@ describe('sessão de musculação do relógio', () => {
     // o primeiro já tem os do relógio: o segundo não pega a sessão dele
     expect(heartTargets([{ ...short, heart: { avg: 90, max: 100, min: 80, n: 6, watchMin: 30 } }, second], [real], now).map(g => [g.id, g.watchMin ?? null])).toEqual([['w2', null]]);
     expect(heartText({ avg: 112, max: 151, min: 70, n: 60, watchMin: 30 })).toBe('112 bpm de média · 151 máx. · 30 min no relógio');
+  });
+});
+
+describe('KT10: associação com o relógio', () => {
+  const now = new Date('2026-12-14T23:00:00');
+  const s = (start: string, end: string, origin = 'com.mi.health') => ({ start: at(start), end: at(end), type: 70, origin });
+
+  it('duas sessões próximas: cada treino fica com a que mais cruza com ele', () => {
+    const morning = w({ id: 'cedo', startedAt: '2026-12-14T17:00:00', endedAt: '2026-12-14T17:40:00' });
+    const a = s('2026-12-14T17:02:00', '2026-12-14T17:41:00'), b = s('2026-12-14T18:01:00', '2026-12-14T19:02:00');
+    expect(heartTargets([w(), morning], [b, a], now).map(t => [t.id, t.start])).toEqual([['cedo', a.start], ['w1', b.start]]);
+  });
+
+  it('a mesma sessão gravada por dois apps, ou por este app, não vira batimento de outro treino', () => {
+    const twice = [s('2026-12-14T18:01:00', '2026-12-14T19:00:00'), s('2026-12-14T18:01:00', '2026-12-14T19:00:00', 'com.google.android.apps.fitness')];
+    expect(heartTargets([w()], twice, now)).toHaveLength(1);
+    const own = s('2026-12-14T18:00:00', '2026-12-14T19:00:00', 'com.treinopersonalizado.app');
+    expect(heartTargets([w()], [own], now)[0]).not.toHaveProperty('watchMin');
+  });
+
+  it('horários com fuso valem pelo instante, não pelo texto', () => {
+    const utc = w({ startedAt: '2026-12-14T15:00:00Z', endedAt: '2026-12-14T16:00:00Z' });
+    const watch = s('2026-12-14T12:00:00-03:00', '2026-12-14T13:00:00-03:00');
+    expect(heartTargets([utc], [watch], new Date('2026-12-14T18:00:00Z'))[0]).toMatchObject({ start: watch.start, watchMin: 60 });
+  });
+
+  it('sincronização tardia vale até 7 dias; depois o treino fica como está', () => {
+    const late = s('2026-12-14T18:01:00', '2026-12-14T19:00:00');
+    expect(heartTargets([w()], [late], new Date('2026-12-20T20:00:00'))).toHaveLength(1);
+    expect(heartTargets([w()], [late], new Date('2026-12-22T20:00:00'))).toEqual([]);
+  });
+
+  it('desvinculado: os batimentos saem, não voltam sozinhos, e a sessão fica livre para outro treino', () => {
+    const data = { ...sampleData(), workouts: [w({ heart: { avg: 120, max: 150, min: 80, n: 20, watchMin: 59, origin: 'com.mi.health' } })] };
+    const off = setHeartOff(data, 'w1', true, now).data;
+    expect(off.workouts[0]).toMatchObject({ heartOff: true });
+    expect(off.workouts[0]).not.toHaveProperty('heart');
+    expect(off.sync.changed).toHaveProperty('workout:w1');
+    const session = s('2026-12-14T18:01:00', '2026-12-14T19:00:00');
+    expect(heartTargets(off.workouts, [session], now)).toEqual([]);
+    expect(workoutsNeedingHeart(off.workouts, now)).toEqual([]);
+    const other = w({ id: 'w2', startedAt: '2026-12-14T19:05:00', endedAt: '2026-12-14T19:10:00' });
+    expect(heartTargets([...off.workouts, other], [session], now)).toMatchObject([{ id: 'w2', watchMin: 59 }]);
+    expect(heartTargets(setHeartOff(off, 'w1', false, now).data.workouts, [session], now)).toHaveLength(1);
   });
 });
 

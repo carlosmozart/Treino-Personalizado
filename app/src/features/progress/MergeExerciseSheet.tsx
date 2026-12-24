@@ -36,12 +36,12 @@ export function MergeExerciseButton({ name, onMerged }: { name: string; onMerged
   };
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="mt-2 h-10 text-sm font-semibold text-primary">Juntar com outro exercício</button>
+      <button type="button" onClick={() => setOpen(true)} className="mt-2 h-11 text-sm font-semibold text-primary">Juntar com outro exercício</button>
       {undo && (
         <div role="status" className="mt-1 flex items-center justify-between gap-2 rounded-xl bg-surface-2 px-3 py-1 text-sm">
           <span className="min-w-0">“{undo.from}” agora é “{undo.to}”.</span>
           <button type="button" onClick={() => { const u = undo; clearTimeout(u.timer); run((d, now) => undoMerge(d, u.data, now)); setUndo(null); onMerged(u.from); }}
-            className="h-10 shrink-0 px-2 font-bold text-info">Desfazer</button>
+            className="h-11 shrink-0 px-2 font-bold text-info">Desfazer</button>
         </div>
       )}
       <Sheet title={`Juntar “${name}”`} open={open && !target} onClose={close}>

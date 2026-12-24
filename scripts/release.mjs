@@ -83,7 +83,7 @@ async function prepare() {
 }
 
 function tests() {
-  run('Conferência de lançamento', 'node tests/release-readiness.mjs');
+  run('Conferência de lançamento', 'npm test');
   run('Tipos', 'npx tsc -b --noEmit', path('app'));
   run('Testes unitários', 'npx vitest run', path('app'));
   run('Build', 'npm run build', path('app'));

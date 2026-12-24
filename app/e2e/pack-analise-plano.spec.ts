@@ -28,7 +28,7 @@ test('M29, V15 e M44: recuperação por músculo, dica no Início e equilíbrio 
 
   await page.getByRole('tab', { name: 'Estatísticas' }).click();
   const rec = page.getByRole('region', { name: 'Recuperação por músculo' });
-  await expect(rec.getByRole('listitem', { name: /^Peito: \d+%, (cansado|recuperando), pronto / })).toBeVisible();
+  await expect(rec.getByRole('listitem', { name: /^Peito: \d+%, (cansado|recuperando), previsão / })).toBeVisible();
   await expect(rec.getByRole('listitem', { name: 'Panturrilha: 100%, recuperado' })).toBeVisible();
   const balance = page.getByRole('region', { name: 'Equilíbrio entre exercícios' });
   await expect(balance).toContainText(/Remada curvada uns \d+% abaixo do comum para o seu supino reto/);
@@ -48,7 +48,7 @@ test('Y36: 5/3/1 no exercício do plano, com a TM e a semana do ciclo', async ({
   await day.getByRole('checkbox', { name: '5/3/1 (cargas pela carga máxima de treino)' }).check();
   await day.getByRole('textbox', { name: 'Carga máxima de treino de Supino Reto (Barra)' }).fill('100');
   await expect(day.getByText('Hoje: 65 × 5 · 75 × 5 · 85 × 5+')).toBeVisible();
-  await expect(day.getByText('Semana 1 de 4:', { exact: false })).toBeVisible();
+  await expect(day.getByText('Treino 1 de 4 do ciclo:', { exact: false })).toBeVisible();
   await expect(day.getByText(/^5\/3\/1 · TM 100 kg/)).toBeVisible();
   await page.screenshot({ path: 'test-results/plano-531.png', fullPage: true });
   await page.waitForTimeout(400);
@@ -56,7 +56,7 @@ test('Y36: 5/3/1 no exercício do plano, com a TM e a semana do ciclo', async ({
   await page.getByRole('button', { name: 'Treino', exact: true }).click();
   await page.getByRole('button', { name: /^Começar / }).first().click();
   const card = page.getByRole('article', { name: 'Supino Reto (Barra)' });
-  await expect(card.getByText('5/3/1 · semana 1 (65% × 5, 75% × 5, 85% × 5+) · TM 100 kg')).toBeVisible();
+  await expect(card.getByText('5/3/1 · treino 1 de 4 do ciclo (65% × 5, 75% × 5, 85% × 5+) · TM 100 kg')).toBeVisible();
   await expect(card.getByRole('textbox', { name: 'Carga da série 3' })).toHaveValue('85');
   await expect(card.getByRole('button', { name: 'Série 3: opções, até a falha' })).toBeVisible();
 });
@@ -65,10 +65,12 @@ test('M48 e Y37: juntar outro treino ao de hoje e fazer mais um treino no mesmo 
   await abc(page);
   await page.getByRole('button', { name: /^Começar / }).first().click();
   const before = await page.getByRole('article').count();
+  await page.getByRole('button', { name: 'Opções do treino' }).click();
   await page.getByRole('button', { name: 'Trocar ou cancelar treino' }).click();
   await page.getByRole('button', { name: /^Juntar / }).first().click();
   expect(await page.getByRole('article').count()).toBeGreaterThan(before);
   await expect(page.getByText(/ \+ /).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Opções do treino' }).click();
   await page.getByRole('button', { name: 'Trocar ou cancelar treino' }).click();
   await page.getByRole('button', { name: 'Cancelar treino', exact: true }).click();
 

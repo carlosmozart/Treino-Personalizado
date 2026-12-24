@@ -9,7 +9,7 @@ import { activitiesOn } from './activities';
 import { moveOn, scheduledDay } from './reschedule';
 import { rotationLetter, rotationState, rotationTitle } from './rotation';
 import { daysPerWeekOf, streakOf, weekCheckins } from './rewards';
-import { waterTargetMl } from './health';
+import { waterGoalMl } from './health';
 
 const SHORT: Record<DayKey, string> = { SEG: 'S', TER: 'T', QUA: 'Q', QUI: 'Q', SEX: 'S', SAB: 'S', DOM: 'D' };
 
@@ -191,7 +191,7 @@ export function weightCard(data: AppData, maxPoints = 12): WeightCard | null {
 export interface WaterCard { ml: number; target: number; percent: number }
 
 export function waterCard(data: AppData, now: Date): WaterCard | null {
-  const target = waterTargetMl(data.profile.weightKg ?? 0, data.profile.activityLevel);
+  const target = waterGoalMl(data.profile);
   if (!target) return null;
   const ml = data.water[toDateKey(now)] ?? 0;
   return { ml, target, percent: Math.min(100, Math.round((ml / target) * 100)) };

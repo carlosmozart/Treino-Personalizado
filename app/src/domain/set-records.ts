@@ -4,7 +4,7 @@
 import type { ExerciseMode, Workout } from './model';
 import { isAssisted } from './assisted';
 import { e1rm } from './strength';
-import { sessionsOf, straightSets } from './workouts';
+import { cameBefore, sessionsOf, straightSets } from './workouts';
 
 export interface Bests {
   /** Maior carga já feita. */
@@ -35,8 +35,7 @@ type SetLike = { reps: number; weight: number; kind: 'work' | 'warmup'; done?: b
 export function bestsBefore(workouts: readonly Workout[], key: string, session: { id: string; date: string; startedAt?: string }, doneHere: readonly SetLike[] = []): Bests | null {
   // T11: no assistido, mais carga é mais ajuda: não há recorde de carga nem de 1RM
   if (isAssisted(key)) return null;
-  const before = sessionsOf(workouts, key).filter(({ workout: w }) => w.id !== session.id
-    && (w.date < session.date || (w.date === session.date && !!w.startedAt && !!session.startedAt && w.startedAt < session.startedAt)));
+  const before = sessionsOf(workouts, key).filter(({ workout: w, entry }) => entry.mode === 'reps' && cameBefore(w, session));
   if (!before.length) return null;
   const b: Bests = { weight: 0, repsAt: new Map(), e1rm: 0 };
   const add = (s: { reps: number; weight: number }) => {

@@ -3,7 +3,7 @@
 import { groupOf } from '../data/exercise-library';
 import { fromDateKey, type DateKey } from './dates';
 import type { AppData, Workout } from './model';
-import { recordKinds } from './strength';
+import { recordIndex } from './strength';
 import { bestSet, volumeOptions, workoutVolume, workSets } from './workouts';
 
 /** O cartão do Início aparece de 1º de dezembro até o fim de janeiro (em janeiro, o ano anterior). */
@@ -105,15 +105,16 @@ export function yearReview(data: Pick<AppData, 'workouts' | 'gamification' | 'pr
   const legSets = [...setsByGroup].filter(([g]) => g.startsWith('Pernas')).reduce((n, [, s]) => n + s, 0);
 
   // recordes do ano (contra todo o histórico anterior) e o maior de carga
+  const recordsOf = recordIndex(data.workouts);
   let records = 0;
   let biggestRecord: YearReview['biggestRecord'] = null;
   for (const w of inYear) {
     for (const e of w.entries) {
-      const kinds = recordKinds(data.workouts, w, e);
+      const kinds = recordsOf(w, e);
       if (!kinds.length) continue;
       records++;
       const top = bestSet(e);
-      if (kinds.includes('weight') && top && (!biggestRecord || top.weight > biggestRecord.weight)) biggestRecord = { name: e.name, weight: top.weight, reps: top.reps };
+      if (e.mode === 'reps' && kinds.includes('weight') && top && (!biggestRecord || top.weight > biggestRecord.weight)) biggestRecord = { name: e.name, weight: top.weight, reps: top.reps };
     }
   }
 

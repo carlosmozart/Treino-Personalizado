@@ -6,7 +6,7 @@ on:
       publish:
         description: Publicar como Release no GitHub (usada pela atualização dentro do app)
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: write
@@ -22,7 +22,7 @@ jobs:
       - name: Configure Node
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: |
             package-lock.json
@@ -79,7 +79,9 @@ jobs:
         run: |
           chmod +x android/gradlew
           cd android
-          ./gradlew :app:testDebugUnitTest --no-daemon --console=plain
+          ./gradlew :core:domain:test :core:data:testDebugUnitTest :app:testDebugUnitTest --no-daemon --console=plain
+          # KT11: o esquema gerado tem de ser o que está no Git
+          test -z "$(git status --porcelain -- core/data/schemas)"
           ./gradlew :app:assembleRelease --no-daemon --console=plain
 
       - name: Name APK and compute SHA-256
@@ -94,6 +96,25 @@ jobs:
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "name=${NAME}" >> "$GITHUB_OUTPUT"
           echo "sha256=$(cut -d' ' -f1 "dist/${NAME}.sha256")" >> "$GITHUB_OUTPUT"
+
+      # Abre o APK final: mesmo conteúdo do build, versão, id e a mesma chave da versão publicada (com
+      # outra, o Android recusaria a atualização e a pessoa teria de desinstalar e perder os dados).
+      - name: Check APK content and signature
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.apk.outputs.version }}
+          NAME: ${{ steps.apk.outputs.name }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          LATEST=$(gh release view --json tagName --jq .tagName)
+          gh release download "$LATEST" --pattern '*.apk' --output "$RUNNER_TEMP/publicado.apk"
+          node scripts/check-apk.mjs "dist/${NAME}" --oficial --mesma-chave "$RUNNER_TEMP/publicado.apk"
+          (cd dist && sha256sum --check "${NAME}.sha256")
+          NEWEST=$(printf '%s\n' "${LATEST#v}" "$VERSION" | sort -V | tail -n1)
+          if [ "$PUBLISH" = "true" ] && { [ "v$VERSION" = "$LATEST" ] || [ "$NEWEST" != "$VERSION" ]; }; then
+            echo "::error::A versão $VERSION não é mais nova que a publicada ($LATEST)."
+            exit 1
+          fi
 
       - name: Publish GitHub release
         if: ${{ inputs.publish }}

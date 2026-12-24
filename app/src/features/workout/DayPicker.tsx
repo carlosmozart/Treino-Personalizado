@@ -85,8 +85,8 @@ function DayCard({ plan, dayKey, today, restToday = false, done, onStart, tag }:
   const tags = tag ?? [today || restToday ? 'Hoje' : '', optional ? 'Opcional' : ''].filter(Boolean).join(' · ');
   return (
     <article className={`rounded-2xl border bg-surface p-4 ${done ? 'border-success/60' : today ? 'border-primary' : 'border-line'}`}>
-      <div className="flex items-center gap-3">
-        <div className="min-w-0 flex-1">
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        <div className="min-w-0 flex-1 basis-40">
           {tags && <p className="text-xs font-semibold text-muted">{tags}</p>}
           <h2 className="text-lg font-bold leading-snug">{title}</h2>
           <p className="text-sm text-muted">{rest ? 'Descanso' : `${plural(day.exercises.length, 'exercício', 'exercícios')}${day.focus ? ` · ${day.focus}` : ''}`}</p>

@@ -46,9 +46,9 @@ function RecapCard({ r, onClose }: { r: Recap; onClose: () => void }) {
       <button type="button" onClick={onClose} aria-label={`Fechar o resumo ${r.kind === 'semana' ? 'da semana' : 'do mês'}`}
         className="absolute right-2 top-2 z-10 flex size-11 items-center justify-center rounded-full text-faint"><Icon name="fechar" className="size-5" /></button>
       <p className="text-xs font-semibold uppercase tracking-wide text-muted">{title(r)} · {r.label}</p>
-      <dl className="mt-2 grid grid-cols-3 gap-2 pr-6">
+      <dl className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-2 pr-6">
         <div><dt className="text-xs text-muted">Treinos</dt><dd className="text-2xl font-black tabular-nums">{r.workouts}</dd></div>
-        <div><dt className="text-xs text-muted">Volume</dt><dd className="text-2xl font-black tabular-nums">{volumeText(r.volume)}</dd></div>
+        <div><dt className="text-xs text-muted">Volume</dt><dd className="whitespace-nowrap text-2xl font-black tabular-nums">{volumeText(r.volume)}</dd></div>
         <div><dt className="text-xs text-muted">Recordes</dt><dd className="text-2xl font-black tabular-nums">{r.records}</dd></div>
       </dl>
       {r.topGroup && <p className="mt-1 text-sm text-muted">Grupo que mais trabalhou: <span className="font-semibold text-ink">{r.topGroup}</span></p>}

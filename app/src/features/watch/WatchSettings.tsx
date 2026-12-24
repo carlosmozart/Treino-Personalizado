@@ -9,19 +9,13 @@ import { useAppStore } from '../../store';
 import { SettingsGroup, Toggle } from '../profile/SettingsSection';
 import { HelpTopicLink } from '../help/HelpButton';
 import { formatNumber } from '../../ui/format';
+import { originName } from './origin';
 import { AHEAD_MS, errorText, kindsFor, useWatch } from './watch-store';
 
 const KIND_LABEL: Record<HcKind, string> = {
   heart: 'batimentos', sleep: 'sono', steps: 'passos', 'exercise-read': 'atividades', 'exercise-write': 'gravar treinos', history: 'histórico'
 };
-const ORIGIN: Record<string, string> = {
-  'com.mi.health': 'Mi Fitness', 'com.xiaomi.wearable': 'Mi Fitness', 'com.xiaomi.hm.health': 'Zepp Life',
-  'com.sec.android.app.shealth': 'Samsung Health', 'com.google.android.apps.fitness': 'Google Fit',
-  'com.huami.watch.hmwatchmanager': 'Zepp', 'com.treinopersonalizado.app': 'este app', 'com.treinopersonalizado.app.novo': 'este app'
-};
 const EXERCISE: Record<number, string> = { 8: 'bicicleta', 37: 'trilha', 56: 'corrida', 70: 'musculação', 79: 'caminhada', 81: 'musculação', 83: 'yoga' };
-// os passos que o próprio celular conta chegam com um pacote longo (com.android.healthconnect.phone.…)
-const originName = (p: string) => ORIGIN[p] ?? (p.startsWith('com.android.healthconnect') ? 'o próprio celular' : p);
 const when = (ms: number) => new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 
 export function WatchSettings() {
@@ -77,7 +71,7 @@ export function WatchSettings() {
           {missing.length > 0 && status === 'available' && (
             <div role="status" className="my-2 rounded-xl bg-surface-2 p-3 text-sm">
               <p>Falta liberar: {missing.map(k => KIND_LABEL[k]).join(', ')}.</p>
-              <button type="button" onClick={() => void enable({}, missing)} className="mt-2 h-10 rounded-lg bg-primary px-3 font-bold text-white">Liberar no Health Connect</button>
+              <button type="button" onClick={() => void enable({}, missing)} className="mt-2 h-11 rounded-lg bg-primary px-3 font-bold text-white">Liberar no Health Connect</button>
             </div>
           )}
           {error && <p role="alert" className="text-sm text-danger">{error}</p>}
@@ -113,7 +107,7 @@ function WhatArrived({ busy, granted: start }: { busy: boolean; granted: HcKind[
     try {
       if (granted.includes('heart')) {
         // 30 dias para achar a última medida, mesmo antiga; e com folga à frente (fuso errado)
-        const hr = await hcHeartRate(now - 30 * 86_400_000, now + AHEAD_MS);
+        const { samples: hr } = await hcHeartRate(now - 30 * 86_400_000, now + AHEAD_MS);
         const week = hr.filter(([t]) => t >= from).length;
         const last = hr[hr.length - 1];
         out.push(last
@@ -184,7 +178,7 @@ function WhatArrived({ busy, granted: start }: { busy: boolean; granted: HcKind[
         <div className="mt-2 rounded-xl bg-surface-2 p-3 text-sm">
           <p>Sem o histórico, o Health Connect só deixa ler o que foi gravado a partir de 30 dias antes da primeira permissão.</p>
           <button type="button" onClick={() => void hcRequest(['history']).then(() => look())}
-            className="mt-2 h-10 rounded-lg bg-primary px-3 font-bold text-white">Liberar o histórico</button>
+            className="mt-2 h-11 rounded-lg bg-primary px-3 font-bold text-white">Liberar o histórico</button>
         </div>
       )}
     </div>

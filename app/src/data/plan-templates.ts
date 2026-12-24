@@ -16,6 +16,16 @@ export interface PlanTemplate {
   build(today: DateKey, id: string): Plan;
 }
 
+/**
+ * C4: o plano do app original como modelo público. O de `seedPlan` tem as cargas, o horário e a
+ * descrição de quem o escreveu, e fica só para os testes; aqui cada pessoa começa do zero.
+ */
+function originalPpl(today: DateKey, id: string): Plan {
+  const plan = seedPlan(today, id);
+  for (const k of DAY_KEYS) for (const e of plan.days[k].exercises) e.weight = 0;
+  return { ...plan, trainingTime: '', description: 'Empurrar, puxar e pernas duas vezes por semana, com ênfase na parte de baixo do peito.' };
+}
+
 interface ExOpts { rest?: number; optional?: boolean; tip?: string }
 type ExSpec = Omit<PlanExercise, 'id'>;
 
@@ -223,7 +233,7 @@ const legs = (n: 'A' | 'B'): DaySpec => ({
 const fiveA: DaySpec = {
   name: 'Força A', focus: 'Agachamento, supino e remada',
   exercises: [
-    reps('Agachamento Livre', 5, 5, { rest: 180, tip: 'Completou 5×5? Some 2,5 kg no próximo treino.' }),
+    reps('Agachamento Livre', 5, 5, { rest: 180, tip: 'Completou 5×5? A carga sobe, no máximo uma vez por semana.' }),
     reps('Supino Reto (Barra)', 5, 5, { rest: 180 }),
     reps('Remada Curvada (Barra)', 5, 5, { rest: 180 })
   ]
@@ -231,7 +241,7 @@ const fiveA: DaySpec = {
 const fiveB: DaySpec = {
   name: 'Força B', focus: 'Agachamento, desenvolvimento e terra',
   exercises: [
-    reps('Agachamento Livre', 5, 5, { rest: 180, tip: 'Completou 5×5? Some 2,5 kg no próximo treino.' }),
+    reps('Agachamento Livre', 5, 5, { rest: 180, tip: 'Completou 5×5? A carga sobe, no máximo uma vez por semana.' }),
     reps('Desenvolvimento Militar (Barra)', 5, 5, { rest: 180 }),
     reps('Levantamento Terra', 1, 5, { rest: 180, tip: 'Só uma série pesada de 5; aqueça antes com cargas menores.' })
   ]
@@ -251,6 +261,35 @@ const home: DaySpec = {
     reps('Abdominal Infra', 3, 15, { rest: 45 })
   ]
 };
+
+/** Em casa com 4 dias ou mais: o mesmo treino dividido em dois, para não repetir os músculos em dias seguidos. */
+const homePart = (name: string, focus: string, at: number[]): DaySpec => ({ name, focus, exercises: at.map(i => home.exercises[i]!) });
+const homeLower = homePart('Pernas em casa', 'Pernas e glúteo, sem aparelhos', [0, 2, 4, 5]);
+const homeUpper = homePart('Superior e abdômen em casa', 'Peito, braços e abdômen, sem aparelhos', [1, 3, 6, 7]);
+
+export type SetupBase = 'corpo-inteiro' | 'em-casa' | 'abc' | 'superior-inferior' | 'ppl' | 'ppl-superior-inferior' | 'forca-5x5';
+
+const SETUP_DAYS: Record<number, readonly DayKey[]> = {
+  2: ['SEG', 'QUI'], 3: ['SEG', 'QUA', 'SEX'], 4: ['SEG', 'TER', 'QUI', 'SEX'], 5: ['SEG', 'TER', 'QUA', 'SEX', 'SAB'], 6: ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB']
+};
+
+const SETUP_BASES: Record<SetupBase, { name: string; description: string; week: (days: number) => readonly DaySpec[] }> = {
+  'corpo-inteiro': { name: 'Corpo inteiro', description: 'Treinos A e B alternados. Cardio opcional no fim.', week: () => [fullA, fullB] },
+  'em-casa': { name: 'Em casa', description: 'Peso do corpo. Quando ficar fácil, aumente as repetições ou segure mais tempo.', week: n => (n > 3 ? [homeLower, homeUpper] : [home]) },
+  abc: { name: 'ABC', description: 'A: peito, ombro e tríceps. B: costas e bíceps. C: pernas.', week: () => [abcA, abcB, abcC] },
+  'superior-inferior': { name: 'Superior / Inferior', description: 'Superior e inferior alternados.', week: () => [upperA, lowerA, upperB, lowerB] },
+  ppl: { name: 'Push / Pull / Legs', description: 'Empurrar, puxar e pernas, com variações A e B.', week: () => [push('A'), pull('A'), legs('A'), push('B'), pull('B'), legs('B')] },
+  'ppl-superior-inferior': { name: 'Push / Pull / Legs + Superior / Inferior', description: 'Empurrar, puxar e pernas; depois superior e inferior.', week: () => [push('A'), pull('A'), legs('A'), upperB, lowerB] },
+  'forca-5x5': { name: 'Força 5×5 em', description: 'Treinos A e B alternados. Completou todas as séries? A carga sobe, no máximo uma vez por semana.', week: () => [fiveA, fiveB] }
+};
+
+/** C3: a semana de "Montar meu plano" com exatamente `days` treinos (2 a 6), repetindo os da base em ordem. */
+export function buildWeek(base: SetupBase, days: number, today: DateKey, id: string): Plan {
+  const { name, description, week } = SETUP_BASES[base];
+  const list = week(days);
+  return makePlan(today, id, base === 'forca-5x5' ? `${name} ${days} dias` : `${name} ${days}×`, description,
+    Object.fromEntries(SETUP_DAYS[days]!.map((k, i) => [k, list[i % list.length]!])));
+}
 
 export const PLAN_TEMPLATES: readonly PlanTemplate[] = [
   {
@@ -287,15 +326,15 @@ export const PLAN_TEMPLATES: readonly PlanTemplate[] = [
   },
   {
     id: 'forca-5x5', name: 'Força 5×5', level: 'Intermediário',
-    summary: 'Seg, qua e sex: poucos exercícios básicos e pesados, subindo a carga a cada treino.',
+    summary: 'Seg, qua e sex: poucos exercícios básicos e pesados, com a carga subindo aos poucos.',
     build: (today, id) => makePlan(today, id, 'Força 5×5',
-      'Treinos A e B alternados (A-B-A numa semana, B-A-B na outra: troque o dia no seletor). Completou todas as séries? Suba a carga.',
+      'Treinos A e B alternados (A-B-A numa semana, B-A-B na outra: troque o dia no seletor). Completou todas as séries? A carga sobe, no máximo uma vez por semana.',
       { SEG: fiveA, QUA: fiveB, SEX: fiveA })
   },
   {
     id: SEED_PLAN_ID, name: 'PPL do app original', level: 'Avançado',
-    summary: 'O plano de exemplo das versões anteriores: 6 dias e domingo opcional, com cargas de referência.',
-    build: (today, id) => seedPlan(today, id)
+    summary: 'O plano de exemplo das versões anteriores: 6 dias e domingo opcional.',
+    build: originalPpl
   }
 ];
 

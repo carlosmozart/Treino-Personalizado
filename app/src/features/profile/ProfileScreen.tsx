@@ -9,16 +9,21 @@ import { useAppStore } from '../../store';
 import { useNow } from '../../hooks/use-now';
 import { NumberField } from '../../ui/NumberField';
 import { formatNumber } from '../../ui/format';
-import { SettingsSection } from './SettingsSection';
+import { AboutCard, SettingsSearch, TrainingSettings } from './SettingsSection';
+import { AppearanceCard, SeasonCard } from './AppearanceCard';
+import { BackupCard } from './BackupCard';
 import { WeightLogSheet } from '../home/WeightLogSheet';
 import { RpgCard } from '../rpg/RpgCard';
 import { ScreenTitle } from '../help/HelpButton';
-import { goToHelp } from '../help/help-nav';
+import { flashAnchor, goToHelp } from '../help/help-nav';
 
 const ACTIVITY: Record<ActivityLevel, string> = { sedentario: 'Sedentário', moderado: 'Moderado (3–5 treinos)', intenso: 'Intenso (6–7 treinos)' };
 const TONE = { info: 'text-primary', success: 'text-success', warning: 'text-warning', danger: 'text-danger' } as const;
 
-/** Perfil, saúde e configurações (O19, O21). */
+// KT09: a tela é comprida; estes atalhos levam direto ao cartão
+const SHORTCUTS = [['seus-dados', 'Meus dados'], ['ajustes-treino', 'Ajustes do treino'], ['aparencia', 'Texto e tema'], ['backup', 'Backup e restauração']] as const;
+
+/** Perfil, saúde e configurações (O19, O21). KT09: dados, treino, leitura e backup antes de RPG e enfeites. */
 export function ProfileScreen() {
   const data = useAppStore(s => s.data);
   const run = useAppStore(s => s.run);
@@ -36,7 +41,12 @@ export function ProfileScreen() {
       <ScreenTitle>{p.name.trim() || 'Perfil'}</ScreenTitle>
       <p className="text-muted">{[h.age !== null ? `${h.age} anos` : '', `Nível ${level.level}`, `${formatNumber(data.gamification.totalXP)} XP`].filter(Boolean).join(' · ')}</p>
 
-      <RpgCard />
+      <SettingsSearch />
+      <nav aria-label="Atalhos do Perfil" className="mt-2 flex flex-wrap gap-2">
+        {SHORTCUTS.map(([anchor, label]) => (
+          <button key={anchor} type="button" onClick={() => void flashAnchor(anchor)} className="min-h-11 flex-auto rounded-xl bg-surface-2 px-3 text-sm font-semibold">{label}</button>
+        ))}
+      </nav>
 
       <Card title="Seus dados" help="seus-dados">
         <Field label="Nome">
@@ -64,7 +74,7 @@ export function ProfileScreen() {
           <div className="text-sm font-semibold text-muted">Peso atual
             <div className="flex min-h-12 flex-wrap items-center justify-between gap-2 text-ink">
               <span className="text-base">{h.weightKg ? `${formatNumber(h.weightKg)} kg` : '—'}</span>
-              <button type="button" onClick={() => setWeighing(true)} aria-label="Registrar peso" className="h-10 shrink-0 rounded-xl bg-surface-2 px-3 text-sm font-bold">+ Registrar</button>
+              <button type="button" onClick={() => setWeighing(true)} aria-label="Registrar peso" className="h-11 shrink-0 rounded-xl bg-surface-2 px-3 text-sm font-bold">+ Registrar</button>
             </div>
           </div>
         </div>
@@ -85,18 +95,22 @@ export function ProfileScreen() {
           </Stat>
           <Stat label="Peso saudável" value={h.ideal ? `${formatNumber(h.ideal.min)}–${formatNumber(h.ideal.max)}` : '—'}><span className="text-sm text-muted">kg</span></Stat>
           <Stat label="Metabolismo basal" value={h.tmb ? `${h.tmb}` : '—'}><span className="text-sm text-muted">kcal/dia</span></Stat>
-          <Stat label="Gasto diário" value={h.tdee ? `${h.tdee}` : '—'}><span className="text-sm text-muted">kcal com atividade</span></Stat>
-          <Stat label="Água" value={h.waterMl ? formatNumber(h.waterMl / 1000) : '—'}><span className="text-sm text-muted">litros por dia</span></Stat>
+          <Stat label="Gasto diário" value={h.tdee ? `${h.tdee}` : '—'}><span className="text-sm text-muted">kcal, com a atividade já incluída</span></Stat>
+          <Stat label="Água" value={h.waterMl ? formatNumber(h.waterMl / 1000) : '—'}><span className="text-sm text-muted">litros por dia, {p.waterGoalMl ? 'sua meta' : 'sugestão'}</span></Stat>
         </dl>
+        <Field label="Minha meta de água (ml)">
+          <NumberField label="Minha meta de água em ml (0 usa a sugestão)" value={p.waterGoalMl ?? 0} onChange={n => set({ waterGoalMl: n > 0 ? n : undefined })} />
+        </Field>
         <Field label="Fórmula do metabolismo">
           <select value={p.tmbFormula} onChange={e => set({ tmbFormula: e.target.value as TmbFormulaId })} className={INPUT}>
-            {Object.entries(TMB_FORMULAS).map(([k, f]) => <option key={k} value={k}>{f.label}{f.recommended ? ' (recomendada)' : ''}</option>)}
+            {Object.entries(TMB_FORMULAS).map(([k, f]) => <option key={k} value={k}>{f.label}{f.recommended ? ' (padrão)' : ''}</option>)}
           </select>
         </Field>
         <More>
           {h.bmiClass && <p>{h.bmiClass.explain}</p>}
           <p className="mt-2">{TMB_FORMULAS[p.tmbFormula]?.explain}</p>
-          <p className="mt-2">O IMC não separa gordura de músculo; use junto com o espelho, as medidas e o % de gordura.</p>
+          <p className="mt-2">O IMC não separa gordura de músculo; use junto com as medidas e o % de gordura. As faixas são para adultos de 20 a 59 anos: antes dos 20 o app não classifica, e dos 60 em diante a referência é outra.</p>
+          <p className="mt-2">O gasto diário já inclui a sua atividade: não some a ele as calorias do treino. A água sugerida é um ponto de partida (35 ml por kg, mais um extra pela atividade); se o seu médico indicou outra quantidade, use a dele.</p>
         </More>
         {/* Z1: seção opcional de protocolo */}
         <label data-help="protocolo-ligar" className="flex min-h-12 items-center justify-between gap-3 border-t border-line pt-3">
@@ -111,7 +125,12 @@ export function ProfileScreen() {
         {protocolJustOn && data.settings.protocolEnabled && <ProtocolFound onClose={() => setProtocolJustOn(false)} />}
       </Card>
 
-      <SettingsSection />
+      <TrainingSettings />
+      <AppearanceCard />
+      <BackupCard />
+      <RpgCard />
+      <SeasonCard />
+      <AboutCard />
     </>
   );
 }

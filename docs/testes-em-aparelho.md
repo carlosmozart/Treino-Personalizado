@@ -3,6 +3,10 @@
 Execute este roteiro em pelo menos um Android físico antes de enviar o APK a novos testadores.
 Use uma instalação nova e, se possível, um aparelho que já tenha o app com dados para a etapa de backup.
 
+Não é preciso anotar. O app registra sozinho o que foi testado e em que condição (tela bloqueada, música, permissões, fonte, TalkBack). No APK de teste, **Perfil › Sobre › Gerar relatório** mostra o que falta do roteiro; no fim, salve o relatório e mande o arquivo.
+
+O registro não percebe três coisas: se o som foi mesmo ouvido e quantas vezes, se a fala do TalkBack fez sentido e se algo ficou feio sem passar da borda. Escreva essas em **Aconteceu algo estranho?**.
+
 ## Instalação e primeira abertura
 
 - Instale o APK e confirme o nome, ícone e tela de abertura.
@@ -23,9 +27,24 @@ Use uma instalação nova e, se possível, um aparelho que já tenha o app com d
 - Exporte o backup e guarde-o no Drive ou em Downloads. Importe-o de volta em uma instalação de teste.
 - Atualize o APK por cima da mesma instalação. Android deve oferecer **Atualizar**, não uma segunda instalação, e os dados devem permanecer.
 - Salve a cópia das fotos de progresso (de preferência com mais de 60) e restaure em outra instalação.
+- Sem senha no backup automático, registre uma pesagem: nada novo deve aparecer em Downloads/TreinoPersonalizado, e a cópia do dia deve aparecer em **Cópias guardadas no app**, no Perfil, e restaurar. Registre outra pesagem no mesmo dia: continua uma cópia só.
 - Ponha uma senha no backup automático, registre uma pesagem e restaure a cópia que saiu em Downloads/TreinoPersonalizado.
 - Responda à pergunta sobre a conta Google no Início, feche e abra o app: a chave em **Perfil › Dados e backup** deve guardar a resposta.
 - Teste sem internet: abra o app, registre uma série e exporte um backup.
+
+- No APK de teste, com um backup de verdade restaurado e pelo menos uma foto de progresso, gere o relatório. A linha **Ensaio do banco novo** deve dizer que a cópia ficou igual. Repita sem internet, e uma vez com um treino aberto.
+- Gere o relatório de novo e feche o app antes de ele aparecer. Abra e gere outra vez: a cópia deve ficar igual.
+
+## Serviços nativos
+
+- Comece um descanso, bloqueie a tela e use −15s, +15s e Pular no aviso. Cada toque deve valer uma vez, e a tela do app deve mostrar o mesmo tempo ao voltar.
+- Deixe um descanso acabar com a tela bloqueada e música tocando. O aviso toca uma vez só. Depois gere o relatório em **Perfil › Sobre** e veja a linha **Último alarme do descanso**.
+- Repita sem a permissão de alarme exato (Android 12 ou mais novo). O relatório deve dizer que faltou a permissão.
+- Feche o app no meio do descanso (deslize dos recentes) e abra de novo: a contagem volta no mesmo treino.
+- Ao salvar um backup, cancele o seletor: não pode aparecer mensagem de sucesso. Depois salve por cima de um backup antigo e restaure o arquivo.
+- Com "Não manter atividades" ligado nas opções do desenvolvedor, salve um backup: o arquivo deve sair completo.
+- Com lembretes ligados, tire a permissão de notificação, abra o app, devolva a permissão e volte ao app. Os lembretes devem chegar, sem repetição. Repita depois de reiniciar o aparelho.
+- Com o relógio ligado, abra o treino em **Progresso › Histórico**: deve aparecer de que app vieram os batimentos. Toque em **Não são deste treino**, feche e abra o app: eles não voltam até tocar em **Voltar a buscar**.
 
 ## Acessibilidade e visual
 

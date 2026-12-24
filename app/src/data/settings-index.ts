@@ -62,13 +62,13 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
   { label: 'Tema', where: 'Perfil › Aparência', anchor: 'aparencia', keywords: 'escuro claro noturno modo' },
   { label: 'Tamanho do texto', where: 'Perfil › Aparência', anchor: 'aparencia', keywords: 'fonte letra grande pequena' },
   { label: 'Cor de destaque', where: 'Perfil › Aparência', anchor: 'aparencia', keywords: 'cor azul roxo rosa laranja dourado' },
-  { label: 'Temas de época', where: 'Perfil › Aparência', anchor: 'aparencia', keywords: 'natal halloween enfeite calendário do advento portas presentes' },
-  { label: 'Cores da época (abóbora no Halloween, vermelho no Natal)', where: 'Perfil › Aparência', anchor: 'aparencia', keywords: 'natal halloween cor' },
-  { label: 'Também durante o treino (só um enfeite parado)', where: 'Perfil › Aparência', anchor: 'aparencia', keywords: 'enfeite treino época' },
+  { label: 'Temas de época', where: 'Perfil › Temas de época', anchor: 'temas-de-epoca', keywords: 'natal halloween enfeite calendário do advento portas presentes' },
+  { label: 'Cores da época (abóbora no Halloween, vermelho no Natal)', where: 'Perfil › Temas de época', anchor: 'temas-de-epoca', keywords: 'natal halloween cor' },
+  { label: 'Também durante o treino (só um enfeite parado)', where: 'Perfil › Temas de época', anchor: 'temas-de-epoca', keywords: 'enfeite treino época' },
   { label: 'Menos movimento (sem animações nem neve)', where: 'Perfil › Aparência', anchor: 'aparencia', keywords: 'animação neve parado' },
-  { label: 'Sacudir o celular faz nevar (globo de neve, no Natal)', where: 'Perfil › Aparência', anchor: 'aparencia', keywords: 'natal neve sacudir globo' },
+  { label: 'Sacudir o celular faz nevar (globo de neve, no Natal)', where: 'Perfil › Temas de época', anchor: 'temas-de-epoca', keywords: 'natal neve sacudir globo' },
   { label: 'Resumo da semana e do mês no Início', where: 'Perfil › Aparência', anchor: 'aparencia', keywords: 'resumo início' },
-  { label: 'Gorrinho de Natal na sequência do Início (presente do advento)', where: 'Perfil › Aparência', anchor: 'aparencia', keywords: 'natal gorro presente' },
+  { label: 'Gorrinho de Natal na sequência do Início (presente do advento)', where: 'Perfil › Temas de época', anchor: 'temas-de-epoca', keywords: 'natal gorro presente' },
   // Dados e backup
   { label: 'Fazer backup', where: 'Perfil › Dados e backup', anchor: 'backup', keywords: 'salvar cópia exportar celular novo' },
   { label: 'Restaurar backup', where: 'Perfil › Dados e backup', anchor: 'backup', keywords: 'importar recuperar celular novo' },
@@ -82,10 +82,12 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
   { label: 'Procurar atualização', where: 'Perfil › Sobre', anchor: 'sobre', keywords: 'versão nova atualizar' },
   { label: 'Novidades', where: 'Perfil › Sobre', anchor: 'sobre', keywords: 'versão o que mudou' },
   { label: 'Créditos e licenças', where: 'Perfil › Sobre', anchor: 'sobre', keywords: 'ilustrações licença' },
+  { label: 'Gerar relatório', where: 'Perfil › Sobre', anchor: 'sobre', keywords: 'log diagnóstico exportar conferir erro teste' },
   { label: 'Registro de erros', where: 'Perfil › Sobre', anchor: 'sobre', keywords: 'erro bug problema' },
   { label: 'Relatar um problema', where: 'Perfil › Sobre', anchor: 'sobre', keywords: 'bug erro github' },
   // Seus dados e Saúde
   { label: 'Nome, nascimento, sexo, altura e atividade', where: 'Perfil › Seus dados', anchor: 'seus-dados', keywords: 'perfil idade peso meta' },
+  { label: 'Minha meta de água', where: 'Perfil › Saúde', anchor: 'saude', keywords: 'hidratação litros ml beber' },
   { label: 'Fórmula do metabolismo', where: 'Perfil › Saúde', anchor: 'saude', keywords: 'tmb calorias gasto' },
   { label: 'Protocolo: hormônios, peptídeos e medicamentos', where: 'Perfil › Saúde', anchor: 'protocolo-ligar', keywords: 'hormônio peptídeo medicamento dose' }
 ];

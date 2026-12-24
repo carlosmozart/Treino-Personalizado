@@ -1,10 +1,8 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { DAY_KEYS } from '../../domain/ai-plan';
-import { activeMs, isExerciseDone, joinDay, joinKey, nextOpenExercise, pauseSession, resumeSession, sessionProgress, sessionToWorkout, type ActiveSession } from '../../domain/session';
-import { LeftoversNotice, WorkoutPreview } from './WorkoutExtras';
+import { activeMs, isExerciseDone, joinDay, joinKey, nextOpenExercise, pauseSession, resumeSession, sessionProgress, type ActiveSession } from '../../domain/session';
+import { FinishFailed, LeftoversNotice, WorkoutPreview } from './WorkoutExtras';
 import { HoldBar, nextHoldSet, startHold } from './HoldTimer';
-import { workoutVolume } from '../../domain/workouts';
-import { useVolumeOptions } from '../../hooks/use-volume-options';
 import { updateMeta, updateSettings } from '../../domain/actions';
 import { Icon } from '../../ui/Icon';
 import { SwipeNav } from '../../ui/SwipeNav';
@@ -12,10 +10,11 @@ import { useNow } from '../../hooks/use-now';
 import { useWakeLock } from '../../hooks/use-wake-lock';
 import { IDLE_SCREEN_MS, useIdle } from '../../hooks/use-idle';
 import { useAppStore } from '../../store';
-import { Sheet } from '../../ui/Sheet';
-import { dayTitle, formatClock, formatNumber, plural, shortDate } from '../../ui/format';
+import { Sheet, SheetAction } from '../../ui/Sheet';
+import { dayTitle, plural } from '../../ui/format';
 import { rotationTitle } from '../../domain/rotation';
 import { ExerciseCard } from './ExerciseCard';
+import { WorkoutHeader } from './WorkoutHeader';
 import { useRestStore } from './rest-store';
 import { useWorkoutUi } from './workout-ui';
 import { WorkoutSettingsFields } from '../profile/SettingsSection';
@@ -67,6 +66,7 @@ function useCompactHeader(): boolean {
 export function ActiveWorkout({ session }: { session: ActiveSession }) {
   const now = useNow(1000);
   const [finishing, setFinishing] = useState(false);
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   // treino livre começa vazio: já abre a busca
   const [adding, setAdding] = useState(session.exercises.length === 0);
@@ -76,10 +76,6 @@ export function ActiveWorkout({ session }: { session: ActiveSession }) {
   const resting = useRestStore(s => s.endsAt !== null);
   const idle = useIdle(IDLE_SCREEN_MS, resting);
   useWakeLock(keepScreenOn && !session.pausedAt && !session.preview && !idle);
-  const progress = sessionProgress(session);
-  // T20: o volume do treino até agora, somando as séries marcadas
-  const volumeOpts = useVolumeOptions();
-  const liveVolume = useMemo(() => { const w = sessionToWorkout(session, new Date()); return w ? workoutVolume(w, volumeOpts) : 0; }, [session, volumeOpts]);
   const run = useAppStore(s => s.run);
   const focus = useAppStore(s => s.data?.settings.focusMode ?? false);
   const total = session.exercises.length;
@@ -98,7 +94,6 @@ export function ActiveWorkout({ session }: { session: ActiveSession }) {
   const pause = () => { update(s => pauseSession(s, new Date())); useRestStore.getState().pause(); };
   const resume = () => { update(s => resumeSession(s, new Date())); useRestStore.getState().resume(); };
 
-  const pct = progress.setsTotal ? (progress.setsDone / progress.setsTotal) * 100 : 0;
   const shownKey = `${session.id}${session.preview ? ':previa' : ''}`;
   const headerRef = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -186,78 +181,8 @@ export function ActiveWorkout({ session }: { session: ActiveSession }) {
 
   return (
     <div data-workout="">
-      {/* N3: cabeçalho fixo com tempo, séries e o botão de concluir sempre à mão; compacto ao rolar */}
-      <header ref={headerRef} data-compacto={compact ? '' : undefined}
-        className="safe-top fixed inset-x-0 top-0 z-20 border-b border-line bg-page/95 backdrop-blur">
-      <div className={`mx-auto max-w-xl px-4 ${compact ? 'pb-2 pt-2' : 'pb-3 pt-3'}`}>
-        <div className="flex items-center gap-3">
-          <div className="min-w-0 flex-1">
-            {/* sem o dia da semana ("Quarta: B: Costas" → "B: Costas"); aberto, até duas linhas (W17) */}
-            <h1 title={session.dayName || 'Treino'} className={`break-words font-black leading-tight ${compact ? 'truncate text-base' : 'line-clamp-2 text-xl'}`}>{title}</h1>
-            <p className={`text-muted tabular-nums ${compact ? 'truncate text-xs' : 'text-sm'}`}>
-              {session.backdated ? `Treino de ${shortDate(session.date)} · ${session.backdated.durationMin} min` : `${paused ? 'Pausado · ' : ''}${formatClock(elapsed)}`} · {progress.setsDone}/{progress.setsTotal} séries{liveVolume > 0 ? ` · ${formatNumber(liveVolume)} kg` : ''}{deload ? ' · deload' : ''}
-            </p>
-          </div>
-          {compact ? (
-            // compacto: só pausar e concluir; ajustes, modo foco e trocar voltam ao subir
-            !session.backdated && (
-              <button type="button" onClick={paused ? resume : pause} aria-label={paused ? 'Continuar o treino' : 'Pausar o treino'}
-                className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-muted">
-                <Icon name={paused ? 'continuar' : 'pausar'} />
-              </button>
-            )
-          ) : (
-            <>
-              <button type="button" onClick={() => setSettingsOpen(true)} aria-label="Ajustes do treino"
-                className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-muted">
-                <Icon name="ajustes" />
-              </button>
-              <button type="button" onClick={() => run((d, t) => updateSettings(d, { focusMode: !focus }, t))} aria-pressed={focus}
-                aria-label={focus ? 'Ver todos os exercícios' : 'Um exercício por vez'}
-                className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-muted">
-                <Icon name={focus ? 'opcoes' : 'treino'} />
-              </button>
-            </>
-          )}
-          <button type="button" onClick={() => setFinishing(true)}
-            className="h-11 shrink-0 rounded-xl bg-primary px-4 font-bold text-white">
-            Concluir
-          </button>
-        </div>
-        <SetTicks session={session} pct={pct} />
-        {/* S1: um número por exercício, preenchido conforme avança; toque leva até ele */}
-        <ol aria-label="Exercícios do treino" className="-mx-1 mt-2 flex gap-1.5 overflow-x-auto px-1 pb-1">
-          {session.exercises.map((ex, i) => {
-            const isDone = isExerciseDone(ex);
-            const started = !isDone && ex.sets.some(x => x.done);
-            const here = focus && i === at;
-            return (
-              <li key={`${ex.slotId}-${i}`} className="shrink-0">
-                <button type="button" onClick={() => goTo(i)} aria-label={`Ir para ${ex.name}${isDone ? ', concluído' : started ? ', em andamento' : ''}`}
-                  aria-current={here ? 'step' : undefined}
-                  className={`flex items-center justify-center rounded-full text-sm font-bold tabular-nums ${compact ? 'size-8' : 'size-9'} ${
-                    isDone ? 'bg-success text-white' : started ? 'border-2 border-primary text-ink' : 'bg-surface-2 text-muted'
-                  } ${here ? 'ring-2 ring-primary ring-offset-2 ring-offset-page' : ''}`}>
-                  {i + 1}
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-        {!compact && <div className="mt-1 flex items-center gap-4">
-          {/* W3: pausar o relógio e o descanso */}
-          {!session.backdated && (
-            <button type="button" onClick={paused ? resume : pause} aria-label={paused ? 'Continuar o treino' : 'Pausar o treino'}
-              className="flex h-9 items-center gap-1 text-sm font-semibold text-muted">
-              <Icon name={paused ? 'continuar' : 'pausar'} className="size-4" />{paused ? 'Continuar' : 'Pausar'}
-            </button>
-          )}
-          <button type="button" onClick={() => setSwitching(true)} className="h-9 text-sm font-semibold text-muted">
-            Trocar ou cancelar treino
-          </button>
-        </div>}
-      </div>
-      </header>
+      <WorkoutHeader ref={headerRef} session={session} title={title} compact={compact} elapsed={elapsed} deload={deload} current={focus ? at : null}
+        onPause={paused ? resume : pause} onOptions={() => setOptionsOpen(true)} onFinish={() => setFinishing(true)} onGoTo={goTo} />
       <div aria-hidden="true" style={{ height: headerHeight }} />
 
       {/* W3: pausado: relógio e descanso parados até continuar (ou marcar uma série) */}
@@ -276,6 +201,14 @@ export function ActiveWorkout({ session }: { session: ActiveSession }) {
       {session.exercises.length === 0 && (
         <p className="mt-4 rounded-2xl border border-line bg-surface p-4 text-muted">Treino livre: adicione os exercícios que for fazer. Ele entra no histórico como qualquer treino.</p>
       )}
+      {/* KT09: o que se usa uma vez por treino fica num menu; no topo ficam o tempo, pausar e concluir */}
+      <Sheet title="Opções do treino" open={optionsOpen} onClose={() => setOptionsOpen(false)}>
+        <SheetAction onClick={() => { setOptionsOpen(false); run((d, t) => updateSettings(d, { focusMode: !focus }, t)); }}>
+          <Icon name={focus ? 'opcoes' : 'treino'} />{focus ? 'Ver todos os exercícios' : 'Um exercício por vez'}
+        </SheetAction>
+        <SheetAction onClick={() => { setOptionsOpen(false); setSettingsOpen(true); }}><Icon name="ajustes" />Ajustes do treino</SheetAction>
+        <SheetAction onClick={() => { setOptionsOpen(false); setSwitching(true); }}><Icon name="trocar" />Trocar ou cancelar treino</SheetAction>
+      </Sheet>
       {/* R5: descanso, som, gesto e carga sem sair do treino */}
       <Sheet title="Ajustes do treino" open={settingsOpen} onClose={() => setSettingsOpen(false)}>
         <div className="px-1 pb-3"><WorkoutSettingsFields openFirst /></div>
@@ -301,7 +234,7 @@ export function ActiveWorkout({ session }: { session: ActiveSession }) {
       ) : (
         <div className="mt-4 space-y-3">
           {session.exercises.map((ex, i) => (
-            <div key={`${ex.slotId}-${i}`} id={`exercicio-${i}`} className="scroll-mt-[calc(8.5rem+env(safe-area-inset-top))]"><ExerciseCard session={session} index={i} /></div>
+            <div key={`${ex.slotId}-${i}`} id={`exercicio-${i}`} className="scroll-mt-[calc(9.5rem+env(safe-area-inset-top))]"><ExerciseCard session={session} index={i} /></div>
           ))}
         </div>
       )}
@@ -421,12 +354,14 @@ function SwitchSheet({ open, onClose, session }: { open: boolean; onClose: () =>
 function FinishSheet({ open, onClose, session }: { open: boolean; onClose: () => void; session: ActiveSession }) {
   const finish = useAppStore(s => s.finishWorkout);
   const discard = useAppStore(s => s.discardWorkout);
+  const saving = useAppStore(s => !!s.finishing);
+  const failed = useAppStore(s => s.finishError);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const p = sessionProgress(session);
 
-  function done() {
+  async function done() {
     const id = session.id;
-    if (finish() === 'saved') {
+    if (await finish() === 'saved') {
       useRestStore.getState().stop();
       useWorkoutUi.getState().showSummary(id);
       onClose();
@@ -444,19 +379,20 @@ function FinishSheet({ open, onClose, session }: { open: boolean; onClose: () =>
             {plural(p.setsDone, 'série feita', 'séries feitas')} de {p.setsTotal} · {p.exercisesDone} de {plural(p.exercisesTotal, 'exercício completo', 'exercícios completos')}
           </p>
           {!p.complete && <p className="mt-1 text-sm text-warning">Treino incompleto: só as séries marcadas entram no histórico, e o check-in vale meio XP.</p>}
-          <button type="button" onClick={done} className="mt-4 h-12 w-full rounded-xl bg-primary text-base font-bold text-white">
-            {p.complete ? 'Finalizar treino' : 'Finalizar assim'}
+          {failed && !saving && <FinishFailed reason={failed} />}
+          <button type="button" onClick={() => void done()} disabled={saving} className="mt-4 h-12 w-full rounded-xl bg-primary text-base font-bold text-white disabled:opacity-60">
+            {saving ? 'Salvando…' : failed ? 'Tentar novamente' : p.complete ? 'Finalizar treino' : 'Finalizar assim'}
           </button>
         </>
       )}
-      <button type="button" onClick={onClose} className="mt-2 h-12 w-full rounded-xl bg-surface-2 text-base font-bold">Continuar treinando</button>
+      <button type="button" onClick={onClose} disabled={saving} className="mt-2 h-12 w-full rounded-xl bg-surface-2 text-base font-bold disabled:opacity-60">Continuar treinando</button>
       {confirmDiscard ? (
-        <button type="button" onClick={() => { discard(); useRestStore.getState().stop(); setConfirmDiscard(false); onClose(); }}
-          className="mt-2 h-12 w-full rounded-xl border border-danger text-base font-bold text-danger">
+        <button type="button" onClick={() => { discard(); useRestStore.getState().stop(); setConfirmDiscard(false); onClose(); }} disabled={saving}
+          className="mt-2 h-12 w-full rounded-xl border border-danger text-base font-bold text-danger disabled:opacity-60">
           Confirmar: descartar sem salvar
         </button>
       ) : (
-        <button type="button" onClick={() => setConfirmDiscard(true)} className="mt-2 h-12 w-full text-base font-semibold text-danger">Descartar treino</button>
+        <button type="button" onClick={() => setConfirmDiscard(true)} disabled={saving} className="mt-2 h-12 w-full text-base font-semibold text-danger disabled:opacity-60">Descartar treino</button>
       )}
     </Sheet>
   );
@@ -486,33 +422,6 @@ function ProgressionNotice({ session }: { session: ActiveSession }) {
   );
 }
 
-/** Até quantas séries a barra mostra uma marca por série; acima disso, a barra contínua. */
-const MAX_TICKS = 40;
-
-/**
- * A barra do treino com uma marca por série (o cardio é uma marca): feita em verde, aquecimento em
- * tom de atenção. Dá para contar quantas faltam sem abrir os exercícios.
- */
-function SetTicks({ session, pct }: { session: ActiveSession; pct: number }) {
-  const ticks = session.exercises.flatMap(ex => (ex.mode === 'cardio'
-    ? [{ done: !!ex.cardio?.done, warmup: false }]
-    : ex.sets.map(s => ({ done: s.done, warmup: s.kind === 'warmup' }))));
-  if (!ticks.length || ticks.length > MAX_TICKS) {
-    return (
-      <div className="mt-2 h-1.5 rounded-full bg-surface-2" aria-hidden="true">
-        <div className="h-1.5 rounded-full bg-success transition-[width]" style={{ width: `${pct}%` }} />
-      </div>
-    );
-  }
-  return (
-    <div className="mt-2 flex h-1.5 gap-0.5" aria-hidden="true" data-testid="marcas-de-series">
-      {ticks.map((t, i) => (
-        <span key={i} className={`h-full flex-1 rounded-sm ${t.done ? (t.warmup ? 'bg-success/60' : 'bg-success') : t.warmup ? 'bg-warning/30' : 'bg-surface-2'}`} />
-      ))}
-    </div>
-  );
-}
-
 /** Y28: a observação do treino no plano, no topo; longa, fica em três linhas até tocar em "Ver tudo". */
 function DayNote({ session }: { session: ActiveSession }) {
   const note = useAppStore(s => s.data?.plans[session.planId]?.days[session.dayKey]?.note?.trim());
@@ -522,7 +431,7 @@ function DayNote({ session }: { session: ActiveSession }) {
   return (
     <section aria-label="Observação do treino" className="mt-3 rounded-2xl border border-line bg-surface p-4 text-sm">
       <p className={`whitespace-pre-line ${long && !open ? 'line-clamp-3' : ''}`}><span aria-hidden>✎ </span>{note}</p>
-      {long && <button type="button" onClick={() => setOpen(o => !o)} className="mt-1 h-9 font-semibold text-primary">{open ? 'Ver menos' : 'Ver tudo'}</button>}
+      {long && <button type="button" onClick={() => setOpen(o => !o)} className="mt-1 h-11 font-semibold text-primary">{open ? 'Ver menos' : 'Ver tudo'}</button>}
     </section>
   );
 }

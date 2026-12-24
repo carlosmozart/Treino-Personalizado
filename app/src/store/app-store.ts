@@ -9,6 +9,7 @@ import type { MigrationReport } from '../domain/legacy/migrate';
 import type { RewardEvent } from '../domain/rewards';
 import { repeatSession, startSession, type ActiveSession } from '../domain/session';
 import { createPersister, type Persister } from '../storage/persister';
+import { SessionConflictError } from '../storage/app-db';
 import type { Repository } from '../storage/repository';
 import type { StartupResult } from '../storage/startup';
 
@@ -20,6 +21,12 @@ export interface AppStoreDeps {
   saveDelay?: number;
 }
 
+/**
+ * O resultado de concluir: 'saved' só depois de o banco confirmar. 'busy': já está sendo salvo.
+ * 'conflict' (outra janela gravou outro treino) e 'failed': o treino continua aberto; dá para tentar de novo.
+ */
+export type FinishOutcome = 'saved' | 'empty' | 'no-session' | 'busy' | 'conflict' | 'failed';
+
 export interface AppState {
   status: 'loading' | 'ready' | 'error';
   error: string | null;
@@ -27,6 +34,10 @@ export interface AppState {
   saveError: string | null;
   data: AppData | null;
   session: ActiveSession | null;
+  /** O id do treino que está sendo salvo no histórico agora. */
+  finishing: string | null;
+  /** Por que a última tentativa de concluir falhou; some ao tentar de novo. */
+  finishError: string | null;
   startup: { kind: StartupResult['kind']; report?: MigrationReport } | null;
   /** Recompensas ainda não mostradas, em ordem. */
   events: RewardEvent[];
@@ -35,6 +46,13 @@ export interface AppState {
   init(): Promise<void>;
   /** Aplica uma ação pura do domínio aos dados. */
   run(action: (data: AppData, now: Date) => actions.ActionResult): void;
+  /**
+   * KT03: restaura um backup: grava os dados novos e os de antes numa transação só, e só então os
+   * mostra. O treino aberto continua. Devolve null, ou por que não deu (nada muda).
+   */
+  restore(action: (data: AppData, now: Date) => actions.ActionResult): Promise<string | null>;
+  /** Volta aos dados de antes da última restauração (os de agora ficam guardados no lugar deles). */
+  undoRestore(): Promise<string | null>;
   startWorkout(planId: string, dayKey: DayKey): boolean;
   /** Repetir hoje (R4) um treino do histórico. Não substitui um treino em andamento. */
   repeatWorkout(workoutId: string): boolean;
@@ -43,7 +61,7 @@ export interface AppState {
   updateSession(change: (session: ActiveSession) => ActiveSession): void;
   discardWorkout(): void;
   /** `at`: a hora do fim (W4: o treino esquecido acaba na última série mais o descanso). */
-  finishWorkout(at?: Date, auto?: boolean): 'saved' | 'empty' | 'no-session';
+  finishWorkout(at?: Date, auto?: boolean): Promise<FinishOutcome>;
   takeEvents(): RewardEvent[];
   /** Grava o que estiver pendente (ao sair do app, antes de exportar). */
   flush(): Promise<void>;
@@ -63,23 +81,59 @@ export function createAppStore(deps: AppStoreDeps) {
     // o aviso só some quando nem os dados nem o treino em andamento têm falha pendente
     const onSaved = () => { if (get().saveError && !dataPersister.failure && !sessionPersister.failure) set({ saveError: null }); };
     const options = { delay: deps.saveDelay ?? 250, onError, onSaved };
-    /** Há um treino concluído que ainda pode não estar no histórico gravado. */
-    let finishedUnsaved = false;
     dataPersister = createPersister(value => deps.repo.saveData(value), options);
-    sessionPersister = createPersister(async value => {
-      // a sessão gravada é a única cópia do treino concluído até o histórico ser salvo: só depois
-      // disso ela pode ser apagada (ou dar lugar a outro treino)
-      if (finishedUnsaved) {
-        await dataPersister.flush();
-        if (dataPersister.failure) throw dataPersister.failure.error;
-        finishedUnsaved = false;
-      }
-      await deps.repo.saveSession(value);
-    }, options);
+    sessionPersister = createPersister(value => deps.repo.saveSession(value), options);
+
+    /** Os dados com o treino concluído, sem publicar nada. */
+    function conclude(data: AppData, open: ActiveSession, t: Date, auto: boolean | undefined) {
+      // W4: o salvo sozinho leva a marca (e pode ser reaberto); concluir de novo tira a marca
+      const { autoFinished: _a, ...rest } = open;
+      const result = actions.finishWorkout(data, auto ? { ...rest, autoFinished: true as const } : rest, t);
+      if (result.kind === 'empty') return null;
+      const unlocked = unlockAchievements(result.data, t);
+      return { data: unlocked.data, events: [...result.events, ...unlocked.events] };
+    }
+
+    /** Grava o treino concluído e só então o publica. Roda com as duas filas de gravação paradas. */
+    async function saveFinished(id: string, t: Date, auto: boolean | undefined): Promise<FinishOutcome> {
+      const { data, session } = get();
+      if (!data || session?.id !== id) return 'no-session';
+      const saved = conclude(data, session, t, auto);
+      if (!saved) return 'empty';
+      await deps.repo.finishSession(saved.data, id);
+      // uma pesagem, o relógio ou uma série mexida durante a gravação: refaz a conclusão por cima
+      // (o treino é o mesmo, pelo id) e grava de novo
+      const latest = get();
+      const changed = latest.data !== data || latest.session !== session;
+      const final = (changed && (conclude(latest.data!, latest.session!, t, auto) ?? conclude(latest.data!, session, t, auto))) || saved;
+      // o que ficou na fila é de antes da conclusão: não pode ser gravado por cima dela
+      if (changed || dataPersister.pending) dataPersister.schedule(final.data);
+      if (sessionPersister.pending) sessionPersister.schedule(null);
+      set(state => ({ data: final.data, session: null, events: [...state.events, ...final.events] }));
+      return 'saved';
+    }
 
     function commit(data: AppData, events: RewardEvent[]) {
       set(state => ({ data, events: events.length ? [...state.events, ...events] : state.events }));
       dataPersister.schedule(data);
+    }
+
+    /** Troca todos os dados com a fila de gravação parada; em falha, tudo fica como estava. */
+    async function replaceAll(t: Date, apply: (from: AppData) => actions.ActionResult): Promise<string | null> {
+      try {
+        await dataPersister.exclusive(async () => {
+          const before = get().data;
+          if (!before) throw new Error('Os dados ainda não abriram.');
+          const next = apply(before);
+          await deps.repo.replaceData(next.data, { at: t.toISOString(), data: before });
+          // algo mudou durante a gravação: aplica de novo por cima; o que ficou na fila é de antes
+          const latest = get().data!;
+          const final = latest === before ? next : apply(latest);
+          if (latest !== before || dataPersister.pending) dataPersister.schedule(final.data);
+          set(state => ({ data: final.data, events: [...state.events, ...final.events] }));
+        });
+        return null;
+      } catch (error) { return message(error); }
     }
 
     return {
@@ -88,6 +142,8 @@ export function createAppStore(deps: AppStoreDeps) {
       saveError: null,
       data: null,
       session: null,
+      finishing: null,
+      finishError: null,
       startup: null,
       events: [],
 
@@ -125,9 +181,28 @@ export function createAppStore(deps: AppStoreDeps) {
         else if (result.events.length) set(state => ({ events: [...state.events, ...result.events] }));
       },
 
+      async restore(action) {
+        if (get().finishing) return 'O treino está sendo salvo. Tente de novo em instantes.';
+        const t = now();
+        const apply = (from: AppData) => {
+          const result = action(from, t);
+          const unlocked = unlockAchievements(result.data, t);
+          return { data: unlocked.data, events: [...result.events, ...unlocked.events] };
+        };
+        return replaceAll(t, apply);
+      },
+
+      async undoRestore() {
+        try {
+          const previous = await deps.repo.loadPrevious();
+          if (!previous) return 'Não há dados guardados de antes.';
+          return await replaceAll(now(), () => ({ data: previous.data, events: [] }));
+        } catch (error) { return message(error); }
+      },
+
       startWorkout(planId, dayKey) {
         const { data } = get();
-        if (!data) return false;
+        if (!data || get().finishing) return false;
         const started = startSession(data, planId, dayKey, now(), makeId());
         if (!started) return false;
         // W11: com a prévia ligada, o treino abre nela e o relógio começa no "Começar"
@@ -167,25 +242,30 @@ export function createAppStore(deps: AppStoreDeps) {
       },
 
       discardWorkout() {
-        set({ session: null });
+        if (get().finishing) return;
+        set({ session: null, finishError: null });
         sessionPersister.schedule(null);
       },
 
-      finishWorkout(at, auto) {
-        const { data, session: open } = get();
+      async finishWorkout(at, auto) {
+        const { data, session: open, finishing } = get();
+        if (finishing) return 'busy';
         if (!data || !open) return 'no-session';
         const t = at ?? now();
-        // W4: o salvo sozinho leva a marca (e pode ser reaberto); concluir de novo tira a marca
-        const { autoFinished: _a, ...rest } = open;
-        const session = auto ? { ...rest, autoFinished: true as const } : rest;
-        const result = actions.finishWorkout(data, session, t);
-        if (result.kind === 'empty') return 'empty';
-        const unlocked = unlockAchievements(result.data, t);
-        commit(unlocked.data, [...result.events, ...unlocked.events]);
-        finishedUnsaved = true;
-        set({ session: null });
-        sessionPersister.schedule(null);
-        return 'saved';
+        if (!conclude(data, open, t, auto)) return 'empty';
+        set({ finishing: open.id, finishError: null });
+        try {
+          // o último rascunho primeiro: se a conclusão falhar, é ele que sobra
+          await get().flush();
+          const unsaved = sessionPersister.failure ?? dataPersister.failure;
+          if (unsaved) throw unsaved.error;
+          return await dataPersister.exclusive(() => sessionPersister.exclusive(() => saveFinished(open.id, t, auto)));
+        } catch (error) {
+          set({ finishError: message(error) });
+          return error instanceof SessionConflictError ? 'conflict' : 'failed';
+        } finally {
+          set({ finishing: null });
+        }
       },
 
       takeEvents() {

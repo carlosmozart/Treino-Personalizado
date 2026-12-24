@@ -63,28 +63,34 @@ export function ForgottenWatcher() {
   const settings = useAppStore(s => s.data?.settings);
   const update = useAppStore(s => s.updateSession);
   const finish = useAppStore(s => s.finishWorkout);
+  const saving = useAppStore(s => !!s.finishing);
+  const failed = useAppStore(s => s.finishError);
+  const [attempt, setAttempt] = useState(0);
   const now = useNow(5000, !!session);
   const minutes = settings?.forgottenMinutes ?? 45;
   const state = session ? forgottenState(session, new Date(now), minutes) : 'ok';
-  const finishAt = (at: Date) => {
+  const finishAt = async (at: Date) => {
     if (!session) return;
     const id = session.id;
-    if (finish(at, true) === 'saved') {
+    if (await finish(at, true) === 'saved') {
       useRestStore.getState().stop();
       useWorkoutUi.getState().showSummary(id);
       useUiStore.getState().setTab('treino');
     }
   };
   useEffect(() => {
-    if (state === 'finish' && session) finishAt(forgottenEnd(session, settings?.restSeconds ?? 90, new Date()));
-    // só reage quando o estado do treino esquecido muda
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- de propósito: só reage quando o estado do treino esquecido muda
-  }, [state]);
+    if (state !== 'finish' || !session) return;
+    void finishAt(forgottenEnd(session, settings?.restSeconds ?? 90, new Date()));
+    // KT01: se não deu para salvar, o treino continua aberto e tenta de novo daqui a pouco
+    const retry = setTimeout(() => setAttempt(n => n + 1), 30_000);
+    return () => clearTimeout(retry);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- de propósito: só reage quando o estado do treino esquecido muda (ou na nova tentativa)
+  }, [state, attempt]);
   if (!session) return null;
   return (
-    <ForgottenSheet open={state === 'ask'} minutes={minutes}
+    <ForgottenSheet open={state === 'ask' || (state === 'finish' && (!!failed || attempt > 0))} minutes={minutes} saving={saving} failed={failed}
       onKeep={() => update(s => ({ ...s }))}
-      onFinish={() => finishAt(forgottenEnd(session, settings?.restSeconds ?? 90, new Date()))} />
+      onFinish={() => void finishAt(forgottenEnd(session, settings?.restSeconds ?? 90, new Date()))} />
   );
 }
 
@@ -101,14 +107,26 @@ export function ReopenButton({ w, className = '' }: { w: Workout; className?: st
   return <button type="button" onClick={reopen} className={`h-11 rounded-xl bg-surface-2 px-4 font-semibold ${className}`}>Reabrir o treino</button>;
 }
 
+/** KT01: concluir falhou; o treino continua aberto, com tudo marcado. */
+export function FinishFailed({ reason }: { reason: string }) {
+  return (
+    <p role="alert" className="mt-3 rounded-xl border border-danger/60 p-3 text-sm">
+      <strong>O treino ainda não foi salvo.</strong> Ele continua aberto, com tudo o que você marcou. Libere espaço no aparelho e tente de novo. ({reason})
+    </p>
+  );
+}
+
 /** W4: o treino parado há muito tempo pergunta se continua. */
-export function ForgottenSheet({ open, minutes, onKeep, onFinish }: { open: boolean; minutes: number; onKeep: () => void; onFinish: () => void }) {
+export function ForgottenSheet({ open, minutes, onKeep, onFinish, saving = false, failed = null }: {
+  open: boolean; minutes: number; onKeep: () => void; onFinish: () => void; saving?: boolean; failed?: string | null;
+}) {
   return (
     <Sheet title="Ainda treinando?" open={open} onClose={onKeep}>
       <p className="px-1 pb-3 text-muted">Nada marcado há {minutes} minutos. Sem resposta em 5 minutos, o treino é salvo sozinho, terminando na última série mais o descanso; nada se perde.</p>
+      {failed && !saving && <div className="pb-3"><FinishFailed reason={failed} /></div>}
       <div className="grid gap-2">
-        <button type="button" onClick={onKeep} className="h-12 rounded-xl bg-primary text-base font-bold text-white">Continuar treinando</button>
-        <button type="button" onClick={onFinish} className="h-12 rounded-xl bg-surface-2 text-base font-bold">Finalizar agora</button>
+        <button type="button" onClick={onKeep} disabled={saving} className="h-12 rounded-xl bg-primary text-base font-bold text-white disabled:opacity-60">Continuar treinando</button>
+        <button type="button" onClick={onFinish} disabled={saving} className="h-12 rounded-xl bg-surface-2 text-base font-bold disabled:opacity-60">{saving ? 'Salvando…' : failed ? 'Tentar novamente' : 'Finalizar agora'}</button>
       </div>
     </Sheet>
   );

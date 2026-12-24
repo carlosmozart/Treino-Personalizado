@@ -86,7 +86,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'editar-dia', area: 'plano', title: 'Editar os exercícios de um dia',
     where: 'Plano › cartão do dia',
-    what: 'Toque num exercício para mudar séries, repetições, carga e descanso, e para fazer as últimas séries em drop-set ou rest-pause, e para ligar o 5/3/1 pela carga máxima de treino (TM). "Depois da primeira série" deixa as outras mais leves (back-off, numa % da primeira, com as próprias repetições; só a primeira decide quando a carga sobe). "Até a falha" vale para nenhuma, a última, todas ou as séries que você escolher. "Segurar cada rep" põe uma pausa em cada repetição, com um guia que conta no treino. "Adicionar exercício" no fim do dia busca na biblioteca. No lápis do dia fica a "Observação do treino", que aparece no topo quando o treino começa, e o "Segundo treino no mesmo dia", que o Início oferece depois do primeiro.',
+    what: 'Toque num exercício para mudar séries, repetições, carga e descanso, e para fazer as últimas séries em drop-set ou rest-pause, e para ligar o 5/3/1 pela carga máxima de treino (TM), num ciclo de quatro treinos deste exercício. "Depois da primeira série" deixa as outras mais leves (back-off, numa % da primeira, com as próprias repetições; só a primeira decide quando a carga sobe). "Até a falha" vale para nenhuma, a última, todas ou as séries que você escolher. "Segurar cada rep" põe uma pausa em cada repetição, com um guia que conta no treino. "Adicionar exercício" no fim do dia busca na biblioteca. No lápis do dia fica a "Observação do treino", que aparece no topo quando o treino começa, e o "Segundo treino no mesmo dia", que o Início oferece depois do primeiro.',
     keywords: 'séries repetições carga descanso adicionar drop rest pause técnica observação nota falha amrap 531 wendler tm segundo treino dois por dia backoff back-off principal top set segurar isometria reabilitação', go: { tab: 'plano', anchor: 'dias' }
   },
   {
@@ -98,13 +98,13 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'rotacao', area: 'plano', title: 'Dias da semana ou rotação A/B/C',
     where: 'Plano › Como o plano anda',
-    what: 'Por dia da semana, cada treino tem o seu dia. Na rotação, o próximo treino é o seguinte ao último feito, em qualquer dia.',
+    what: 'Por dia da semana, cada treino tem o seu dia. Na rotação, o próximo treino é o seguinte ao último feito, em qualquer dia. Fez um fora de ordem? Em "Ordem da volta", toque no que deve ser o próximo.',
     keywords: 'abc sequência ordem', go: { tab: 'plano', anchor: 'como-anda' }
   },
   {
     id: 'progressao', area: 'plano', title: 'Progressão de carga',
     where: 'Plano › Planos › Progressão de carga (e Perfil › Treino › Carga e progressão)',
-    what: 'O treino abre com a carga sugerida pelo histórico e uma linha dizendo o porquê. Se você anota o esforço (RIR ou RPE), ele conta: com 3 ou mais repetições de reserva em todas as séries a carga sobe dois degraus, e sem reserva nenhuma (RIR 0) ela fica. Prefere repetir a última carga ou a do plano? Mude em Perfil. Com "Halteres que você tem" (Perfil › Treino › Carga e progressão), a carga dos exercícios com halteres sobe e desce nos halteres que existem.',
+    what: 'O treino abre com a carga sugerida pelo histórico e uma linha dizendo o porquê. Se você anota o esforço (RIR ou RPE), ele conta: com 3 ou mais repetições de reserva em todas as séries a carga sobe dois degraus, e sem reserva nenhuma (RIR 0) ela fica. A carga sobe no máximo uma vez por semana, e os treinos mais leves não contam. Depois de quatro semanas sem um exercício, ele abre com a carga de antes e você escolhe manter, ir mais leve ou subir. Prefere repetir a última carga ou a do plano? Mude em Perfil. Com "Halteres que você tem" (Perfil › Treino › Carga e progressão), a carga dos exercícios com halteres sobe e desce nos halteres que existem.',
     keywords: 'aumentar carga sugestão automática dupla linear rir rpe reserva esforço halteres halter', go: { tab: 'plano', anchor: 'planos' }
   },
   {
@@ -128,7 +128,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'compartilhar-plano', area: 'plano', title: 'Compartilhar o plano',
     where: 'Plano › Planos › Compartilhar este plano (arquivo)',
-    what: 'Gera um arquivo só com o plano, sem nenhum dado pessoal, para mandar a outra pessoa. Quem recebe usa "Importar plano de um arquivo", no mesmo lugar, e escolhe: como um plano novo ou juntando ao plano atual (os treinos do arquivo entram nos dias vazios e, nos outros, os exercícios que faltam vão para o fim). Se você já tem um plano com o mesmo nome, o novo ganha um número ("ABC 3× (2)"). "Plano em PDF, com as figuras" faz o plano para imprimir ou mandar.',
+    what: 'Gera um arquivo só com o plano para mandar a outra pessoa. As cargas (com a TM do 5/3/1) e as suas observações e dicas só vão se você marcar, e dá para ler os textos antes. Na importação, o app mostra o que precisou adaptar e pergunta se você quer usar os pesos das máquinas de quem mandou. Quem recebe usa "Importar plano de um arquivo", no mesmo lugar, e escolhe: como um plano novo ou juntando ao plano atual (os treinos do arquivo entram nos dias vazios e, nos outros, os exercícios que faltam vão para o fim). Se você já tem um plano com o mesmo nome, o novo ganha um número ("ABC 3× (2)"). "Plano em PDF, com as figuras" faz o plano para imprimir ou mandar, com as mesmas escolhas.',
     keywords: 'enviar arquivo amigo personal importar juntar mesclar pdf imprimir papel', go: { tab: 'plano', anchor: 'planos' }
   },
 
@@ -136,7 +136,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'comecar', area: 'treino', title: 'Começar um treino',
     where: 'Treino › escolha o dia (ou Início › Começar)',
-    what: 'Abre o treino do plano. Embaixo dos dias: "Montar o treino de hoje pelos grupos" e "Treino livre, sem seguir o plano". Com o treino aberto, "Trocar ou cancelar treino" também junta outro dia do plano, ou de outro plano, no fim (ex.: o de abdômen), e cada exercício continua ligado ao seu dia.',
+    what: 'Abre o treino do plano. Embaixo dos dias: "Montar o treino de hoje pelos grupos" e "Treino livre, sem seguir o plano". Com o treino aberto, Opções do treino › "Trocar ou cancelar treino" também junta outro dia do plano, ou de outro plano, no fim (ex.: o de abdômen), e cada exercício continua ligado ao seu dia.',
     keywords: 'iniciar livre juntar combinar abdômen', go: { tab: 'treino' }
   },
   {
@@ -171,7 +171,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   },
   {
     id: 'foco', area: 'treino', title: 'Um exercício por vez',
-    where: 'Treino › botão ao lado de Concluir, no topo',
+    where: 'Treino › Opções do treino (⋯, ao lado de Concluir)',
     what: 'Mostra só o exercício atual. Deslize o cartão para a esquerda ou a direita para passar de exercício.',
     keywords: 'foco modo deslizar', go: { tab: 'treino' }
   },
@@ -247,13 +247,13 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   },
   {
     id: 'rpg', area: 'perfil', title: 'Modo RPG',
-    where: 'Perfil › topo da tela',
+    where: 'Perfil › Modo RPG (depois do backup)',
     what: 'Seus treinos viram a evolução de um personagem: classes, missões e atributos. Toque no personagem para abrir a ficha. Aparece depois dos primeiros treinos.',
     keywords: 'personagem jogo classe nível', go: { tab: 'perfil', anchor: 'rpg' }
   },
   {
     id: 'buscar-ajustes', area: 'perfil', title: 'Buscar nos ajustes',
-    where: 'Perfil › Buscar nos ajustes (antes do cartão Treino)',
+    where: 'Perfil › Buscar nos ajustes (no topo)',
     what: 'Digite o que procura ("tela", "alarme", "backup") e toque no resultado: o app abre o bloco certo e destaca o ajuste.',
     keywords: 'procurar configuração opção achar', go: { tab: 'perfil', anchor: 'buscar-ajustes' }
   },
@@ -271,7 +271,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   },
   {
     id: 'ajustes-treino', area: 'perfil', title: 'Ajustes do treino',
-    where: 'Perfil › Treino (ou ⚙ durante o treino)',
+    where: 'Perfil › Treino (ou Opções do treino › Ajustes do treino, durante o treino)',
     what: 'Descanso, aquecimento automático (com a rampa que você escolher), carga ao abrir o treino, botões de ajuste de carga, os halteres que você tem, esforço por série (RIR ou RPE), check-in do dia e mais.',
     keywords: 'configurações opções aquecimento rir rpe', go: { tab: 'perfil', anchor: 'ajustes-treino' }
   },
@@ -290,7 +290,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'backup', area: 'perfil', title: 'Backup dos dados',
     where: 'Perfil › Dados e backup',
-    what: 'Os dados ficam no aparelho. Faça um backup antes de trocar de celular; dá para pôr senha. No Android há backup automático e, se você aceitar, uma cópia na sua conta Google.',
+    what: 'Os dados ficam no aparelho. Faça um backup antes de trocar de celular; dá para pôr senha. No Android há uma cópia automática dentro do app (com senha, ela vai para Downloads) e, se você aceitar, uma cópia na sua conta Google.',
     keywords: 'salvar exportar importar restaurar celular novo senha', go: { tab: 'perfil', anchor: 'backup' }
   },
   {
@@ -302,8 +302,8 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     id: 'atualizar', area: 'perfil', title: 'Atualizações, novidades e problemas',
     where: 'Perfil › Sobre',
-    what: 'Procura versão nova, mostra as novidades, os créditos, o registro de erros e "Relatar um problema".',
-    keywords: 'versão atualizar erro bug relatar', go: { tab: 'perfil', anchor: 'sobre' }
+    what: 'Procura versão nova, mostra as novidades, os créditos, o registro de erros e "Relatar um problema". "Gerar relatório" junta num arquivo o que o app sugeriu, o que você fez e a conferência dos dados, sem nome, peso, saúde nem notas.',
+    keywords: 'versão atualizar erro bug relatar relatório log', go: { tab: 'perfil', anchor: 'sobre' }
   }
 ];
 

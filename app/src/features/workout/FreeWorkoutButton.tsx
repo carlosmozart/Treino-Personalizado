@@ -15,11 +15,11 @@ export function FreeWorkoutButton() {
     <div className="space-y-3">
       {/* W7: o treino de hoje montado pelos grupos e pelo tempo */}
       <button type="button" onClick={() => setBuilding(true)}
-        className="h-12 w-full rounded-xl bg-surface-2 font-semibold">
+        className="min-h-12 w-full rounded-xl bg-surface-2 px-3 py-2 font-semibold">
         Montar o treino de hoje pelos grupos
       </button>
       <button type="button" onClick={() => { askRestAlarmPermission(); open(startFreeSession(new Date(), crypto.randomUUID())); }}
-        className="h-12 w-full rounded-xl border border-dashed border-line font-semibold text-muted">
+        className="min-h-12 w-full rounded-xl border border-dashed border-line px-3 py-2 font-semibold text-muted">
         Treino livre, sem seguir o plano
       </button>
       <BuildDaySheet open={building} onClose={() => setBuilding(false)} />
@@ -53,7 +53,7 @@ function BuildDaySheet({ open, onClose }: { open: boolean; onClose: () => void }
               const on = groups.includes(g);
               return (
                 <button key={g} type="button" aria-pressed={on} onClick={() => setGroups(v => (on ? v.filter(x => x !== g) : [...v, g]))}
-                  className={`h-10 rounded-full border px-3 text-sm font-semibold ${on ? 'border-primary bg-primary/10 text-ink' : 'border-line text-muted'}`}>{g}</button>
+                  className={`h-11 rounded-full border px-3 text-sm font-semibold ${on ? 'border-primary bg-primary/10 text-ink' : 'border-line text-muted'}`}>{g}</button>
               );
             })}
           </div>

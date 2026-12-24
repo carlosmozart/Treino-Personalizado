@@ -12,25 +12,25 @@ describe('X6: organizar os cartões do Progresso', () => {
 
   it('esconder e mostrar, subir e descer; ida e volta pelo texto guardado', () => {
     let l = setCardShown(DEFAULT_LAYOUT, 'calor', false);
-    l = moveCard(l, 'exercicio', -1);
-    l = moveCard(l, 'exercicio', -1);
-    expect(visibleCards(l)).toEqual(['volume', 'exercicio', 'desafios', 'series', 'grupos', 'recuperacao', 'equilibrio', 'relogio']);
+    l = moveCard(l, 'series', -1);
+    l = moveCard(l, 'series', -1);
+    expect(visibleCards(l)).toEqual(['exercicio', 'series', 'volume', 'desafios', 'grupos', 'recuperacao', 'equilibrio', 'relogio']);
     expect(isDefaultLayout(l)).toBe(false);
     expect(parseLayout(serializeLayout(l))).toEqual(l);
-    expect(visibleCards(setCardShown(l, 'calor', true))[0]).toBe('calor');
+    expect(visibleCards(setCardShown(l, 'calor', true))[1]).toBe('calor');
     // esconder duas vezes não repete
     expect(setCardShown(l, 'calor', false).hidden).toEqual(['calor']);
   });
 
   it('nas pontas, subir o primeiro e descer o último não mudam nada', () => {
-    expect(moveCard(DEFAULT_LAYOUT, 'calor', -1)).toBe(DEFAULT_LAYOUT);
+    expect(moveCard(DEFAULT_LAYOUT, 'exercicio', -1)).toBe(DEFAULT_LAYOUT);
     expect(moveCard(DEFAULT_LAYOUT, 'relogio', 1)).toBe(DEFAULT_LAYOUT);
   });
 
   it('cartão desconhecido some, repetido conta uma vez, e o que falta entra perto do vizinho padrão', () => {
     const l = parseLayout(JSON.stringify({ order: ['grupos', 'antigo', 'calor', 'calor', 'series'], hidden: ['antigo', 'series', 7] }));
-    // volume e desafios vêm depois de calor; exercicio vem depois de series; M29 e M44 depois de grupos
-    expect(l.order).toEqual(['grupos', 'recuperacao', 'equilibrio', 'relogio', 'calor', 'volume', 'desafios', 'series', 'exercicio']);
+    // exercicio é o primeiro por padrão; volume e desafios vêm depois de calor; M29 e M44 depois de grupos
+    expect(l.order).toEqual(['exercicio', 'grupos', 'recuperacao', 'equilibrio', 'relogio', 'calor', 'volume', 'desafios', 'series']);
     expect(l.hidden).toEqual(['series']);
   });
 });

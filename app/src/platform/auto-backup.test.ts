@@ -61,3 +61,34 @@ test('com senha, a cópia sai cifrada e abre com ela; sem conseguir ler a chave,
   expect(await readBackup(content, 'segredo')).toMatchObject({ kind: 'ok', data: { workouts: [{ date: '2026-10-07' }] } });
   expect(await run(() => Promise.reject(new Error('banco')))).toBeInstanceOf(Error);
 });
+
+test('desligar durante a espera, ou enquanto a senha é lida, cancela a cópia', async () => {
+  vi.useFakeTimers();
+  let listener: (n: AppData | null, p: AppData | null) => void = () => undefined;
+  let key: (k: null) => void = () => undefined;
+  const save = vi.fn(() => Promise.resolve());
+  startAutoBackup({ subscribe: l => { listener = l; }, save, loadKey: () => new Promise(ok => { key = ok; }), onError: () => undefined, appVersion: 't', delayMs: 100 });
+  const a = sampleData();
+  const b = { ...a, workouts: [workout('2026-10-07', 'Supino', [[10, 40]])] };
+  const off = { ...b, settings: { ...b.settings, autoBackup: false } };
+  listener(b, a); listener(off, b);
+  await vi.advanceTimersByTimeAsync(150);
+  listener(b, a);
+  await vi.advanceTimersByTimeAsync(150);
+  listener(off, b);
+  key(null);
+  await vi.advanceTimersByTimeAsync(150);
+  expect(save).not.toHaveBeenCalled();
+  vi.useRealTimers();
+});
+
+test('avisa quando a cópia deu certo e quando falhou', async () => {
+  let listener: (n: AppData | null, p: AppData | null) => void = () => undefined;
+  const results: string[] = [];
+  const save = vi.fn().mockRejectedValueOnce(new Error('cheio')).mockResolvedValueOnce(undefined);
+  startAutoBackup({ subscribe: l => { listener = l; }, save, loadKey: () => Promise.resolve(null), onError: e => results.push((e as Error).message), onSaved: () => results.push('ok'), appVersion: 't', delayMs: 0 });
+  const a = sampleData();
+  const b = { ...a, workouts: [workout('2026-10-07', 'Supino', [[10, 40]])] };
+  listener(b, a); await vi.waitFor(() => expect(results).toEqual(['cheio']));
+  listener(b, a); await vi.waitFor(() => expect(results).toEqual(['cheio', 'ok']));
+});

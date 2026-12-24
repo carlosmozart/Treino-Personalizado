@@ -6,6 +6,14 @@ Os códigos A1–C4 remetem aos 15 casos da auditoria. Cada linha abaixo especif
 
 ## KT04 — cargas iniciais e compartilhamento
 
+**Feito em 22/12/2026.** Decisões que a versão em Kotlin tem de manter:
+
+- **Método separado da TM.** `PlanExercise.wendler` diz que o exercício segue o 5/3/1. Sem `tm`, o treino abre com as séries do plano, na carga do histórico da pessoa ou em zero, e pede a TM. Planos antigos têm só `tm`: a pergunta certa é `uses531`.
+- **O que sai do aparelho.** Cada campo do plano é `rotina` (vai sempre), `carga` (`weight`, `tm`, `lockWeight`), `texto` (descrição, observação do dia, dica) ou `aparelho` (ids, datas, horário, `tmSince`, `restartAt`; nunca vai). Cargas e textos começam desmarcados, e os textos podem ser lidos antes. O PDF usa a mesma regra.
+- **Leitura.** O arquivo segue na versão 1, com `loads` dizendo se as cargas foram. Sem `loads` e sem nenhuma carga (arquivos até a 3.43), a TM é descartada. Versão maior que 1 é recusada com pedido de atualização.
+- **Equipamento.** O passo de carga vai junto. A pilha chega à parte e só entra se a pessoa marcar.
+- **Modelos.** Nenhum traz carga. `seedPlan` guarda as cargas de exemplo e só os testes o usam.
+
 | Caso | Implementação | Aceite |
 |---|---|---|
 | C2 · plano compartilhado | Em [plan-share.ts](../../../app/src/domain/plan-share.ts), substituir a cópia de todos os campos por lista explícita. Separar método 5/3/1 da máxima de treino (TM). Não incluir `weight` pessoal, `tm` ou `tmSince` quando a pessoa desmarcar cargas. | Compartilhar TM de 100 kg sem cargas, ler o arquivo e abrir a primeira sessão. Nenhuma série de 65/75/85 kg herdada. Só gerar séries depois que o destinatário definir sua TM. |
@@ -29,6 +37,17 @@ Os códigos A1–C4 remetem aos 15 casos da auditoria. Cada linha abaixo especif
 
 **Casos de fronteira.** Pilha irregular, halteres disponíveis, barra mínima, zero de assistência, carga travada, degrau inexistente e transição para lastro. Em `parseStack`, limitar tamanho e iterações independentemente da quantidade de pesos únicos. Rejeitar passo nulo, não finito ou menor que a precisão suportada. Testar vírgula decimal e texto digitado parcialmente.
 
+**Decisões (22/12/2026).** Código em [load.ts](../../../app/src/domain/load.ts), casos em [load.test.ts](../../../app/src/domain/load.test.ts).
+
+- **Intenção, não sinal.** `fitLoad` recebe "mais", "menos" ou "igual" e devolve peso, delta e `limit`. Com pilha ou halteres, "mais" é sempre o próximo degrau difícil; "menos" é o degrau que chega ao pedido ou, sem ele, o mais leve que houver.
+- **Último degrau.** `kind: 'keep'` com o motivo e uma meta de repetições. O app não muda a meta sozinho.
+- **Dia leve no assistido.** 10% a mais de ajuda; sem pino acima, uma série a menos.
+- **Drop, back-off e aquecimento no assistido.** Mais ajuda, no mesmo percentual que tirariam de carga. A rampa automática não se aplica a assistidos.
+- **Ajuda e repetições em sentidos opostos.** As repetições decidem, na seta e no resumo.
+- **Estatística.** Ajuda fora de recorde de carga, recordes por repetição, 1RM, deload e calorias por volume.
+- **Fora da pilha.** Carga da última vez que não existe no equipamento vai para a mais perto, e o texto diz de quanto para quanto. Os botões de pino não andam ao contrário.
+- **Lastro.** Chegar a zero de ajuda vira peso do corpo e a progressão segue nas repetições. O app não sugere lastro sozinho.
+
 ## KT06 — histórico, esforço e unidades
 
 Separar nesta ordem a seleção da evidência, qualidade e esforço, meta e método, equipamento e explicação. Começar por [progression.ts](../../../app/src/domain/progression.ts), [deload.ts](../../../app/src/domain/deload.ts), [finisher.ts](../../../app/src/domain/finisher.ts) e [set-schemes.ts](../../../app/src/domain/set-schemes.ts). Atualizar a nota de progressão quando o comportamento mudar.
@@ -46,6 +65,14 @@ Separar nesta ordem a seleção da evidência, qualidade e esforço, meta e mét
 
 **Comparabilidade.** Separar histórico geral do movimento e referência específica da posição do plano, variante, equipamento, faixa e método. Não misturar automaticamente 5 × 5 de força com 3 × 12 de volume. Antes da identidade estável de KT11, usar vínculos existentes quando confiáveis e pedir confirmação em ambiguidades. Ordenar por data local, início e ID. Testar duas sessões na mesma data, histórico antigo sem horário, correção retroativa, remoção, troca de exercício e duplicatas no mesmo treino.
 
+**Decisões da entrega (22/12/2026).**
+
+- **Última execução e última comparável.** O cartão mostra a última vez e, se ela foi mais leve, também o último treino normal. A conta usa só o normal.
+- **Técnica que faltou.** Não segura a carga; o texto diz qual faltou.
+- **Pausa.** 28 dias, valor provisório. Oferece manter, mais leve ou subir; só a pessoa muda a carga. Salto relativo, dor declarada e troca de equipamento seguem sem regra até a revisão profissional.
+- **Posição do plano.** Só separa quando as faixas não se encostam ou o método é 5/3/1. Registro sem vínculo vale se as repetições cabem na faixa. Sem registro da posição, mantém a carga geral e pede para conferir.
+- **Tempo.** A duração decide e a carga desempata. As calorias ficam para KT08.
+
 ## KT07 — frequência, rotação e ciclos
 
 - **C3 · frequência fixa.** Cobrir [onboarding.ts](../../../app/src/domain/onboarding.ts) e [GuidedSetup.tsx](../../../app/src/features/plan/GuidedSetup.tsx). Executar 4 objetivos × 2 locais × 5 frequências × 3 níveis. Hoje 85 de 120 combinações fixas divergem. O teste deve avaliar o plano final salvo e a prévia. Aceitar apenas frequência igual à solicitada ou alternativa explicitamente escolhida antes de salvar. Não contar dia opcional como obrigatório. Testar as mesmas respostas em rotação, onde a meta semanal independe do total de posições.
@@ -53,6 +80,14 @@ Separar nesta ordem a seleção da evidência, qualidade e esforço, meta e mét
 - **Rotação.** Preservar [ordem, repetições e descansos](../rotacao.md). Registrar política de sessão parcial, repetição livre, dia remarcado, treino dobrado, pausa, reabertura, exclusão, dia extra e reinício da rotação. Para cada caso, verificar próximo dia, presença, sequência, XP e próximo lembrete. Permitir correção sem recriar a ficha.
 
 **Aceite.** Simular pelo menos um ciclo completo com semana leve externa, editar uma execução antiga, gerar o próximo treino e conferir que a ficha salva continua consistente. Incluir testes de interface do primeiro uso até a volta na semana seguinte.
+
+**Decisões da entrega (22/12/2026).**
+
+- **Frequência.** O plano montado tem sempre o número pedido. Com 4 dias ou mais, para iniciante ou em casa, a tela oferece ver com 3; só a pessoa troca. Cinco dias na academia: empurrar, puxar, pernas, superior e inferior. Em casa com 4 ou mais, pernas e superior se alternam. Falta revisão profissional dessas divisões.
+- **Unidade do 5/3/1.** "Treino 2 de 4 do ciclo". Cada posição do plano tem o seu ciclo, e ele anda quando as três séries dela são feitas.
+- **O que não anda o ciclo.** Outro plano ou posição, treino livre ou repetido, exercício trocado ou acrescentado, só aquecimento, treino parado antes da terceira série, dia leve e deload de fora. A quarta etapa feita na semana de deload vale.
+- **Histórico.** O ciclo sai do histórico a cada abertura, sem dado novo. Quem já usava o 5/3/1 pode ver a etapa voltar, se contavam treinos que não eram dela.
+- **Rotação.** Política completa em [rotação](../rotacao.md#política-da-rotação-kt07).
 
 ## KT08 — métricas, saúde e desempenho
 
@@ -65,6 +100,8 @@ Separar nesta ordem a seleção da evidência, qualidade e esforço, meta e mét
 | Escala | Substituir consultas repetidas em [year-review.ts](../../../app/src/domain/year-review.ts) e [workouts.ts](../../../app/src/domain/workouts.ts) por índice cronológico e melhores marcas acumuladas. Invalidar desde a edição retroativa. | Repetir o conjunto de 100/300/1.000 treinos da auditoria e comparar saídas completas com a versão corrigida antes de otimizar. Medir tempo e memória no Android. Registrar p50/p95 em execuções repetidas e orçamento aprovado para o aparelho de referência. |
 
 Deixar documentados fórmula, unidade, população aplicável, hipóteses, fonte, data da revisão e política de arredondamento. Usar as [referências da auditoria](../../auditoria-3.43.0/README.md#saúde-e-estimativas) como ponto de partida. Encaminhar decisões de recomendação e textos de saúde para revisão profissional. Não alterar duas fórmulas na mesma mudança de linguagem sem teste que explique a diferença.
+
+**Feito em 23/12/2026, no código.** Fórmulas, hipóteses, fontes e medições em [metricas.md](../metricas.md). Aberto até medir num celular.
 
 ## KT14 — contrato executável entre TypeScript e Kotlin
 
@@ -99,6 +136,16 @@ Criar, nesta etapa, `tests/contratos/treino/` na raiz com arquivos JSON fictíci
 
 **Saída.** Os dois executores leem a mesma lista de casos e passam individualmente contra os resultados esperados. CI sinaliza ID, campo e diferença com dados fictícios. Mudança de regra exige versão identificável e aprovação do novo resultado.
 
+### Como ficou (24/12/2026)
+
+O motor está em `android/core/domain`, pacote `core.training`, em Kotlin puro. Os casos e o formato estão em [tests/contratos/treino](../../../tests/contratos/treino/README.md): 166 revisados, com sete simulações de 8 a 12 semanas, 400 aberturas, 400 contas de saúde 150 históricos inteiros e 400 treinos em andamento sorteados.
+
+- **Motivo e texto separados.** A decisão leva um código (`Reason`) e os fatos; `DecisionText.kt` escreve o português. No TypeScript, `decideProgression` devolve o código e `suggestProgression` o retira, então nada gravado muda.
+- **Prova de que o contrato pega erro.** Três erros plantados no Kotlin (prazo de 28 dias, empate entre pinos e porcentagem do rest-pause) reprovaram.
+- **Defeitos achados no app atual, corrigidos nos dois.** "Sobe a partir de" saía um dia antes em fusos bem adiantados. O drop-set copiado do último treino podia abrir numa carga que a máquina não tem. Numa máquina com pilha mais curta, o último pino mantinha a carga antiga.
+- **Saúde.** `Health.kt` (metabolismo, IMC, água, ritmo do peso) e `Calories.kt`, mais a faixa do 1RM. O ritmo do peso agora conta dias inteiros do calendário nos dois motores: antes o fuso e o horário de verão entravam na reta.
+- **Fora desta entrega.** XP e RPG. Entram com o grupo do KT15 que os usa.
+
 ## KT15 — ativação do motor nativo
 
 | Ordem | Comportamento sob responsabilidade do Kotlin após aprovação |
@@ -112,3 +159,17 @@ Criar, nesta etapa, `tests/contratos/treino/` na raiz com arquivos JSON fictíci
 **Ativar por grupo.** Primeiro executar Kotlin apenas em comparação local, sem gravar decisões, emitir avisos ou alterar o treino. Registrar divergências por categoria sem conteúdo pessoal. Após zero diferenças inexplicadas nos cenários e no piloto, selecionar Kotlin como único resultado ativo daquele grupo. Fixar a versão da decisão durante a sessão. Não trocar de motor no meio do treino.
 
 **Recuperação.** Com divergência, manter o motor aprovado para novas sessões e bloquear expansão. Durante a coexistência, permitir retornar ao cálculo TS corrigido se o contrato for compatível, mantendo o mesmo Room. Não aplicar duas vezes uma gravação cujo resultado ficou incerto. Após retirar TS do Android, usar versão corretiva nativa. Preservar leitura de decisões históricas e o TS que a PWA ainda exigir.
+
+### Primeira parte: só comparar (24/12/2026)
+
+O relatório do APK de teste manda os treinos e o plano para o motor em Kotlin e compara as respostas com as da página. [engine-compare.ts](../../../app/src/domain/engine-compare.ts) monta o pedido; `EngineCompare.kt` responde. Nada é gravado nem usado no treino.
+
+- **O que compara.** Os sete dias do plano ativo, normais e nos dois modos leves; os 20 últimos treinos, abertos de novo com o histórico daquele dia; volume, melhor série, 1RM, recordes e seta de todos os treinos; a sugestão de semana leve; e todas as consultas do 15.1.
+- **Consultas do 15.1.** `QueryAnswers.kt` e [query-compare.ts](../../../app/src/domain/query-compare.ts) respondem no mesmo formato: recuperação, números, mapa de calor, grupos, volume e séries da semana, resumos, retrospectiva, recordes, níveis, equilíbrio, meta, ritmo do peso e calorias. O grupo de cada exercício vai no pedido, porque a biblioteca ainda mora só na página. As sequências ficam para o 15.4 e os textos das telas da retrospectiva, para o KT17.
+- **Sessão do 15.3.** `Session.kt`, `SessionStart.kt`, `SessionEdit.kt`, `SessionFlow.kt` e `SetMarks.kt`: abrir, repetir, reabrir, treino livre ou de dia passado, dias juntados, trocas, séries, aquecimento, descanso, supersets, pausa, esquecimento, setas, recordes na hora e o que vai para o histórico. Para comparar, um roteiro de ações roda nos dois motores ([session-compare.ts](../../../app/src/domain/session-compare.ts) e `SessionScript.kt`). No relatório, cada treino da lista acima é executado do começo ao fim.
+- **Fora do 15.3 por enquanto.** O relógio do descanso já é do KT10. Gravar a conclusão no banco e os botões da tela entram quando o grupo for ativado.
+- **Defeitos da sessão, corrigidos no app atual.** Trocar um exercício juntado de outro dia perdia o dia de origem e a pausa do superset. Reabrir perdia o nível do cardio, a hora das séries e a marca de "acrescentado". Repetir perdia o nível do cardio. A cópia de uma série levava o esforço e a hora da original. Casos em [session-keep.test.ts](../../../app/src/domain/session-keep.test.ts).
+- **Mantido como está, a decidir na ativação.** Na volta de uma pausa, o back-off acompanha de meio em meio quilo, e não no peso que dá para montar. A sobra que não está no plano abre sem a rampa e sem andar nos halteres da pessoa.
+- **O que aparece.** Total de respostas e diferenças por tipo. Exercício e carga só entram se a pessoa incluir os treinos no relatório.
+- **Prova.** `gerados/motor.json`, repetido por `EngineCompareTest.kt`. Um backup real, de 27 treinos, também deu respostas iguais no computador, fora do Git.
+- **Para ativar 15.1 e 15.2.** Zero diferenças sem explicação no celular, por alguns treinos.

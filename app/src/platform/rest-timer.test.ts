@@ -8,32 +8,38 @@ const screen = (endsAt: number | null, pausedLeft: number | null = null) => ({ e
 
 describe('M21: acertar a tela com os botões do aviso', () => {
   it('sem mudança nos botões, nada a fazer', () => {
-    expect(reconcileRest(screen(NOW + 30_000), native(), 3, NOW, true)).toEqual({ kind: 'none' });
+    expect(reconcileRest(screen(NOW + 30_000), native(), 3, NOW, 'treino-1')).toEqual({ kind: 'none' });
   });
 
   it('+15s ou −15s no aviso: a tela passa a contar até o novo fim', () => {
-    expect(reconcileRest(screen(NOW + 45_000), native({ seq: 4, total: 105 }), 3, NOW, true))
+    expect(reconcileRest(screen(NOW + 45_000), native({ seq: 4, total: 105 }), 3, NOW, 'treino-1'))
       .toEqual({ kind: 'set', endsAt: NOW + 60_000, total: 105 });
   });
 
   it('Pular no aviso: o descanso acaba na tela', () => {
-    expect(reconcileRest(screen(NOW + 45_000), native({ endsAt: null, seq: 4 }), 3, NOW, true)).toEqual({ kind: 'end' });
+    expect(reconcileRest(screen(NOW + 45_000), native({ endsAt: null, seq: 4 }), 3, NOW, 'treino-1')).toEqual({ kind: 'end' });
   });
 
   it('descanso pausado na tela ou já terminado: não mexe', () => {
-    expect(reconcileRest(screen(null, 20_000), native({ endsAt: null, seq: 4 }), 3, NOW, true)).toEqual({ kind: 'none' });
-    expect(reconcileRest(screen(null), native({ seq: 4 }), 3, NOW, true)).toEqual({ kind: 'none' });
+    expect(reconcileRest(screen(null, 20_000), native({ endsAt: null, seq: 4 }), 3, NOW, 'treino-1')).toEqual({ kind: 'none' });
+    expect(reconcileRest(screen(null), native({ seq: 4 }), 3, NOW, 'treino-1')).toEqual({ kind: 'none' });
   });
 
   it('ao abrir o app depois de o Android fechá-lo: retoma a contagem se o treino continua; sem treino, tira o aviso', () => {
-    expect(reconcileRest(screen(null), native(), null, NOW, true)).toEqual({ kind: 'adopt', endsAt: NOW + 60_000, total: 90 });
-    expect(reconcileRest(screen(null), native(), null, NOW, false)).toEqual({ kind: 'hide' });
-    expect(reconcileRest(screen(null), native({ endsAt: NOW - 1 }), null, NOW, true)).toEqual({ kind: 'none' });
-    expect(reconcileRest(screen(null), native({ endsAt: null }), null, NOW, true)).toEqual({ kind: 'none' });
+    expect(reconcileRest(screen(null), native(), null, NOW, 'treino-1')).toEqual({ kind: 'adopt', endsAt: NOW + 60_000, total: 90 });
+    expect(reconcileRest(screen(null), native(), null, NOW, null)).toEqual({ kind: 'hide' });
+    expect(reconcileRest(screen(null), native({ endsAt: NOW - 1 }), null, NOW, 'treino-1')).toEqual({ kind: 'none' });
+    expect(reconcileRest(screen(null), native({ endsAt: null }), null, NOW, 'treino-1')).toEqual({ kind: 'none' });
+  });
+
+  it('o descanso de outro treino não volta neste; o do mesmo, sim', () => {
+    expect(reconcileRest(screen(null), native({ session: 'treino-0' }), null, NOW, 'treino-1')).toEqual({ kind: 'hide' });
+    expect(reconcileRest(screen(null), native({ session: 'treino-1' }), null, NOW, 'treino-1')).toMatchObject({ kind: 'adopt' });
+    expect(reconcileRest(screen(null), native({ session: '' }), null, NOW, 'treino-1')).toMatchObject({ kind: 'adopt' });
   });
 
   it('primeira leitura com descanso na tela: só guarda o seq', () => {
-    expect(reconcileRest(screen(NOW + 10_000), native(), null, NOW, true)).toEqual({ kind: 'none' });
+    expect(reconcileRest(screen(NOW + 10_000), native(), null, NOW, 'treino-1')).toEqual({ kind: 'none' });
   });
 });
 
@@ -74,7 +80,7 @@ describe('M21: ponte com o Android', () => {
     const { local, rest } = install();
     const { scheduleRestAlarm, cancelRestAlarm } = await import('./notifications');
     const at = new Date(Date.now() + 90_000);
-    const r = await scheduleRestAlarm(at, { sound: true, vibrate: false, body: 'Próxima: Supino Reto, 80 kg × 8', total: 90, countdown: true, alert: true });
+    const r = await scheduleRestAlarm(at, { sound: true, vibrate: false, body: 'Próxima: Supino Reto, 80 kg × 8', total: 90, countdown: true, alert: true, session: 'treino-1' });
     expect(r).toBe('exact');
     expect(rest.show).toHaveBeenCalledWith(expect.objectContaining({
       endsAt: at.getTime(), total: 90, countdown: true, alert: true, title: 'Descanso', body: 'Próxima: Supino Reto, 80 kg × 8',
@@ -85,7 +91,7 @@ describe('M21: ponte com o Android', () => {
     expect(rest.hide).toHaveBeenCalledTimes(1);
     expect(local.cancel).not.toHaveBeenCalled();
     // só a contagem (som e vibração desligados): o Android não avisa o fim, a página decide
-    expect(await scheduleRestAlarm(at, { sound: false, vibrate: false, body: 'x', total: 90, countdown: true, alert: false })).toBeNull();
+    expect(await scheduleRestAlarm(at, { sound: false, vibrate: false, body: 'x', total: 90, countdown: true, alert: false, session: '' })).toBeNull();
     expect(rest.show).toHaveBeenLastCalledWith(expect.objectContaining({ countdown: true, alert: false, body: '' }));
   });
 

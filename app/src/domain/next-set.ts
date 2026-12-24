@@ -1,8 +1,7 @@
 // W15: a próxima série a fazer, para o aviso de fim do descanso dizer o que vem
 // ("Próxima: Supino Reto, 80 kg × 8").
+import { loadText } from './load';
 import { supersetBlock, type ActiveSession, type SessionExercise } from './session';
-
-const kg = (n: number) => String(n).replace('.', ',');
 
 function describe(ex: SessionExercise): string | null {
   if (ex.mode === 'cardio') return ex.cardio && !ex.cardio.done ? `${ex.name}, ${ex.cardio.minutes} min` : null;
@@ -10,7 +9,7 @@ function describe(ex: SessionExercise): string | null {
   if (!set) return null;
   const warm = set.kind === 'warmup' ? ' (aquecimento)' : '';
   if (ex.mode === 'time') return `${ex.name}, ${set.reps} s${warm}`;
-  return set.weight > 0 ? `${ex.name}, ${kg(set.weight)} kg × ${set.reps}${warm}` : `${ex.name}, ${set.reps} ${set.reps === 1 ? 'repetição' : 'repetições'}${warm}`;
+  return set.weight > 0 ? `${ex.name}, ${loadText(ex.name, set.weight)} × ${set.reps}${warm}` : `${ex.name}, ${set.reps} ${set.reps === 1 ? 'repetição' : 'repetições'}${warm}`;
 }
 
 /**

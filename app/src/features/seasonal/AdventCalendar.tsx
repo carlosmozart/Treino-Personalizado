@@ -92,14 +92,14 @@ export default function AdventCalendar({ today }: { today: DateKey }) {
               <p className="mt-1 text-sm text-muted">{PRIZE_INFO[gift].text}</p>
               {gift === 'cor-dourada' && data.settings.accent !== 'dourado' && hasPrize(data.settings, gift) && (
                 <button type="button" onClick={() => run((d, now) => updateSettings(d, { accent: 'dourado' }, now))}
-                  className="mt-2 h-10 rounded-xl bg-primary px-3 text-sm font-bold text-white">Usar o Dourado</button>
+                  className="mt-2 h-11 rounded-xl bg-primary px-3 text-sm font-bold text-white">Usar o Dourado</button>
               )}
               {gift === 'cor-dourada' && seasonColors(data.settings, today) && (
                 <p className="mt-2 text-xs text-faint">Enquanto durar o tema de Natal, vale a cor da época. O Dourado aparece quando ele acabar, ou já, se desligar "Cores da época" em Perfil › Aparência.</p>
               )}
               {gift === 'gorro-natal' && data.rpg?.enabled && hasPrize(data.settings, gift) && !rpgLookOf(data).santaHat && (
                 <button type="button" onClick={() => run((d, now) => setRpgLook(d, { ...rpgLookOf(d), santaHat: true }, now))}
-                  className="mt-2 h-10 rounded-xl bg-primary px-3 text-sm font-bold text-white">Pôr o gorro no personagem</button>
+                  className="mt-2 h-11 rounded-xl bg-primary px-3 text-sm font-bold text-white">Pôr o gorro no personagem</button>
               )}
             </div>
           )}

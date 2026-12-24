@@ -1,6 +1,6 @@
 // O que as telas de Perfil e Saúde mostram, calculado a partir do cadastro.
 import { fromDateKey, toDateKey } from './dates';
-import { bmi, classifyBmi, idealWeightRange, TMB_FORMULAS, tdee, waterTargetMl, type BmiClass } from './health';
+import { bmi, classifyBmi, idealWeightRange, TMB_FORMULAS, tdee, bmiApplies, waterGoalMl, type BmiClass } from './health';
 import { mergeAppData, stampAll } from './sync';
 import type { ActionResult } from './actions';
 import type { AppData, UserProfile } from './model';
@@ -43,21 +43,24 @@ export function healthSummary(profile: UserProfile, now: Date): HealthSummary {
   ].filter((m): m is string => !!m);
   return {
     age, weightKg: weight ?? null,
-    bmi: value, bmiClass: value ? classifyBmi(value) : null,
-    ideal: height ? idealWeightRange(height) : null,
+    bmi: value, bmiClass: value && bmiApplies(age) ? classifyBmi(value) : null,
+    ideal: height && bmiApplies(age) ? idealWeightRange(height) : null,
     tmb: tmb === null ? null : Math.round(tmb), tmbLabel: formula.label,
     tdee: (() => { const t = tdee(tmb, profile.activityLevel); return t === null ? null : Math.round(t); })(),
-    waterMl: waterTargetMl(weight ?? 0, profile.activityLevel),
+    waterMl: waterGoalMl(profile, weight ?? null),
     missing
   };
 }
 
 /**
  * Restaura um backup: substitui tudo e carimba cada registro com agora (mesmo os que já tinham
- * carimbo antigo), para a versão restaurada prevalecer numa junção.
+ * carimbo antigo), para a versão restaurada prevalecer numa junção. A última versão vista é do
+ * aparelho e não do arquivo: sem isso, as Novidades reapareciam.
  */
-export function restoreBackup(_data: AppData, restored: AppData, now: Date): ActionResult {
-  return { data: stampAll({ ...restored, sync: { changed: {}, deleted: { ...restored.sync.deleted } } }, now), events: [] };
+export function restoreBackup(data: AppData, restored: AppData, now: Date): ActionResult {
+  const seen = data.meta.lastSeenVersion;
+  const meta = seen ? { ...restored.meta, lastSeenVersion: seen } : restored.meta;
+  return { data: stampAll({ ...restored, meta, sync: { changed: {}, deleted: { ...restored.sync.deleted } } }, now), events: [] };
 }
 
 /**

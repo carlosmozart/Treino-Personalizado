@@ -55,7 +55,7 @@ export function UpdateBanner() {
         className={`pointer-events-auto overflow-hidden rounded-2xl border bg-surface-2 shadow-xl ${failed ? 'border-danger/50' : 'border-line'}`}>
         <div className="flex items-center gap-3 px-4 py-2.5">
           <p className="min-w-0 flex-1 text-sm font-semibold">{status}</p>
-          {failed && <button type="button" onClick={close} className="h-10 shrink-0 rounded-xl bg-surface px-3 text-sm font-bold">Fechar</button>}
+          {failed && <button type="button" onClick={close} className="h-11 shrink-0 rounded-xl bg-surface px-3 text-sm font-bold">Fechar</button>}
         </div>
         {phase === 'downloading' && (
           <div role="progressbar" aria-label="Download da atualização" aria-valuemin={0} aria-valuemax={100} {...(percent !== null ? { 'aria-valuenow': percent } : {})}

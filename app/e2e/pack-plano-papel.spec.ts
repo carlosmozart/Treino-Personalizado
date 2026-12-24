@@ -28,6 +28,7 @@ test('V18: o plano em PDF, com as figuras', async ({ page }) => {
   await page.getByRole('button', { name: 'Planos', exact: true }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Plano em PDF, com as figuras (para imprimir)' }).click();
+  await page.getByRole('dialog', { name: 'Plano em PDF' }).getByRole('button', { name: 'Gerar o PDF' }).click();
   expect((await download).suggestedFilename()).toMatch(/^plano-.+\.pdf$/);
   await expect(page.getByRole('status')).toHaveText('PDF do plano salvo nos downloads.');
   await page.keyboard.press('Escape');
@@ -78,7 +79,7 @@ test('Y37: segundo treino fixo no mesmo dia, oferecido no Início depois do prim
   await expect(page.getByText(`Depois, no mesmo dia: ${option}`)).toBeVisible();
   await page.getByRole('button', { name: 'Já treinei hoje, só marcar presença' }).click();
   await page.getByRole('button', { name: `Começar o segundo treino: ${option}` }).click();
-  await expect(page.getByRole('button', { name: 'Trocar ou cancelar treino' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Opções do treino' })).toBeVisible();
 });
 
 test('M48: juntar ao treino um dia de outro plano', async ({ page }) => {
@@ -89,6 +90,7 @@ test('M48: juntar ao treino um dia de outro plano', async ({ page }) => {
   await page.getByRole('button', { name: 'Treino', exact: true }).click();
   await page.getByRole('button', { name: /^Começar / }).first().click();
   const before = await page.getByRole('article').count();
+  await page.getByRole('button', { name: 'Opções do treino' }).click();
   await page.getByRole('button', { name: 'Trocar ou cancelar treino' }).click();
   await page.getByRole('button', { name: 'Juntar Segunda: Abdômen, do plano Core' }).click();
   await expect(page.getByRole('article')).toHaveCount(before + 2);
