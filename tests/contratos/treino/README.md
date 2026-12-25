@@ -12,6 +12,7 @@ Os mesmos casos, lidos pelo motor em TypeScript (`app/src/domain/contract.test.t
 | `saude.json` | Metabolismo, IMC, água, calorias do treino, ritmo do peso e faixa do 1RM |
 | `consultas.json` | Recuperação, séries da semana, resumos, recordes, níveis, equilíbrio, meta e retrospectiva |
 | `sessao.json` | O treino em andamento: descanso, supersets, aquecimento, trocas, reabrir, repetir e o que vai para o histórico |
+| `recompensas.json` | Rotação, remarcação, presença, sequência, XP, água, desafios, conquistas e modo RPG |
 | `indice.json` | Todos os ids. Os dois lados falham se algum caso não for lido |
 | `gerados/` | Casos sorteados, com a resposta do TypeScript |
 
@@ -24,6 +25,10 @@ Os mesmos casos, lidos pelo motor em TypeScript (`app/src/domain/contract.test.t
 ## Como escrever um treino em andamento
 
 Em `do`, cada ação é uma lista: `["marcar", 0, 1]` marca a segunda série do primeiro exercício (as posições começam em 0). As ações estão em `app/src/domain/session-compare.ts`. O caso confere só as partes que estiverem em `expected`: `sessao`, `exercicios`, `marcas` (setas e recordes), `respostas` (descanso e o que vem depois) e `treino` (o que vai para o histórico). Numa série, `ok` é feita, `@13:00:00` a hora, `d30` o descanso só dela e o texto entre aspas, a nota.
+
+## Como escrever um caso de recompensas
+
+`state` é o ponto de partida e `do`, o roteiro: `["presenca", "QUA"]`, `["salvar", "w000", true]` (treino da `history`, completo), `["em", "2026-10-14T15:00:00.000Z"]` (muda a hora). `from` tira os treinos e as presenças daquele dia em diante, para o roteiro refazê-los. As ações e as partes de `expected` estão em `app/src/domain/rewards-compare.ts`; `passos` traz o que cada ação avisou, ou `feito`, ou `nada`.
 
 ## Mudar uma regra
 

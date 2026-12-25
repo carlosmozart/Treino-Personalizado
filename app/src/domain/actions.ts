@@ -36,14 +36,20 @@ export type FinishResult =
 export function finishWorkout(data: AppData, session: ActiveSession, now: Date): FinishResult {
   const workout = sessionToWorkout(session, now);
   if (!workout) return { kind: 'empty' };
-  if (isDeloadDate(data, workout.date)) workout.deload = true;
+  const full = sessionProgress(session).complete;
+  return { kind: 'saved', full, ...recordWorkout(data, workout, { dayKey: session.dayKey, full, backdated: !!session.backdated }, now) };
+}
+
+/** A parte de `finishWorkout` depois de o treino estar pronto: histórico, recordes, presença e XP. */
+export function recordWorkout(data: AppData, done: Workout, how: { dayKey: DayKey; full: boolean; backdated: boolean }, now: Date): ActionResult & { workout: Workout } {
+  const workout: Workout = isDeloadDate(data, done.date) ? { ...done, deload: true } : done;
   const draft = structuredClone(data);
   const events: RewardEvent[] = [];
   draft.workouts = [...draft.workouts.filter(w => w.id !== workout.id), workout].sort(byDateThenStart);
   touch(draft, key.workout(workout.id), now);
 
   // M15: um treino registrado depois, com data passada, não gera recorde retroativo
-  for (const entry of session.backdated ? [] : workout.entries) {
+  for (const entry of how.backdated ? [] : workout.entries) {
     const records = recordKinds(draft.workouts, workout, entry);
     if (!records.length) continue;
     // a série que conta: a do 1RM estimado quando ele é recorde; senão a mais pesada
@@ -52,13 +58,12 @@ export function finishWorkout(data: AppData, session: ActiveSession, now: Date):
     events.push({ kind: 'record', name: entry.name, reps: set.reps, weight: set.weight, records, e1rm: strongest?.value ?? null, ...(entry.mode === 'time' ? { time: true as const } : {}) });
   }
 
-  const { complete } = sessionProgress(session);
   // um treino finalizado de um dia passado (sessão esquecida aberta) faz check-in daquele dia
   // Y37: o segundo treino do dia não troca o dia da presença (fica a do primeiro)
-  if (!draft.checkins[workout.date]?.dayKey) draft.checkins[workout.date] = { dayKey: session.dayKey };
+  if (!draft.checkins[workout.date]?.dayKey) draft.checkins[workout.date] = { dayKey: how.dayKey };
   touch(draft, key.checkin(workout.date), now);
-  grantCheckin(draft, workout.date, complete, now, events);
-  return { kind: 'saved', data: draft, events, workout, full: complete };
+  grantCheckin(draft, workout.date, how.full, now, events);
+  return { data: draft, events, workout };
 }
 
 /**

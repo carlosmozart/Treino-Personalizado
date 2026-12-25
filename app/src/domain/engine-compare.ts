@@ -6,6 +6,7 @@ import { deloadSuggestion } from './deload-suggest';
 import { loadSourceOf, type AppData, type LightKind, type WorkoutSet } from './model';
 import { isCardioName } from '../data/exercise-library';
 import { groupsOf, queryAnswers, type QueryAnswers } from './query-compare';
+import { REWARD_PARTS, runRewards, usualRewards, type RewardAnswer, type RewardAsk } from './rewards-compare';
 import { runSession, usualActions, type SessionAnswer, type SessionAsk } from './session-compare';
 import { rotationTitle } from './rotation';
 import { lightenSession, startSession } from './session-start';
@@ -26,9 +27,11 @@ export interface EngineAnswers {
   queries: QueryAnswers;
   /** KT15.3: o treino em andamento, do começo ao fim. */
   sessions: (SessionAnswer | null)[];
+  /** KT15.4: calendário, XP, conquistas, desafios e modo RPG. */
+  rewards: RewardAnswer[];
 }
 /** `now` em milissegundos: a hora conta na recuperação e na retrospectiva. */
-export interface EngineAsk { data: object; today: DateKey; now: number; timeZone: string; openings: OpeningAsk[]; sessions: (SessionAsk & { take: number })[] }
+export interface EngineAsk { data: object; today: DateKey; now: number; timeZone: string; openings: OpeningAsk[]; sessions: (SessionAsk & { take: number })[]; rewards: RewardAsk[] }
 
 /** Treinos passados que são abertos de novo, como se fosse o dia deles. */
 const REPLAYS = 20;
@@ -65,8 +68,16 @@ export function engineAsk(data: AppData, now: Date): EngineAsk {
   const cardio = planNames(data).filter(isCardioName);
   const { profile: { weighIns, weightKg, sex, weightGoal }, plans, workouts, settings } = data;
   return {
-    data: { workouts, plans: Object.values(plans), settings: { ...settings, loadSource: loadSourceOf(settings) }, weighIns, weightKg, sex, ...(weightGoal ? { weightGoal } : {}), checkins: Object.keys(data.checkins), groups: groupsOf(data), cardio, ...(active ? { activePlanId: active.id } : {}) },
-    today, now: now.getTime(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, openings, sessions
+    data: { workouts, plans: Object.values(plans), settings: { ...settings, loadSource: loadSourceOf(settings) }, weighIns, weightKg, sex, ...(weightGoal ? { weightGoal } : {}), checkins: Object.keys(data.checkins), groups: groupsOf(data), cardio, ...(active ? { activePlanId: active.id } : {}), rewards: rewardData(data) },
+    today, now: now.getTime(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, openings, sessions, rewards: usualRewards(data, now)
+  };
+}
+
+/** O que só o calendário e as recompensas leem. O nome e as anotações da pessoa ficam na página. */
+function rewardData({ checkins, moves = {}, dayNotes = {}, extraDays = {}, activities = {}, water, gamification, rpg, profile: p }: AppData): object {
+  return {
+    checkins, moves, extraDays, water, gamification, ...(rpg ? { rpg } : {}), dayNotes: Object.fromEntries(Object.entries(dayNotes).map(([d, n]) => [d, { reason: n.reason }])),
+    activities: Object.values(activities).map(a => ({ date: a.date })), birthdate: p.birthdate, activityLevel: p.activityLevel, waterGoalMl: p.waterGoalMl ?? null, checkpoints: p.weightGoal?.checkpoints ?? {}
   };
 }
 
@@ -87,7 +98,8 @@ export function engineAnswers(data: AppData, ask: EngineAsk): EngineAnswers {
     })),
     deload: deloadSuggestion(data, fromDateKey(ask.today))?.text ?? null,
     queries: queryAnswers(data, new Date(ask.now)),
-    sessions: ask.sessions.map(s => runSession({ ...data, workouts: data.workouts.slice(0, s.take) }, s))
+    sessions: ask.sessions.map(s => runSession({ ...data, workouts: data.workouts.slice(0, s.take) }, s)),
+    rewards: ask.rewards.map(r => runRewards(data, r))
   };
 }
 
@@ -132,6 +144,13 @@ export function compareEngines(data: AppData, ask: EngineAsk, ours: EngineAnswer
       const where = `${toDateKey(new Date(o.now))} ${o.day}`, a = [mine?.[part] ?? []].flat(), b = [other?.[part] ?? []].flat();
       if (a.length !== b.length) same(`treino: ${part}`, `${where}, quantos`, a.length, b.length);
       a.forEach((x, j) => same(`treino: ${part}`, `${where}, ${j + 1}º`, x, b[j]));
+    }
+  });
+  ask.rewards.forEach((_r, i) => {
+    for (const part of REWARD_PARTS) {
+      const mine = ours.rewards[i]![part], other = [theirs.rewards?.[i]?.[part] ?? []].flat();
+      if (mine.length !== other.length) same(`recompensas: ${part}`, `${i + 1}º roteiro, quantos`, mine.length, other.length);
+      mine.forEach((x, j) => same(`recompensas: ${part}`, `${i + 1}º roteiro, ${j + 1}º`, x, other[j]));
     }
   });
   same('semana leve', ask.today, ours.deload, theirs.deload ?? null);

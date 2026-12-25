@@ -74,7 +74,7 @@ class ContractTest {
     )
 
     private fun workout(o: JSONObject, i: Int, name: String) = Workout(
-        id = "w${i.toString().padStart(3, '0')}", date = o.getString("date"), startedAt = o.text("at"), endedAt = o.text("end"), planId = "p1",
+        id = "w${i.toString().padStart(3, '0')}", date = o.getString("date"), startedAt = o.text("at"), endedAt = o.text("end"), planId = o.text("plan") ?: "p1",
         entries = (o.optJSONArray("entries")?.objects() ?: listOf(o)).map { entry(it, name) },
         day = o.text("day")?.let(::day), light = light(o), deload = o.optBoolean("deload"),
         form = o.optJSONObject("form")?.let { DailyForm(it.whole("sono"), it.whole("energia"), it.whole("dor"), it.whole("estresse")) },
@@ -103,7 +103,7 @@ class ContractTest {
         alternatives = o.optJSONArray("alternatives")?.objects().orEmpty().map { Alternative(it.getString("name"), mode(it)) },
     )
 
-    private val known = setOf("dumbbells", "exerciseSteps", "deloadWeek", "loadSource", "autoWarmup", "plates", "barWeight", "deloadEvery", "deloadSuggest", "weekStart", "volumeWarmup", "volumeBodyweight", "weeklySetTargets", "restSeconds", "warmupRest", "newExerciseSets", "newExerciseReps")
+    private val known = setOf("dumbbells", "exerciseSteps", "deloadWeek", "loadSource", "autoWarmup", "plates", "barWeight", "deloadEvery", "deloadSuggest", "weekStart", "volumeWarmup", "volumeBodyweight", "weeklySetTargets", "restSeconds", "warmupRest", "newExerciseSets", "newExerciseReps", "activitiesKeepStreak")
 
     private fun settings(o: JSONObject?): TrainingSettings {
         if (o == null) return TrainingSettings()
@@ -253,6 +253,41 @@ class ContractTest {
         return if (want == null) all else all?.filterKeys { want.has(it) }
     }
 
+    private fun <T> JSONObject.map(key: String, read: (JSONObject, String) -> T): Map<String, T> = optJSONObject(key)?.let { o -> o.keySet().associateWith { read(o, it) } }.orEmpty()
+
+    private fun rewardPlan(o: JSONObject): Plan {
+        val days = o.getJSONObject("days")
+        fun texts(key: String) = Weekday.entries.associateWith { o.optJSONObject(key)?.text(it.wire).orEmpty() }
+        return Plan(
+            o.getString("id"), days.keySet().associate { d -> day(d) to days.getJSONArray(d).strings().mapIndexed { i, n -> PlanExercise("$d-$i", n, 3, 10, 20.0) } }, false, texts("names"), texts("focus"), o.optJSONArray("optional")?.strings().orEmpty().map(::day).toSet(),
+            o.optJSONObject("rotation")?.let { r -> Rotation(r.getJSONArray("order").strings().map { s -> if (s == "rest") null else day(s) }, r.getInt("perWeek"), r.text("restartAt"), r.whole("startIndex")) },
+        )
+    }
+
+    private fun rewards(c: JSONObject, want: JSONObject?): Any {
+        val s = c.optJSONObject("state") ?: JSONObject()
+        val g = s.optJSONObject("gamification") ?: JSONObject()
+        val rpg = s.optJSONObject("rpg") ?: JSONObject()
+        val plans = c.optJSONArray("plans")?.objects().orEmpty().map(::rewardPlan)
+        val data = RewardData(
+            TrainingData(workouts(c.optJSONArray("history"), ""), plans, settings(c.optJSONObject("settings")), if (c.has("active")) c.text("active") else plans.firstOrNull()?.id), groups,
+            s.optJSONArray("weighIns")?.strings().orEmpty().map { WeighIn(it.take(10), it.drop(11).toDouble()) }, s.number("weightKg") ?: 80.0, s.text("name").orEmpty(), s.text("birthdate").orEmpty(),
+            chosenWaterMl = s.number("waterGoalMl"), goal = s.optJSONArray("goal")?.let { WeightGoal(it.getDouble(0), it.getDouble(1)) },
+            checkins = s.map("checkins") { o, k -> o.getJSONObject(k).text("dayKey")?.let(::day) }, notes = s.map("dayNotes") { o, k -> o.getJSONObject(k).getString("reason") },
+            moves = s.map("moves") { o, k -> o.getJSONObject(k).let { DayMove(it.getString("planId"), it.text("day")?.let(::day), it.text("from"), it.text("to")) } },
+            extras = s.map("extraDays") { o, k -> o.getJSONObject(k).let { DateExtra(it.getString("planId"), it.getJSONArray("days").strings().map(::day)) } },
+            activityDays = s.optJSONArray("activities")?.strings().orEmpty().toSet(), activitiesKeepStreak = c.optJSONObject("settings")?.optBoolean("activitiesKeepStreak") ?: false, water = s.map("water", JSONObject::getInt),
+            game = Game(
+                g.whole("totalXP") ?: 0, g.whole("baseXP") ?: 0, g.whole("longestStreak") ?: 0, g.map("checkinXP") { o, k -> o.getJSONObject(k).let { CheckinXp(it.getInt("amount"), it.getBoolean("full")) } }, g.map("waterBonus", JSONObject::getInt),
+                g.map("streakBonuses", JSONObject::getInt), g.map("challengeBonus", JSONObject::getInt), achievements = g.map("achievements", JSONObject::getString), bigJump = g.optBoolean("bigWeightJump"),
+            ),
+            rpg = RpgState(rpg.optBoolean("enabled"), rpg.optJSONArray("path")?.objects().orEmpty().map { it.getString("classId") }, rpg.map("points", JSONObject::getInt), rpg.optJSONObject("celebrated")?.let { it.getString("classId") to it.getInt("level") }),
+        )
+        val zone = TimeZone.getTimeZone(c.text("timeZone") ?: "America/Sao_Paulo")
+        val all = RewardScript(data, zone).run(RewardAsk(Dates.instant(c.getString("now"), zone)!!, c.getJSONArray("do").map { a -> (a as JSONArray).toList().let { Action(it[0] as String, it.drop(1)) } }, c.text("from")))
+        return if (want == null) all - "catalogo" else all.filterKeys { want.has(it) }
+    }
+
     private val weekdays = listOf("segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo")
 
     private fun dates(c: JSONObject): Map<String, Any?> {
@@ -285,6 +320,7 @@ class ContractTest {
             "faixa" -> show(Metrics.oneRepMaxRange(c.getDouble("weight"), c.getInt("reps"))?.toList()) to show(want)
             "consulta" -> show(query(c)) to show(want)
             "sessao" -> show(session(c, want as? JSONObject)) to show(want)
+            "recompensas" -> show(rewards(c, want as? JSONObject)) to show(want)
             "datas" -> show(dates(c)) to show(want)
             "deload" -> show(deload(c)) to show(want)
             else -> error("tipo de caso desconhecido: $kind")
@@ -313,7 +349,7 @@ class ContractTest {
 
     @Test
     fun casosSorteadosIguaisAosDoTypeScript() {
-        for (name in listOf("aberturas", "medidas", "saude", "consultas", "sessoes")) check(read(File(folder, "gerados/$name.json")).also { assertTrue(it.size >= 150) })
+        for (name in listOf("aberturas", "medidas", "saude", "consultas", "sessoes", "recompensas")) check(read(File(folder, "gerados/$name.json")).also { assertTrue(it.size >= 150) })
     }
 
     @Test

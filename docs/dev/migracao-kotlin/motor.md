@@ -138,13 +138,13 @@ Criar, nesta etapa, `tests/contratos/treino/` na raiz com arquivos JSON fictíci
 
 ### Como ficou (24/12/2026)
 
-O motor está em `android/core/domain`, pacote `core.training`, em Kotlin puro. Os casos e o formato estão em [tests/contratos/treino](../../../tests/contratos/treino/README.md): 166 revisados, com sete simulações de 8 a 12 semanas, 400 aberturas, 400 contas de saúde 150 históricos inteiros e 400 treinos em andamento sorteados.
+O motor está em `android/core/domain`, pacote `core.training`, em Kotlin puro. Os casos e o formato estão em [tests/contratos/treino](../../../tests/contratos/treino/README.md): 185 revisados, com sete simulações de 8 a 12 semanas, 400 aberturas, 400 contas de saúde, 150 históricos inteiros, 400 treinos em andamento e 276 roteiros de calendário e recompensas sorteados.
 
 - **Motivo e texto separados.** A decisão leva um código (`Reason`) e os fatos; `DecisionText.kt` escreve o português. No TypeScript, `decideProgression` devolve o código e `suggestProgression` o retira, então nada gravado muda.
 - **Prova de que o contrato pega erro.** Três erros plantados no Kotlin (prazo de 28 dias, empate entre pinos e porcentagem do rest-pause) reprovaram.
 - **Defeitos achados no app atual, corrigidos nos dois.** "Sobe a partir de" saía um dia antes em fusos bem adiantados. O drop-set copiado do último treino podia abrir numa carga que a máquina não tem. Numa máquina com pilha mais curta, o último pino mantinha a carga antiga.
 - **Saúde.** `Health.kt` (metabolismo, IMC, água, ritmo do peso) e `Calories.kt`, mais a faixa do 1RM. O ritmo do peso agora conta dias inteiros do calendário nos dois motores: antes o fuso e o horário de verão entravam na reta.
-- **Fora desta entrega.** XP e RPG. Entram com o grupo do KT15 que os usa.
+- **Fora desta entrega.** XP e RPG, que entraram depois, com o 15.4.
 
 ## KT15 — ativação do motor nativo
 
@@ -165,11 +165,15 @@ O motor está em `android/core/domain`, pacote `core.training`, em Kotlin puro. 
 O relatório do APK de teste manda os treinos e o plano para o motor em Kotlin e compara as respostas com as da página. [engine-compare.ts](../../../app/src/domain/engine-compare.ts) monta o pedido; `EngineCompare.kt` responde. Nada é gravado nem usado no treino.
 
 - **O que compara.** Os sete dias do plano ativo, normais e nos dois modos leves; os 20 últimos treinos, abertos de novo com o histórico daquele dia; volume, melhor série, 1RM, recordes e seta de todos os treinos; a sugestão de semana leve; e todas as consultas do 15.1.
-- **Consultas do 15.1.** `QueryAnswers.kt` e [query-compare.ts](../../../app/src/domain/query-compare.ts) respondem no mesmo formato: recuperação, números, mapa de calor, grupos, volume e séries da semana, resumos, retrospectiva, recordes, níveis, equilíbrio, meta, ritmo do peso e calorias. O grupo de cada exercício vai no pedido, porque a biblioteca ainda mora só na página. As sequências ficam para o 15.4 e os textos das telas da retrospectiva, para o KT17.
+- **Consultas do 15.1.** `QueryAnswers.kt` e [query-compare.ts](../../../app/src/domain/query-compare.ts) respondem no mesmo formato: recuperação, números, mapa de calor, grupos, volume e séries da semana, resumos, retrospectiva, recordes, níveis, equilíbrio, meta, ritmo do peso e calorias. O grupo de cada exercício vai no pedido, porque a biblioteca ainda mora só na página. As sequências entraram com o 15.4; os textos das telas da retrospectiva ficam para o KT17.
 - **Sessão do 15.3.** `Session.kt`, `SessionStart.kt`, `SessionEdit.kt`, `SessionFlow.kt` e `SetMarks.kt`: abrir, repetir, reabrir, treino livre ou de dia passado, dias juntados, trocas, séries, aquecimento, descanso, supersets, pausa, esquecimento, setas, recordes na hora e o que vai para o histórico. Para comparar, um roteiro de ações roda nos dois motores ([session-compare.ts](../../../app/src/domain/session-compare.ts) e `SessionScript.kt`). No relatório, cada treino da lista acima é executado do começo ao fim.
 - **Fora do 15.3 por enquanto.** O relógio do descanso já é do KT10. Gravar a conclusão no banco e os botões da tela entram quando o grupo for ativado.
 - **Defeitos da sessão, corrigidos no app atual.** Trocar um exercício juntado de outro dia perdia o dia de origem e a pausa do superset. Reabrir perdia o nível do cardio, a hora das séries e a marca de "acrescentado". Repetir perdia o nível do cardio. A cópia de uma série levava o esforço e a hora da original. Casos em [session-keep.test.ts](../../../app/src/domain/session-keep.test.ts).
 - **Mantido como está, a decidir na ativação.** Na volta de uma pausa, o back-off acompanha de meio em meio quilo, e não no peso que dá para montar. A sobra que não está no plano abre sem a rampa e sem andar nos halteres da pessoa.
+- **Calendário e recompensas do 15.4.** `Rotations.kt`, `Schedule.kt`, `Rewards.kt`, `Challenges.kt`, `Achievements.kt` e `Rpg.kt`: rotação, remarcação, treinos a mais, cartão do dia, semana, presença, sequência, XP, bônus, refeição livre, água, peso, desafios, conquistas e classes. O roteiro de ações está em [rewards-compare.ts](../../../app/src/domain/rewards-compare.ts) e `RewardScript.kt`. No relatório, os últimos 12 dias de treino são refeitos com presença e XP. O nome da pessoa e as anotações dos dias não saem da página.
+- **Falta no 15.4.** Montar e editar planos. Nomes, textos e arte das classes ficam com as telas (KT17 e KT18).
+- **Defeitos do 15.4, corrigidos no app atual.** Subir de nível só com o XP de um desafio não avisava. As duas conquistas do RPG usavam a hora do aparelho, e não a da ação.
+- **Mantido no 15.4, a decidir.** Desmarcar a presença de um treino completo e marcar de novo devolve só metade do XP, porque o treino não guarda se foi completo. No RPG, a carga de um exercício assistido conta como série pesada, e ali ela é ajuda; mudar tiraria progresso de quem já tem.
 - **O que aparece.** Total de respostas e diferenças por tipo. Exercício e carga só entram se a pessoa incluir os treinos no relatório.
-- **Prova.** `gerados/motor.json`, repetido por `EngineCompareTest.kt`. Um backup real, de 27 treinos, também deu respostas iguais no computador, fora do Git.
+- **Prova.** `gerados/motor.json`, repetido por `EngineCompareTest.kt`. Dois backups reais, de 11 e 27 treinos, também deram respostas iguais no computador, fora do Git.
 - **Para ativar 15.1 e 15.2.** Zero diferenças sem explicação no celular, por alguns treinos.

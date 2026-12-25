@@ -9,6 +9,9 @@ import type { AppData, DailyForm, ExerciseMode, LightKind, PlanExercise, Setting
 import type { Decision } from './progression';
 import { queryAnswers } from './query-compare';
 import { lightenSession, startSession } from './session';
+import { RPG_CLASSES } from '../data/rpg-classes';
+import { runRewards, type RewardAction, type RewardAnswer } from './rewards-compare';
+import type { RotationSlot } from './rotation';
 import { runSession, type Action, type SessionAnswer } from './session-compare';
 import type { SessionExercise, SessionSet } from './session-types';
 import { bestE1rm, e1rmRange, recordKinds } from './strength';
@@ -19,11 +22,15 @@ import { bestSet, bodyWeightAt, compareWithLast, entryVolume, workoutCalories } 
 
 type PlanInput = Partial<PlanExercise> & { name: string };
 interface EntryInput { exercise?: string; mode?: ExerciseMode; sets: string[]; slot?: string; perSide?: true; aggregated?: true; cardio?: { minutes: number; km: number; level?: number } }
-interface WorkoutInput extends Partial<EntryInput> { date: string; at?: string; end?: string; day?: DayKey; light?: LightKind; deload?: true; form?: DailyForm; durationMin?: number; entries?: EntryInput[] }
+interface WorkoutInput extends Partial<EntryInput> { date: string; at?: string; end?: string; day?: DayKey; light?: LightKind; deload?: true; form?: DailyForm; durationMin?: number; plan?: string; entries?: EntryInput[] }
 interface DecisionOut { kind: string; weight: number; reps: number; code: string; text: string; pause?: { days: number; up?: number; down?: number } }
 interface Opened { sets: string[]; decision: DecisionOut | null }
 interface Step { on: string; do: string; open: string; stack?: number[] }
 
+/** O plano só com os nomes dos exercícios; o resto do estado, no formato do app. */
+interface RewardPlan { id: string; days: Partial<Record<DayKey, string[]>>; names?: Partial<Record<DayKey, string>>; focus?: Partial<Record<DayKey, string>>; optional?: DayKey[]; rotation?: { order: RotationSlot[]; perWeek: number; restartAt?: string; startIndex?: number } }
+type RewardState = Partial<Omit<Pick<AppData, 'checkins' | 'moves' | 'dayNotes' | 'extraDays' | 'water' | 'rpg'>, never>> & { gamification?: Partial<AppData['gamification']>; activities?: string[]; name?: string; birthdate?: string; weightKg?: number; waterGoalMl?: number; goal?: [number, number]; weighIns?: string[] };
+interface RewardsInput { plans?: RewardPlan[]; active?: string | null; state?: RewardState }
 interface Base { id: string; schema: number; why?: string; settings?: Partial<Settings>; timeZone?: string }
 interface PlanCase extends Base { exercise?: PlanInput; plan?: { days: Partial<Record<DayKey, PlanInput[]>> }; open?: { day: DayKey; id: string }; linear?: true }
 export type ContractCase =
@@ -36,6 +43,7 @@ export type ContractCase =
   | Base & { kind: 'faixa'; weight: number; reps: number; expected: unknown }
   | Base & { kind: 'consulta'; now: string; what?: string; body?: { weightKg?: number; sex?: Sex; goal?: [number, number]; weighIns?: string[] }; checkins?: string[]; history: WorkoutInput[]; expected: unknown }
   | Base & { kind: 'sessao'; now: string; days: Partial<Record<DayKey, PlanInput[]>>; names?: Partial<Record<DayKey, string>>; other?: Partial<Record<DayKey, PlanInput[]>>; linear?: true; start?: { free?: true; day?: DayKey; past?: { date: string; time: string; minutes: number } }; history?: WorkoutInput[]; do: Action[]; expected: Partial<SessionAnswer> }
+  | Base & RewardsInput & { kind: 'recompensas'; now: string; from?: string; history?: WorkoutInput[]; do: RewardAction[]; expected: Partial<RewardAnswer> }
   | Base & { kind: 'datas'; instant: string; timeZone: string; weekStart: WeekStart; plus: number; expected: { key: string; later: string; week: string; weekday: string } }
   | Base & { kind: 'deload'; today: string; history: WorkoutInput[]; expected: { reason: string; week: string; text: string } | null };
 
@@ -69,7 +77,7 @@ function entryOf(e: EntryInput, name: string): WorkoutEntry {
 }
 
 const workoutsOf = (history: readonly WorkoutInput[], name: string): Workout[] => history.map((w, i) => ({
-  id: `w${String(i).padStart(3, '0')}`, date: w.date, source: 'app', planId: 'p1', ...(w.day ? { dayKey: w.day } : {}), ...(w.at ? { startedAt: w.at } : {}), ...(w.end ? { endedAt: w.end } : {}),
+  id: `w${String(i).padStart(3, '0')}`, date: w.date, source: 'app', planId: w.plan ?? 'p1', ...(w.day ? { dayKey: w.day } : {}), ...(w.at ? { startedAt: w.at } : {}), ...(w.end ? { endedAt: w.end } : {}),
   ...(w.light ? { light: w.light } : {}), ...(w.deload ? { deload: true } : {}), ...(w.form ? { form: w.form } : {}), ...(w.durationMin ? { durationMin: w.durationMin } : {}),
   entries: (w.entries ?? [w as EntryInput]).map(e => entryOf(e, name))
 }));
@@ -152,6 +160,23 @@ function query(c: Extract<ContractCase, { kind: 'consulta' }>): unknown {
   return c.what ? all[c.what] : all;
 }
 
+/** Calendário e recompensas: o estado de partida e o roteiro. O esperado traz só as partes que o caso confere. */
+function rewards(c: Extract<ContractCase, { kind: 'recompensas' }>): unknown {
+  const s = c.state ?? {}, base = sampleData(), plans = Object.fromEntries((c.plans ?? []).map(p => {
+    const plan = { ...samplePlan(() => []), id: p.id };
+    for (const k of DAY_KEYS) plan.days[k] = { name: p.names?.[k] ?? '', focus: p.focus?.[k] ?? '', optional: !!p.optional?.includes(k), exercises: (p.days[k] ?? []).map((n, i) => planExercise(`${k}-${i}`, n)) };
+    return [p.id, { ...plan, ...(p.rotation ? { rotation: p.rotation } : {}) }];
+  }));
+  const data: AppData = {
+    ...base, plans, activePlanId: c.active === undefined ? c.plans?.[0]?.id ?? null : c.active, workouts: workoutsOf(c.history ?? [], ''), settings: { ...base.settings, ...c.settings }, checkins: s.checkins ?? {}, water: s.water ?? {},
+    ...(s.moves ? { moves: s.moves } : {}), ...(s.dayNotes ? { dayNotes: s.dayNotes } : {}), ...(s.extraDays ? { extraDays: s.extraDays } : {}), ...(s.rpg ? { rpg: s.rpg } : {}), gamification: { ...base.gamification, ...s.gamification },
+    activities: Object.fromEntries((s.activities ?? []).map((date, i) => [`a${i}`, { id: `a${i}`, date, kind: 'corrida', minutes: 30 }])),
+    profile: { ...base.profile, name: s.name ?? '', birthdate: s.birthdate ?? '', weightKg: s.weightKg ?? 80, waterGoalMl: s.waterGoalMl, weighIns: weighInsOf(s.weighIns ?? []), ...(s.goal ? { weightGoal: { startWeight: s.goal[0], targetWeight: s.goal[1], startedAt: '2026-01-01' } } : {}) }
+  };
+  const all = runRewards(data, { now: Date.parse(c.now), ...(c.from ? { from: c.from } : {}), actions: c.do });
+  return c.expected ? Object.fromEntries(Object.keys(c.expected).map(k => [k, all[k as keyof RewardAnswer]])) : (({ catalogo: _c, ...rest }) => rest)(all);
+}
+
 /** Contas intermediárias em milésimos: o resto é resíduo da soma, não resultado. O −0 vira 0. */
 const tidy = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v * 10_000) / 10_000 + 0 : v]));
 
@@ -192,6 +217,7 @@ export function runCase(c: ContractCase): { got: unknown; want: unknown } {
     }
     case 'consulta': return { got: query(c), want: c.expected };
     case 'sessao': return { got: session(c), want: c.expected };
+    case 'recompensas': return { got: rewards(c), want: c.expected };
     case 'datas': {
       const key = toDateKey(new Date(c.instant));
       return { got: { key, later: addDays(key, c.plus), week: weekStartOf(key, c.weekStart), weekday: weekdayName(key) }, want: c.expected };
@@ -390,6 +416,79 @@ export function sessionCases(count: number, seed: number): ContractCase[] {
       ...(chance(0.1) ? { start: { free: true as const } } : chance(0.1) ? { start: { past: { date: '2026-10-11', time: pick(['7:05', '18:30', 'cedo']), minutes: pick([0, 45, 999]) } } } : {}),
       ...(Object.keys(settings).length ? { settings } : {}), history,
       do: Array.from({ length: int(4, 24) }, () => (chance(0.35) ? ['marcar', e(), s()] : pick(moves)()) as Action), expected: undefined as never
+    };
+  });
+}
+/** Meses de treino e um roteiro sorteado de presença, água, remarcação, rotação e modo RPG. */
+export function rewardCases(count: number, seed: number): ContractCase[] {
+  const { int, chance, pick } = dice(seed), today = '2026-10-15';
+  const day = (min: number, max: number) => addDays(today, int(min, max)), slot = () => pick([...DAY_KEYS, 'rest'] as RotationSlot[]);
+  const dates = <T>(n: number, min: number, max: number, value: () => T) => Object.fromEntries(Array.from({ length: n }, () => [day(min, max), value()]));
+  return Array.from({ length: count }, (_, i): ContractCase => {
+    const long = chance(0.25), dense = pick([0.35, 0.5, 0.7]), planOf = (id: string): RewardPlan => {
+      const days = Object.fromEntries(DAY_KEYS.filter(() => chance(dense)).map(k => [k, chance(0.06) ? [' '] : Array.from({ length: int(1, 4) }, () => pick(VARIED))])), used = Object.keys(days) as DayKey[];
+      return {
+        id, days, ...(chance(0.7) ? { names: { SEG: 'Segunda: Peito (opcional)', TER: 'Terça-feira - Costas', QUA: 'quarta: ', QUI: 'D (Opcional) ', SEX: 'Sexta', SAB: 'SÁBADO: Pernas' } } : {}), ...(chance(0.5) ? { focus: { SEG: 'Peito', QUA: 'Ombro' } } : {}),
+        ...(chance(0.3) ? { optional: used.slice(0, 1) } : {}),
+        ...(chance(0.4) ? { rotation: { order: Array.from({ length: int(0, 8) }, slot), perWeek: int(1, 7), ...(chance(0.3) ? { restartAt: `${day(-20, -1)}T${pick(['01', '15', '23'])}:00:00.000Z` } : {}), ...(chance(0.3) ? { startIndex: int(0, 9) } : {}) } } : {})
+      };
+    };
+    const plans = chance(0.06) ? [] : [planOf('p1'), planOf('p2')], names = Array.from({ length: 6 }, () => pick(VARIED));
+    let back = 0, heavy = int(8, 40) * 2.5;
+    const history = Array.from({ length: long ? int(25, 70) : int(0, 10) }, (): WorkoutInput => {
+      const date = addDays(today, -back), hour = int(9, 26), at = `${addDays(date, hour > 23 ? 1 : 0)}T${two(hour % 24)}:${two(int(0, 59))}:00.000Z`;
+      back += long ? pick([0, 1, 1, 1, 2, 2, 3]) : pick([0, 1, 1, 2, 3, 9]);
+      heavy = Math.max(2.5, heavy - pick([0, 0, 0, 2.5]));
+      const entries = Array.from({ length: int(1, 4) }, (): EntryInput => (chance(0.2) ? { exercise: pick(CARDIO), mode: 'cardio', sets: [], cardio: { minutes: int(5, 60), km: 0 } }
+        : { exercise: pick(names), sets: [`${int(1, 5)}*${int(3, 14)}x${chance(0.15) ? 0 : heavy}`], ...(chance(0.06) ? { mode: 'time' as const } : {}) }));
+      return { date, ...(chance(0.9) ? { at, ...(chance(0.7) ? { end: new Date(Date.parse(at) + int(20, 80) * 60_000).toISOString() } : {}) } : {}), day: pick(DAY_KEYS), ...(chance(0.1) ? { plan: '' } : chance(0.1) ? { plan: 'p2' } : {}), ...(chance(0.4) ? { durationMin: int(20, 80) } : {}), entries };
+    }).reverse().map((w, n, all) => ({ w, n, all })).sort((a, b) => (a.w.date !== b.w.date ? (a.w.date < b.w.date ? -1 : 1) : (a.w.at ?? '') < (b.w.at ?? '') ? -1 : (a.w.at ?? '') > (b.w.at ?? '') ? 1 : 0)).map(x => x.w);
+    const checkins = { ...Object.fromEntries(history.filter(() => chance(0.95)).map(w => [w.date, { dayKey: w.day! }])), ...(chance(0.3) ? dates(3, -30, -1, () => ({ dayKey: null })) : {}) };
+    const id = () => `w${String(int(0, Math.max(0, history.length - 1))).padStart(3, '0')}`, base = pick([0, 0, 350, 7900, 60_000]);
+    const checkinXP = Object.fromEntries(Object.keys(checkins).map(d => [d, chance(0.8) ? { amount: 100, full: true } : { amount: 50, full: false }]));
+    const first = pick([['espadachim', 'cavaleiro', 'templario'], ['arqueiro', 'cacador', 'menestrel'], ['gatuno', 'assassino', 'arruaceiro'], ['novico', 'sacerdote', 'monge'], ['mago', 'bruxo', 'sabio'], ['mercador', 'ferreiro', 'alquimista']] as const);
+    const path = (long && chance(0.7) ? [first[0], ...(chance(0.4) ? [pick([first[1], first[2], 'monge'])] : [])] : []).map(classId => ({ classId, at: '2026-09-01T00:00:00.000Z' }));
+    const state: RewardState = {
+      checkins, gamification: { baseXP: base, checkinXP, totalXP: base + Object.values(checkinXP).reduce((n, r) => n + r.amount, 0), longestStreak: int(0, 40), ...(chance(0.2) ? { bigWeightJump: true } : {}) },
+      ...(chance(0.2) ? { dayNotes: dates(3, -12, 6, () => ({ reason: pick(['doente', 'feriado'] as const) })) } : {}), ...(chance(0.2) ? { activities: Object.keys(dates(4, -12, 0, () => 0)) } : {}), ...(chance(0.3) ? { water: dates(3, -2, 0, () => int(1, 12) * 250) } : {}),
+      ...(chance(0.6) ? { rpg: { enabled: chance(0.85), theme: 'classico' as const, path, points: chance(0.4) ? { for: int(0, 6), sor: 1 } : {}, ...(chance(0.5) ? { celebrated: { classId: pick(['aprendiz', first[0]]), level: int(1, 12) } } : {}) } } : {}),
+      ...(chance(0.2) ? { birthdate: '1990-10-15', name: 'Ana' } : {}), ...(chance(0.2) ? { waterGoalMl: 1500 } : {}), ...(chance(0.4) ? { goal: [82, pick([74, 88, 82])] as [number, number], weighIns: ['2026-10-01 82', '2026-10-08 81.4'] } : {})
+    };
+    // a mesma origem no remarcar e no desfazer, para o par acontecer
+    const origin = day(0, 3);
+    const moves: (() => RewardAction)[] = [
+      () => ['presenca', pick([null, 'SEG', 'QUI'])], () => ['presenca', null], () => ['agua', pick([250, 1500, 3000, -500])], () => ['pesar', int(700, 900) / 10, day(-12, 1)], () => ['apagar pesagem', '2026-10-08'], () => ['apagar treino', id()], () => ['devolver treino', id()],
+      () => ['mudar data', id(), day(-20, 1)], () => ['mudar data', id(), day(-20, 1)], () => ['remarcar', today, day(1, 7)], () => ['remarcar', origin, addDays(origin, int(1, 7))], () => ['remarcar', origin, addDays(origin, int(1, 4))], () => ['remarcar', day(0, 4), day(1, 9)], () => ['desfazer', origin], () => ['desfazer', day(0, 7)], () => ['falta', day(-3, 5), pick(['doente', 'viajando', null])],
+      () => ['a mais', day(-1, 6), Array.from({ length: int(0, 5) }, () => pick(DAY_KEYS))], () => ['abrir'], () => ['salto'], () => ['plano', pick(['p1', 'p2', 'p9'])], () => ['rpg', chance(0.8)], () => ['classe', pick([...first, 'mago'])], () => ['classe', first[1]],
+      () => ['ponto', pick(['for', 'vit', 'sor']), pick([1, 1, -1])], () => ['comemorar'], () => ['em', `${day(0, 2)}T${two(int(0, 23))}:30:00.000Z`],
+      ...(plans.length ? [() => ['proximo', int(0, 8)], () => ['recomecar'], () => ['mover lugar', int(0, 7), pick([1, -1])], () => ['por lugar', slot()], () => ['tirar lugar', int(0, 8)], () => ['por semana', int(0, 9)]] as (() => RewardAction)[] : [])
+    ];
+    // refazer os últimos dias, como no relatório
+    const redo = history.length > 3 && chance(0.4) ? Math.max(0, history.length - int(2, 10)) : -1, from = redo < 0 ? undefined : history[redo]!.date;
+    const again = from ? history.flatMap((w, n): RewardAction[] => (w.date < from ? [] : [['em', w.end ?? `${w.date}T${pick(['12', '23'])}:10:00.000Z`], ['salvar', `w${String(n).padStart(3, '0')}`, chance(0.8), ...(chance(0.1) ? [true] : [])]])) : [];
+    const settings: Partial<Settings> = { ...(chance(0.3) ? { weekStart: pick(['dom', 'sab'] as const) } : {}), ...(chance(0.4) ? { activitiesKeepStreak: true } : {}), ...(chance(0.1) ? { deloadWeek: '2026-10-12' } : {}) };
+    return {
+      id: `R${String(i).padStart(3, '0')}`, schema: 1, kind: 'recompensas', now: `${today}T${pick(['12', '17', '22'])}:00:00.000Z`, ...(from ? { from } : {}), plans, ...(chance(0.05) ? { active: null } : {}), ...(Object.keys(settings).length ? { settings } : {}), state, history,
+      do: [...again, ...(from ? [['em', `${today}T22:00:00.000Z`] as const] : []), ...Array.from({ length: int(1, 10) }, () => pick(moves)())].filter(a => (plans.length || a[0] !== 'a mais') && (history.length || a[0] !== 'devolver treino')), expected: undefined as never
+    };
+  });
+}
+
+/** Históricos longos o bastante para a segunda classe: um par por classe, e um com a primeira completa e a segunda por escolher. */
+export function classCases(seed: number): ContractCase[] {
+  const { int, chance, pick } = dice(seed), today = '2026-10-15', paths = RPG_CLASSES.filter(c => c.tier === 2).flatMap(c => [[c.parent!, c.id], [c.parent!, c.id], [c.parent!]]);
+  return paths.map((path, i): ContractCase => {
+    let back = 0;
+    const history = Array.from({ length: 130 }, (): WorkoutInput => {
+      const date = addDays(today, -back), at = `${date}T12:00:00.000Z`;
+      back += pick([1, 1, 1, 1, 2]);
+      const entries: EntryInput[] = [{ exercise: pick(VARIED), sets: [`${int(3, 12)}*${int(4, 12)}x${chance(0.2) ? 0 : int(8, 60) * 2.5}`] }, ...(chance(i % 2 ? 0.1 : 0.5) ? [{ exercise: pick(CARDIO), mode: 'cardio' as const, sets: [], cardio: { minutes: int(5, 60), km: 0 } }] : [])];
+      return { date, at, day: 'SEG', ...(chance(0.2) ? { plan: '' } : {}), durationMin: int(30, 65), entries };
+    }).reverse();
+    const some = <T>(value: T) => Object.fromEntries(history.filter(() => chance(0.3)).map(w => [w.date, value]));
+    return {
+      id: `K${String(i).padStart(3, '0')}`, schema: 1, kind: 'recompensas', now: `${today}T12:00:00.000Z`, plans: [{ id: 'p1', days: { SEG: ['Supino Reto'], QUA: ['Supino Reto'], SEX: ['Supino Reto'], SAB: ['Supino Reto'] } }], history, do: [],
+      state: { rpg: { enabled: true, theme: 'classico', path: path.map(classId => ({ classId, at: '2026-09-01T00:00:00.000Z' })), points: {} }, gamification: { waterBonus: some(10), achievements: { primeiro_checkin: '2026-05-01' } }, weighIns: Object.keys(some(1)).map(d => `${d} 80`) }, expected: { personagem: [] }
     };
   });
 }

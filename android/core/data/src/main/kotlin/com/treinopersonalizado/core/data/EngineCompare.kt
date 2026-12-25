@@ -2,17 +2,22 @@ package com.treinopersonalizado.core.data
 
 import com.treinopersonalizado.core.records.ExerciseName
 import com.treinopersonalizado.core.training.Action
+import com.treinopersonalizado.core.training.ActivityLevel
 import com.treinopersonalizado.core.training.Alternative
 import com.treinopersonalizado.core.training.Backoff
 import com.treinopersonalizado.core.training.BarKind
 import com.treinopersonalizado.core.training.Cardio
+import com.treinopersonalizado.core.training.CheckinXp
 import com.treinopersonalizado.core.training.DailyForm
+import com.treinopersonalizado.core.training.DateExtra
+import com.treinopersonalizado.core.training.DayMove
 import com.treinopersonalizado.core.training.Decision
 import com.treinopersonalizado.core.training.DecisionText
 import com.treinopersonalizado.core.training.Deload
 import com.treinopersonalizado.core.training.Entry
 import com.treinopersonalizado.core.training.FailurePlan
 import com.treinopersonalizado.core.training.Finisher
+import com.treinopersonalizado.core.training.Game
 import com.treinopersonalizado.core.training.LightKind
 import com.treinopersonalizado.core.training.LoadSource
 import com.treinopersonalizado.core.training.Metrics
@@ -24,6 +29,11 @@ import com.treinopersonalizado.core.training.PlanExercise
 import com.treinopersonalizado.core.training.QueryAnswers
 import com.treinopersonalizado.core.training.QueryData
 import com.treinopersonalizado.core.training.RampStep
+import com.treinopersonalizado.core.training.RewardAsk
+import com.treinopersonalizado.core.training.RewardData
+import com.treinopersonalizado.core.training.RewardScript
+import com.treinopersonalizado.core.training.Rotation
+import com.treinopersonalizado.core.training.RpgState
 import com.treinopersonalizado.core.training.SessionAsk
 import com.treinopersonalizado.core.training.SessionScript
 import com.treinopersonalizado.core.training.SetKind
@@ -80,6 +90,9 @@ object EngineCompare {
                 val run = SessionScript(seen, zone, { ExerciseName.key(it) in cardio }).run(SessionAsk(o.getString("plan"), day(o.getString("day")), o.getLong("now"), actions(o.getJSONArray("actions")), name = o.text("name")))
                 run?.let { JSONObject.wrap(it)!! } ?: JSONObject.NULL
             }))
+            .put("rewards", RewardScript(rewards(json, data), zone).let { script ->
+                list(ask.objects("rewards").map { JSONObject.wrap(script.run(RewardAsk(it.getLong("now"), actions(it.getJSONArray("actions")), it.text("from"))))!! })
+            })
     }
 
     private fun actions(list: JSONArray): List<Action> = List(list.length()) { i ->
@@ -88,6 +101,7 @@ object EngineCompare {
             when (val v = a.get(j + 1)) {
                 JSONObject.NULL -> null
                 is JSONObject -> v.fieldNames().associateWith(v::get)
+                is JSONArray -> List(v.length(), v::get)
                 else -> v
             }
         })
@@ -160,7 +174,9 @@ object EngineCompare {
     private fun plan(o: JSONObject): Plan {
         val days = o.getJSONObject("days")
         return Plan(o.getString("id"), days.fieldNames().associate { day(it) to days.getJSONObject(it).objects("exercises").map(::exercise) }, o.text("progression") == "linear",
-            days.fieldNames().associate { day(it) to days.getJSONObject(it).getString("name") })
+            days.fieldNames().associate { day(it) to days.getJSONObject(it).getString("name") }, days.fieldNames().associate { day(it) to days.getJSONObject(it).getString("focus") },
+            days.fieldNames().filter { days.getJSONObject(it).getBoolean("optional") }.map(::day).toSet(),
+            o.optJSONObject("rotation")?.let { r -> Rotation(r.getJSONArray("order").let { a -> List(a.length()) { i -> a.getString(i).let { if (it == "rest") null else day(it) } } }, r.getInt("perWeek"), r.text("restartAt"), r.whole("startIndex")) })
     }
 
     private fun settings(o: JSONObject): TrainingSettings {
@@ -191,6 +207,30 @@ object EngineCompare {
             json.getJSONArray("checkins").let { a -> List(a.length()) { a.getString(it) } }.toSet(),
             settings.optJSONObject("weeklySetTargets")?.let { t -> t.fieldNames().associateWith { g -> t.getJSONObject(g).let { SetRange(it.getDouble("min"), it.getDouble("max")) } } }.orEmpty(),
             settings.getInt("restSeconds"),
+        )
+    }
+
+    private fun <T> JSONObject.map(key: String, read: (JSONObject, String) -> T): Map<String, T> = optJSONObject(key)?.let { o -> o.fieldNames().associateWith { read(o, it) } }.orEmpty()
+
+    private fun rewards(json: JSONObject, data: TrainingData): RewardData {
+        val s = json.getJSONObject("rewards")
+        val g = s.getJSONObject("gamification")
+        val rpg = s.optJSONObject("rpg") ?: JSONObject()
+        fun flags(key: String) = g.map(key) { _, k -> k }.keys
+        return RewardData(
+            data, json.getJSONObject("groups").let { o -> o.fieldNames().associateWith(o::getString) }, weighIns(json), json.number("weightKg"), birthdate = s.getString("birthdate"),
+            activity = ActivityLevel.entries.firstOrNull { it.wire == s.text("activityLevel") } ?: ActivityLevel.SEDENTARY, chosenWaterMl = s.number("waterGoalMl"),
+            goal = json.optJSONObject("weightGoal")?.let { WeightGoal(it.getDouble("startWeight"), it.getDouble("targetWeight")) }, goalMarks = s.map("checkpoints", JSONObject::getString).mapKeys { it.key.toInt() },
+            checkins = s.map("checkins") { o, k -> o.getJSONObject(k).text("dayKey")?.let(::day) }, notes = s.map("dayNotes") { o, k -> o.getJSONObject(k).getString("reason") },
+            moves = s.map("moves") { o, k -> o.getJSONObject(k).let { DayMove(it.getString("planId"), it.text("day")?.let(::day), it.text("from"), it.text("to")) } },
+            extras = s.map("extraDays") { o, k -> o.getJSONObject(k).let { x -> DateExtra(x.getString("planId"), x.getJSONArray("days").let { a -> List(a.length()) { day(a.getString(it)) } }) } },
+            activityDays = s.objects("activities").map { it.getString("date") }.toSet(), activitiesKeepStreak = json.getJSONObject("settings").optBoolean("activitiesKeepStreak"), water = s.map("water", JSONObject::getInt),
+            game = Game(
+                g.getInt("totalXP"), g.getInt("baseXP"), g.getInt("longestStreak"), g.map("checkinXP") { o, k -> o.getJSONObject(k).let { CheckinXp(it.getInt("amount"), it.getBoolean("full")) } },
+                g.map("waterBonus", JSONObject::getInt), g.map("streakBonuses", JSONObject::getInt), g.map("challengeBonus", JSONObject::getInt), flags("freeMealRewards"), g.map("achievements", JSONObject::getString),
+                flags("birthdayGreeted"), flags("nightCheckins"), flags("activatedPlans"), g.optBoolean("bigWeightJump"),
+            ),
+            rpg = RpgState(rpg.optBoolean("enabled"), rpg.objects("path").map { it.getString("classId") }, rpg.map("points", JSONObject::getInt), rpg.optJSONObject("celebrated")?.let { it.getString("classId") to it.getInt("level") }),
         )
     }
 

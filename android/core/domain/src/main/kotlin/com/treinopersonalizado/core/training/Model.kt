@@ -9,7 +9,9 @@ enum class Technique(val wire: String, val label: String) { DROP("drop", "drop-s
 /** Como o treino ficou mais leve: carga 10% menor ou uma série a menos por exercício. */
 enum class LightKind(val wire: String) { LOAD("carga"), SETS("series") }
 enum class LoadSource(val wire: String) { AUTO("auto"), LAST("last"), PLAN("plan") }
-enum class Weekday(val wire: String) { MON("SEG"), TUE("TER"), WED("QUA"), THU("QUI"), FRI("SEX"), SAT("SAB"), SUN("DOM") }
+enum class Weekday(val wire: String, internal val full: String) {
+    MON("SEG", "Segunda"), TUE("TER", "Terça"), WED("QUA", "Quarta"), THU("QUI", "Quinta"), FRI("SEX", "Sexta"), SAT("SAB", "Sábado"), SUN("DOM", "Domingo")
+}
 
 /** Uma série, feita ou por fazer. Por tempo, `reps` são os segundos. */
 data class TrainingSet(
@@ -118,7 +120,25 @@ data class PlanExercise(
     val alternatives: List<Alternative> = emptyList(),
 )
 
-data class Plan(val id: String, val days: Map<Weekday, List<PlanExercise>>, val linear: Boolean = false, val names: Map<Weekday, String> = emptyMap())
+data class Plan(
+    val id: String, val days: Map<Weekday, List<PlanExercise>>, val linear: Boolean = false, val names: Map<Weekday, String> = emptyMap(),
+    val focus: Map<Weekday, String> = emptyMap(),
+    /** Dias que não contam na meta da semana. */
+    val optionalDays: Set<Weekday> = emptySet(),
+    /** Rotação A/B/C; nula na semana fixa. */
+    val rotation: Rotation? = null,
+) {
+    fun has(day: Weekday) = !days[day].isNullOrEmpty()
+}
+
+/** A volta: treinos, que podem se repetir, e descansos (nulos). */
+data class Rotation(
+    val order: List<Weekday?>, val perWeek: Int,
+    /** Treinos antes deste instante não contam para achar o próximo. */
+    val restartAt: String? = null,
+    /** De que lugar a volta segue depois de `restartAt`. */
+    val startIndex: Int? = null,
+)
 
 data class RampStep(val percent: Double, val reps: Int)
 
