@@ -52,6 +52,21 @@ internal fun ScreenFrame(title: String, onBack: () -> Unit, content: @Composable
     }
 }
 
+/** Uma tela que só lê o banco novo: esperando, sem banco, com falha ou com o conteúdo. `usual`: onde a página mostra o mesmo. */
+@Composable
+internal fun <T> ReadFrame(title: String, usual: String, state: ReadState<T>, onBack: () -> Unit, onRetry: () -> Unit, content: @Composable (T) -> Unit) = ScreenFrame(title, onBack) {
+    when (state) {
+        ReadState.Loading -> Message("Lendo os treinos…")
+        ReadState.NotMoved -> Message("Esta tela lê o banco novo. Passe para ele em Perfil › Sobre. Até lá, veja em $usual.")
+        ReadState.Failed -> Message("Não foi possível ler os treinos. Eles continuam guardados; veja em $usual.") { Action("Tentar de novo", onRetry) }
+        is ReadState.Ready -> content(state.value)
+    }
+}
+
+@Composable
+internal fun Message(text: String, action: @Composable () -> Unit = {}) =
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { Notice(text); action() }
+
 @Composable
 internal fun Card(title: String, content: @Composable ColumnScope.() -> Unit) {
     val p = LocalPalette.current

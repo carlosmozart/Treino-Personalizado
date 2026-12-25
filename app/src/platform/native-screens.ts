@@ -7,7 +7,7 @@ import { logEvent, mark } from './event-log';
 import { isAndroid } from './platform';
 
 /** Rotas que podem ter destino em Kotlin (NativeRoute, no Kotlin). */
-export const NATIVE_ROUTES = ['sobre', 'historico'] as const;
+export const NATIVE_ROUTES = ['sobre', 'historico', 'estatisticas'] as const;
 export type NativeRoute = (typeof NATIVE_ROUTES)[number];
 /** O que a tela em Kotlin pede para a página fazer na volta (ReturnAction, no Kotlin). */
 export const RETURN_ACTIONS = ['relatorio'] as const;

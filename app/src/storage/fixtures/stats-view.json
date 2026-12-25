@@ -1,0 +1,5559 @@
+{
+ "timeZone": "America/Sao_Paulo",
+ "groups": {
+  "remada curvada (barra)": "Costas",
+  "barra fixa (pull-up)": "Costas",
+  "agachamento livre": "Pernas (Quadríceps)",
+  "levantamento terra": "Costas",
+  "supino reto (barra)": "Peito",
+  "rosca direta (barra)": "Bíceps"
+ },
+ "records": [
+  {
+   "c": "plans",
+   "id": "p2",
+   "v": {
+    "id": "p2",
+    "name": "Rotação",
+    "description": "",
+    "trainingTime": "",
+    "createdAt": "2026-10-01",
+    "updatedAt": "2026-10-01",
+    "days": {
+     "SEG": {
+      "name": "Treino SEG",
+      "focus": "",
+      "optional": false,
+      "exercises": [
+       {
+        "id": "e1",
+        "name": "Supino Reto",
+        "mode": "reps",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": []
+       },
+       {
+        "id": "e2",
+        "name": "Remada Curvada",
+        "mode": "reps",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": []
+       }
+      ]
+     },
+     "TER": {
+      "name": "Treino TER",
+      "focus": "",
+      "optional": false,
+      "exercises": [
+       {
+        "id": "e1",
+        "name": "Supino Reto",
+        "mode": "reps",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": []
+       },
+       {
+        "id": "e2",
+        "name": "Remada Curvada",
+        "mode": "reps",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": []
+       }
+      ]
+     },
+     "QUA": {
+      "name": "Treino QUA",
+      "focus": "",
+      "optional": false,
+      "exercises": [
+       {
+        "id": "e1",
+        "name": "Supino Reto",
+        "mode": "reps",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": []
+       },
+       {
+        "id": "e2",
+        "name": "Remada Curvada",
+        "mode": "reps",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": []
+       }
+      ]
+     },
+     "QUI": {
+      "name": "Treino QUI",
+      "focus": "",
+      "optional": false,
+      "exercises": [
+       {
+        "id": "e1",
+        "name": "Supino Reto",
+        "mode": "reps",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": []
+       },
+       {
+        "id": "e2",
+        "name": "Remada Curvada",
+        "mode": "reps",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": []
+       }
+      ]
+     },
+     "SEX": {
+      "name": "Treino SEX",
+      "focus": "",
+      "optional": false,
+      "exercises": [
+       {
+        "id": "e1",
+        "name": "Supino Reto",
+        "mode": "reps",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": []
+       },
+       {
+        "id": "e2",
+        "name": "Remada Curvada",
+        "mode": "reps",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": []
+       }
+      ]
+     },
+     "SAB": {
+      "name": "Treino SAB",
+      "focus": "",
+      "optional": false,
+      "exercises": [
+       {
+        "id": "e1",
+        "name": "Supino Reto",
+        "mode": "reps",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": []
+       },
+       {
+        "id": "e2",
+        "name": "Remada Curvada",
+        "mode": "reps",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": []
+       }
+      ]
+     },
+     "DOM": {
+      "name": "Treino DOM",
+      "focus": "",
+      "optional": false,
+      "exercises": []
+     }
+    },
+    "progression": "linear",
+    "rotation": {
+     "order": [
+      "SEG",
+      "rest",
+      "TER"
+     ],
+     "perWeek": 0,
+     "startIndex": 0
+    }
+   }
+  },
+  {
+   "c": "plans",
+   "id": "p1",
+   "v": {
+    "id": "p1",
+    "name": "Plano",
+    "description": "",
+    "trainingTime": "",
+    "createdAt": "2026-10-01",
+    "updatedAt": "2026-10-01",
+    "days": {
+     "SEG": {
+      "name": "Treino SEG",
+      "focus": "",
+      "optional": false,
+      "exercises": [
+       {
+        "id": "e1",
+        "name": "Supino Reto",
+        "mode": "reps",
+        "sets": 3,
+        "reps": 10,
+        "weight": 42.5,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": [],
+        "repMin": 8,
+        "repMax": 12,
+        "restSeconds": 0,
+        "superset": "a",
+        "supersetRest": 15,
+        "toFailure": [
+         1,
+         3
+        ],
+        "tip": "",
+        "futuro": [
+         true
+        ]
+       },
+       {
+        "id": "e1",
+        "name": "Supino Reto",
+        "mode": "reps",
+        "sets": 1,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": [],
+        "lockWeight": true,
+        "finisher": {
+         "technique": "drop",
+         "sets": 1
+        },
+        "backoff": {
+         "percent": 80,
+         "reps": 12
+        }
+       },
+       {
+        "id": "e2",
+        "name": "Barra Fixa Assistida",
+        "mode": "reps",
+        "sets": 3,
+        "reps": 10,
+        "weight": 25,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": [
+         {
+          "name": "Puxada Frente",
+          "mode": "reps"
+         },
+         {
+          "name": "Prancha",
+          "mode": "time"
+         }
+        ],
+        "stack": [
+         5,
+         12.5,
+         25
+        ]
+       },
+       {
+        "id": "e3",
+        "name": "Prancha",
+        "mode": "time",
+        "sets": 3,
+        "reps": 10,
+        "weight": 0,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": [],
+        "seconds": 45
+       },
+       {
+        "id": "e4",
+        "name": "Agachamento",
+        "mode": "reps",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": [],
+        "wendler": true,
+        "tm": 102.5,
+        "tmSince": "2026-09-01",
+        "perSide": false,
+        "increment": 1.25
+       },
+       {
+        "id": "e5",
+        "name": "Bicicleta",
+        "mode": "cardio",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 7.35,
+        "optional": false,
+        "alternatives": []
+       }
+      ]
+     },
+     "TER": {
+      "name": "Treino TER",
+      "focus": "",
+      "optional": true,
+      "exercises": [
+       {
+        "id": "x-TER",
+        "name": "Remada Curvada",
+        "mode": "reps",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": []
+       }
+      ],
+      "note": "linha 1\nlinha 2 \"aspas\"",
+      "second": "QUA"
+     },
+     "QUA": {
+      "name": "Treino QUA",
+      "focus": "",
+      "optional": false,
+      "exercises": [
+       {
+        "id": "x-QUA",
+        "name": "Remada Curvada",
+        "mode": "reps",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": []
+       }
+      ]
+     },
+     "QUI": {
+      "name": "Treino QUI",
+      "focus": "",
+      "optional": false,
+      "exercises": [
+       {
+        "id": "x-QUI",
+        "name": "Remada Curvada",
+        "mode": "reps",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": []
+       }
+      ]
+     },
+     "SEX": {
+      "name": "Treino SEX",
+      "focus": "",
+      "optional": false,
+      "exercises": [
+       {
+        "id": "x-SEX",
+        "name": "Remada Curvada",
+        "mode": "reps",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": []
+       }
+      ]
+     },
+     "SAB": {
+      "name": "Treino SAB",
+      "focus": "",
+      "optional": false,
+      "exercises": [
+       {
+        "id": "x-SAB",
+        "name": "Remada Curvada",
+        "mode": "reps",
+        "sets": 3,
+        "reps": 10,
+        "weight": 20,
+        "minutes": 20,
+        "km": 0,
+        "optional": false,
+        "alternatives": []
+       }
+      ]
+     },
+     "DOM": {
+      "name": "Treino DOM",
+      "focus": "",
+      "optional": false,
+      "exercises": []
+     }
+    }
+   }
+  },
+  {
+   "c": "checkins",
+   "id": "2026-10-05",
+   "v": {
+    "dayKey": "SEG"
+   }
+  },
+  {
+   "c": "checkins",
+   "id": "2026-10-06",
+   "v": {
+    "dayKey": null
+   }
+  },
+  {
+   "c": "checkins",
+   "id": "2026-10-13",
+   "v": {
+    "dayKey": "SEG"
+   }
+  },
+  {
+   "c": "checkins",
+   "id": "2026-10-15",
+   "v": {
+    "dayKey": "SEG"
+   }
+  },
+  {
+   "c": "water",
+   "id": "2026-10-05",
+   "v": 0
+  },
+  {
+   "c": "water",
+   "id": "2026-10-06",
+   "v": 1500
+  },
+  {
+   "c": "measurements",
+   "id": "2026-10-05",
+   "v": {
+    "cintura": 80.5
+   }
+  },
+  {
+   "c": "measurements",
+   "id": "2026-10-06",
+   "v": {}
+  },
+  {
+   "c": "dayNotes",
+   "id": "2026-10-07",
+   "v": {
+    "reason": "doente",
+    "text": ""
+   }
+  },
+  {
+   "c": "activities",
+   "id": "a1",
+   "v": {
+    "id": "a1",
+    "date": "2026-10-07",
+    "kind": "corrida",
+    "minutes": 30
+   }
+  },
+  {
+   "c": "protocols",
+   "id": "pr1",
+   "v": {
+    "id": "pr1",
+    "name": "Exemplo",
+    "kind": "tratamento",
+    "startDate": "2026-10-01",
+    "items": [
+     {
+      "id": "i1",
+      "name": "Item",
+      "category": "medicamento",
+      "route": "oral",
+      "dose": 0.5,
+      "unit": "mg",
+      "schedule": {
+       "every": 7
+      },
+      "times": [
+       "08:00",
+       ""
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "c": "doses",
+   "id": "d1",
+   "v": {
+    "id": "d1",
+    "date": "2026-10-01",
+    "at": "2026-10-01T08:00:00.000Z",
+    "name": "Item",
+    "dose": 0.5,
+    "unit": "mg",
+    "route": "oral",
+    "protocolId": "pr1",
+    "itemId": "i1",
+    "slot": 0
+   }
+  },
+  {
+   "c": "healthLog",
+   "id": "h1",
+   "v": {
+    "id": "h1",
+    "date": "2026-10-02",
+    "kind": "pressao",
+    "pressure": {
+     "sys": 120,
+     "dia": 80
+    }
+   }
+  },
+  {
+   "c": "moves",
+   "id": "2026-10-08",
+   "v": {
+    "planId": "p1",
+    "day": null,
+    "to": "2026-10-09"
+   }
+  },
+  {
+   "c": "extraDays",
+   "id": "2026-10-09",
+   "v": {
+    "planId": "p2",
+    "days": [
+     "SEG",
+     "TER"
+    ]
+   }
+  },
+  {
+   "c": "gamification.checkinXP",
+   "id": "2026-10-05",
+   "v": {
+    "amount": 50,
+    "full": true
+   }
+  },
+  {
+   "c": "gamification.waterBonus",
+   "id": "2026-10-06",
+   "v": 0
+  },
+  {
+   "c": "gamification.streakBonuses",
+   "id": "3:2026-10-05",
+   "v": 25
+  },
+  {
+   "c": "gamification.challengeBonus",
+   "id": "2026-10:treinos",
+   "v": 0
+  },
+  {
+   "c": "gamification.freeMealRewards",
+   "id": "2026-10-04",
+   "v": true
+  },
+  {
+   "c": "gamification.achievements",
+   "id": "primeiro",
+   "v": "2026-10-05"
+  },
+  {
+   "c": "gamification.birthdayGreeted",
+   "id": "2026",
+   "v": true
+  },
+  {
+   "c": "gamification.nightCheckins",
+   "id": "2026-10-05",
+   "v": true
+  },
+  {
+   "c": "gamification.activatedPlans",
+   "id": "p1",
+   "v": true
+  },
+  {
+   "c": "sync.changed",
+   "id": "workout:w-cheio",
+   "v": "2026-10-05T10:02:30.000Z"
+  },
+  {
+   "c": "sync.deleted",
+   "id": "workout:x",
+   "v": "2026-10-01T00:00:00.000Z"
+  },
+  {
+   "c": "workouts",
+   "id": "w-antigo",
+   "v": {
+    "id": "w-antigo",
+    "date": "2026-09-30",
+    "source": "migrated",
+    "entries": [
+     {
+      "key": "supino reto",
+      "name": "Supino Reto",
+      "mode": "reps",
+      "aggregated": true,
+      "sets": [
+       {
+        "reps": 10,
+        "weight": 40,
+        "kind": "work"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "c": "workouts",
+   "id": "w-lb",
+   "v": {
+    "id": "w-lb",
+    "date": "2026-10-01",
+    "startedAt": "2026-10-01T10:00:00.000Z",
+    "endedAt": "2026-10-01T11:00:00.000Z",
+    "durationMin": 60,
+    "source": "import",
+    "importedFrom": "strong",
+    "entries": [
+     {
+      "key": "supino reto",
+      "name": "Supino Reto",
+      "mode": "reps",
+      "sets": [
+       {
+        "reps": 5,
+        "weight": 43.09127515,
+        "kind": "work"
+       },
+       {
+        "reps": 5,
+        "weight": 43.09127515,
+        "kind": "work"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "c": "workouts",
+   "id": "w-cheio",
+   "v": {
+    "id": "w-cheio",
+    "date": "2026-10-05",
+    "startedAt": "2026-10-05T09:00:00.000Z",
+    "endedAt": "2026-10-05T10:02:30.000Z",
+    "durationMin": 62.5,
+    "planId": "apagado",
+    "dayKey": "SEG",
+    "dayName": "Treino SEG",
+    "source": "app",
+    "deload": true,
+    "light": "carga",
+    "form": {
+     "sono": 3,
+     "dor": 5
+    },
+    "skipped": [
+     "Panturrilha"
+    ],
+    "autoFinished": true,
+    "heart": {
+     "avg": 120,
+     "max": 160,
+     "min": 70,
+     "n": 44,
+     "origin": "exemplo.relogio"
+    },
+    "entries": [
+     {
+      "key": "supino reto",
+      "name": "Supino Reto",
+      "mode": "reps",
+      "slot": "e1",
+      "perSide": true,
+      "note": "",
+      "sets": [
+       {
+        "reps": 10,
+        "weight": 20,
+        "kind": "warmup"
+       },
+       {
+        "reps": 8,
+        "weight": 42.5,
+        "kind": "work",
+        "rpe": 8.5,
+        "note": "pegada 💪",
+        "at": "2026-10-05T09:05:00.000Z",
+        "futuro": {
+         "a": 1.5
+        }
+       },
+       {
+        "reps": 6,
+        "weight": 30,
+        "kind": "work",
+        "technique": "drop",
+        "failure": true,
+        "amrap": true,
+        "backoff": true
+       }
+      ]
+     },
+     {
+      "key": "supino reto",
+      "name": "Supino reto",
+      "mode": "reps",
+      "added": true,
+      "sets": [
+       {
+        "reps": 0,
+        "weight": 0,
+        "kind": "work"
+       }
+      ]
+     },
+     {
+      "key": "barra fixa assistida",
+      "name": "Barra Fixa Assistida",
+      "mode": "reps",
+      "slot": "e2",
+      "slotDay": "QUA",
+      "slotPlan": "p2",
+      "sets": [
+       {
+        "reps": 8,
+        "weight": 25,
+        "kind": "work"
+       }
+      ]
+     },
+     {
+      "key": "prancha",
+      "name": "Prancha",
+      "mode": "time",
+      "sets": [
+       {
+        "reps": 45,
+        "weight": 0,
+        "kind": "work"
+       }
+      ]
+     },
+     {
+      "key": "bicicleta",
+      "name": "Bicicleta",
+      "mode": "cardio",
+      "sets": [],
+      "cardio": {
+       "minutes": 20,
+       "km": 7.35,
+       "level": 0
+      }
+     }
+    ],
+    "futuro": null
+   }
+  },
+  {
+   "c": "workouts",
+   "id": "w-noite",
+   "v": {
+    "id": "w-noite",
+    "date": "2026-10-05",
+    "source": "app",
+    "heartOff": true,
+    "entries": []
+   }
+  },
+  {
+   "c": "workouts",
+   "id": "w-puxar",
+   "v": {
+    "id": "w-puxar",
+    "date": "2026-10-06",
+    "source": "app",
+    "startedAt": "2026-10-06T12:00:00.000Z",
+    "endedAt": "2026-10-06T12:00:00.000Z",
+    "dayName": "Treino",
+    "planId": "p1",
+    "dayKey": "SEG",
+    "entries": [
+     {
+      "key": "remada curvada (barra)",
+      "name": "Remada Curvada (Barra)",
+      "mode": "reps",
+      "sets": [
+       {
+        "reps": 8,
+        "weight": 30,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 30,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 30,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 30,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 30,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 30,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 30,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 30,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 30,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 30,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 30,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 30,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 30,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 30,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 30,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 30,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 30,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 30,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 30,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 30,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 30,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 30,
+        "kind": "work"
+       }
+      ]
+     },
+     {
+      "key": "barra fixa (pull-up)",
+      "name": "Barra Fixa (Pull-up)",
+      "mode": "reps",
+      "sets": [
+       {
+        "reps": 8,
+        "weight": 10,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 10,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 10,
+        "kind": "work"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "c": "workouts",
+   "id": "w-pernas",
+   "v": {
+    "id": "w-pernas",
+    "date": "2026-10-13",
+    "source": "app",
+    "startedAt": "2026-10-13T20:30:00.000Z",
+    "endedAt": "2026-10-13T20:30:00.000Z",
+    "dayName": "Treino",
+    "planId": "p1",
+    "dayKey": "SEG",
+    "entries": [
+     {
+      "key": "agachamento livre",
+      "name": "Agachamento Livre",
+      "mode": "reps",
+      "sets": [
+       {
+        "reps": 8,
+        "weight": 100,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 100,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 100,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 100,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 100,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 100,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 100,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 100,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 100,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 100,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 100,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 100,
+        "kind": "work"
+       }
+      ]
+     },
+     {
+      "key": "levantamento terra",
+      "name": "Levantamento Terra",
+      "mode": "reps",
+      "sets": [
+       {
+        "reps": 8,
+        "weight": 150,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 150,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 150,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 150,
+        "kind": "work"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "c": "workouts",
+   "id": "w-hoje",
+   "v": {
+    "id": "w-hoje",
+    "date": "2026-10-15",
+    "source": "app",
+    "startedAt": "2026-10-15T10:00:00.000Z",
+    "endedAt": "2026-10-15T10:00:00.000Z",
+    "dayName": "Treino",
+    "planId": "p1",
+    "dayKey": "SEG",
+    "entries": [
+     {
+      "key": "supino reto (barra)",
+      "name": "Supino Reto (Barra)",
+      "mode": "reps",
+      "sets": [
+       {
+        "reps": 8,
+        "weight": 60,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 60,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 60,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 60,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 60,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 60,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 60,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 60,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 60,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 60,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 60,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 60,
+        "kind": "work"
+       }
+      ]
+     },
+     {
+      "key": "rosca direta (barra)",
+      "name": "Rosca Direta (Barra)",
+      "mode": "reps",
+      "sets": [
+       {
+        "reps": 8,
+        "weight": 15,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 15,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 15,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 15,
+        "kind": "work"
+       },
+       {
+        "reps": 8,
+        "weight": 15,
+        "kind": "work"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "c": "profile.weighIns",
+   "id": "2026-10-06",
+   "v": {
+    "date": "2026-10-06",
+    "weight": 80.15
+   }
+  },
+  {
+   "c": "profile.weighIns",
+   "id": "2026-10-12",
+   "v": {
+    "date": "2026-10-12",
+    "weight": 79.9
+   }
+  },
+  {
+   "c": "root",
+   "id": "",
+   "v": {
+    "schemaVersion": 1,
+    "activePlanId": "p1",
+    "futuro": {
+     "lista": [
+      1,
+      null,
+      "x"
+     ],
+     "vazio": {}
+    }
+   }
+  },
+  {
+   "c": "profile",
+   "id": "",
+   "v": {
+    "name": "Pessoa Exemplo",
+    "birthdate": "1990-02-28",
+    "sex": "",
+    "activityLevel": "moderado",
+    "tmbFormula": "mifflin",
+    "heightCm": 170,
+    "weightKg": 80,
+    "targetWeightKg": null,
+    "bodyFatPercent": null,
+    "waterGoalMl": 0
+   }
+  },
+  {
+   "c": "gamification",
+   "id": "",
+   "v": {
+    "totalXP": 175,
+    "baseXP": 100,
+    "longestStreak": 2,
+    "bigWeightJump": false
+   }
+  },
+  {
+   "c": "settings",
+   "id": "",
+   "v": {
+    "restSeconds": 90,
+    "restAutoStart": true,
+    "restSound": true,
+    "restVibrate": true,
+    "trainingReminders": false,
+    "restBackgroundNotification": false,
+    "restBackgroundHintShown": false,
+    "autoNextExercise": true,
+    "exerciseSteps": {
+     "supino reto": 1.25
+    },
+    "plates": [],
+    "watch": {},
+    "volumeBodyweight": true,
+    "weekStart": "dom",
+    "weeklySetTargets": {
+     "Costas": {
+      "min": 4,
+      "max": 6
+     }
+    }
+   }
+  },
+  {
+   "c": "rpg",
+   "id": "",
+   "v": {
+    "enabled": false,
+    "theme": "classico",
+    "path": [],
+    "points": {}
+   }
+  },
+  {
+   "c": "sync",
+   "id": "",
+   "v": {}
+  },
+  {
+   "c": "meta",
+   "id": "",
+   "v": {
+    "hintsSeen": {
+     "inicio": true
+    },
+    "lastSeenVersion": "3.43.0"
+   }
+  }
+ ],
+ "views": [
+  {
+   "now": 1791644400000,
+   "blocks": [
+    {
+     "label": "Treinos",
+     "value": "7",
+     "hint": ""
+    },
+    {
+     "label": "Este mês",
+     "value": "4",
+     "hint": "dias treinados"
+    },
+    {
+     "label": "Sequência",
+     "value": "0",
+     "hint": "recorde 2"
+    },
+    {
+     "label": "Peso em 30 dias",
+     "value": "-0,2 kg",
+     "hint": ""
+    },
+    {
+     "label": "Total levantado",
+     "value": "30,5 t",
+     "hint": "em 7 treinos, desde o primeiro"
+    }
+   ],
+   "heat": {
+    "from": "2026-04-12",
+    "weeks": [
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0002200",
+     "0230000"
+    ],
+    "text": "4 dias treinados",
+    "said": "Mapa de treinos: 4 dias treinados nos últimos 6 meses"
+   },
+   "volume": {
+    "now": "8.925 kg",
+    "before": "831 kg",
+    "change": "+974%",
+    "up": true,
+    "weeks": [
+     {
+      "kg": 0,
+      "label": ""
+     },
+     {
+      "kg": 0,
+      "label": "23/08"
+     },
+     {
+      "kg": 0,
+      "label": ""
+     },
+     {
+      "kg": 0,
+      "label": "06/09"
+     },
+     {
+      "kg": 0,
+      "label": ""
+     },
+     {
+      "kg": 0,
+      "label": "20/09"
+     },
+     {
+      "kg": 831,
+      "label": ""
+     },
+     {
+      "kg": 8925,
+      "label": "04/10"
+     }
+    ],
+    "said": "Volume das últimas 8 semanas: 0 kg, 0 kg, 0 kg, 0 kg, 0 kg, 0 kg, 831 kg, 8.925 kg",
+    "foot": "Semanas de domingo a sábado; semana sem treino aparece como zero. Carga anotada × repetições das séries de trabalho, mais o peso do corpo na barra fixa e nas paralelas. Por lado conta os dois lados; com dois halteres, vale o peso que você anotou. Nos treinos antes da primeira pesagem (06/10/2026), usa o peso dela."
+   },
+   "series": {
+    "intro": "Séries diretas de cada grupo desde domingo. Drop-set e rest-pause contam; grupos que só ajudam, não. A faixa é uma referência que você pode ajustar.",
+    "rows": [
+     {
+      "group": "Peito",
+      "sets": 0,
+      "min": 10,
+      "max": 20,
+      "status": "falta",
+      "note": "faltam 10",
+      "said": "Peito: 0 séries, faixa de 10 a 20, faltam 10"
+     },
+     {
+      "group": "Costas",
+      "sets": 25,
+      "min": 4,
+      "max": 6,
+      "status": "acima",
+      "note": "acima",
+      "said": "Costas: 25 séries, faixa de 4 a 6, acima"
+     },
+     {
+      "group": "Ombro",
+      "sets": 0,
+      "min": 8,
+      "max": 16,
+      "status": "falta",
+      "note": "faltam 8",
+      "said": "Ombro: 0 séries, faixa de 8 a 16, faltam 8"
+     },
+     {
+      "group": "Bíceps",
+      "sets": 0,
+      "min": 6,
+      "max": 14,
+      "status": "falta",
+      "note": "faltam 6",
+      "said": "Bíceps: 0 séries, faixa de 6 a 14, faltam 6"
+     },
+     {
+      "group": "Tríceps",
+      "sets": 0,
+      "min": 6,
+      "max": 14,
+      "status": "falta",
+      "note": "faltam 6",
+      "said": "Tríceps: 0 séries, faixa de 6 a 14, faltam 6"
+     },
+     {
+      "group": "Pernas (Quadríceps)",
+      "sets": 0,
+      "min": 10,
+      "max": 20,
+      "status": "falta",
+      "note": "faltam 10",
+      "said": "Pernas (Quadríceps): 0 séries, faixa de 10 a 20, faltam 10"
+     },
+     {
+      "group": "Pernas (Posterior/Glúteo)",
+      "sets": 0,
+      "min": 10,
+      "max": 20,
+      "status": "falta",
+      "note": "faltam 10",
+      "said": "Pernas (Posterior/Glúteo): 0 séries, faixa de 10 a 20, faltam 10"
+     },
+     {
+      "group": "Panturrilha",
+      "sets": 0,
+      "min": 6,
+      "max": 12,
+      "status": "falta",
+      "note": "faltam 6",
+      "said": "Panturrilha: 0 séries, faixa de 6 a 12, faltam 6"
+     },
+     {
+      "group": "Abdômen / Core",
+      "sets": 0,
+      "min": 6,
+      "max": 15,
+      "status": "falta",
+      "note": "faltam 6",
+      "said": "Abdômen / Core: 0 séries, faixa de 6 a 15, faltam 6"
+     }
+    ]
+   },
+   "groups": {
+    "rows": [
+     {
+      "group": "Costas",
+      "sets": 29,
+      "said": "Costas: 29 séries"
+     },
+     {
+      "group": "Pernas (Quadríceps)",
+      "sets": 12,
+      "said": "Pernas (Quadríceps): 12 séries"
+     },
+     {
+      "group": "Peito",
+      "sets": 12,
+      "said": "Peito: 12 séries"
+     },
+     {
+      "group": "Bíceps",
+      "sets": 5,
+      "said": "Bíceps: 5 séries"
+     }
+    ],
+    "untrained": [
+     "Ombro",
+     "Tríceps",
+     "Pernas (Posterior/Glúteo)",
+     "Panturrilha",
+     "Abdômen / Core"
+    ]
+   },
+   "recovery": {
+    "intro": "Pela estimativa, todos os grupos já descansaram. Se algo ainda dói, vá mais leve.",
+    "rows": [
+     {
+      "group": "Peito",
+      "name": "Peito",
+      "percent": 100,
+      "status": "recuperado",
+      "note": "",
+      "said": "Peito: 100%, recuperado"
+     },
+     {
+      "group": "Costas",
+      "name": "Costas",
+      "percent": 100,
+      "status": "recuperado",
+      "note": "",
+      "said": "Costas: 100%, recuperado"
+     },
+     {
+      "group": "Pernas (Quadríceps)",
+      "name": "Quadríceps",
+      "percent": 100,
+      "status": "recuperado",
+      "note": "",
+      "said": "Pernas (Quadríceps): 100%, recuperado"
+     },
+     {
+      "group": "Pernas (Posterior/Glúteo)",
+      "name": "Posterior/glúteo",
+      "percent": 100,
+      "status": "recuperado",
+      "note": "",
+      "said": "Pernas (Posterior/Glúteo): 100%, recuperado"
+     },
+     {
+      "group": "Ombro",
+      "name": "Ombro",
+      "percent": 100,
+      "status": "recuperado",
+      "note": "",
+      "said": "Ombro: 100%, recuperado"
+     },
+     {
+      "group": "Bíceps",
+      "name": "Bíceps",
+      "percent": 100,
+      "status": "recuperado",
+      "note": "",
+      "said": "Bíceps: 100%, recuperado"
+     },
+     {
+      "group": "Tríceps",
+      "name": "Tríceps",
+      "percent": 100,
+      "status": "recuperado",
+      "note": "",
+      "said": "Tríceps: 100%, recuperado"
+     },
+     {
+      "group": "Panturrilha",
+      "name": "Panturrilha",
+      "percent": 100,
+      "status": "recuperado",
+      "note": "",
+      "said": "Panturrilha: 100%, recuperado"
+     },
+     {
+      "group": "Abdômen / Core",
+      "name": "Abdômen / Core",
+      "percent": 100,
+      "status": "recuperado",
+      "note": "",
+      "said": "Abdômen / Core: 100%, recuperado"
+     }
+    ]
+   },
+   "balance": [
+    {
+     "a": "Supino reto 76 kg",
+     "b": "Remada curvada 38 kg",
+     "weaker": "b",
+     "text": "Remada curvada uns 44% abaixo do comum para o seu supino reto (76 kg): vale dar atenção às costas."
+    },
+    {
+     "a": "Agachamento 127 kg",
+     "b": "Levantamento terra 190 kg",
+     "weaker": "a",
+     "text": "Agachamento uns 20% abaixo do comum para o seu levantamento terra (190 kg): vale dar atenção ao quadríceps."
+    }
+   ]
+  },
+  {
+   "now": 1792076400000,
+   "blocks": [
+    {
+     "label": "Treinos",
+     "value": "7",
+     "hint": ""
+    },
+    {
+     "label": "Este mês",
+     "value": "4",
+     "hint": "dias treinados"
+    },
+    {
+     "label": "Sequência",
+     "value": "1",
+     "hint": "recorde 2"
+    },
+    {
+     "label": "Peso em 30 dias",
+     "value": "-0,2 kg",
+     "hint": ""
+    },
+    {
+     "label": "Total levantado",
+     "value": "30,5 t",
+     "hint": "em 7 treinos, desde o primeiro"
+    }
+   ],
+   "heat": {
+    "from": "2026-04-19",
+    "weeks": [
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0002200",
+     "0230000",
+     "00202--"
+    ],
+    "text": "6 dias treinados",
+    "said": "Mapa de treinos: 6 dias treinados nos últimos 6 meses"
+   },
+   "volume": {
+    "now": "20.760 kg",
+    "before": "8.925 kg",
+    "change": "+133%",
+    "up": true,
+    "weeks": [
+     {
+      "kg": 0,
+      "label": ""
+     },
+     {
+      "kg": 0,
+      "label": "30/08"
+     },
+     {
+      "kg": 0,
+      "label": ""
+     },
+     {
+      "kg": 0,
+      "label": "13/09"
+     },
+     {
+      "kg": 0,
+      "label": ""
+     },
+     {
+      "kg": 831,
+      "label": "27/09"
+     },
+     {
+      "kg": 8925,
+      "label": ""
+     },
+     {
+      "kg": 20760,
+      "label": "11/10"
+     }
+    ],
+    "said": "Volume das últimas 8 semanas: 0 kg, 0 kg, 0 kg, 0 kg, 0 kg, 831 kg, 8.925 kg, 20.760 kg",
+    "foot": "Semanas de domingo a sábado; semana sem treino aparece como zero. Carga anotada × repetições das séries de trabalho, mais o peso do corpo na barra fixa e nas paralelas. Por lado conta os dois lados; com dois halteres, vale o peso que você anotou. Nos treinos antes da primeira pesagem (06/10/2026), usa o peso dela."
+   },
+   "series": {
+    "intro": "Séries diretas de cada grupo desde domingo. Drop-set e rest-pause contam; grupos que só ajudam, não. A faixa é uma referência que você pode ajustar.",
+    "rows": [
+     {
+      "group": "Peito",
+      "sets": 12,
+      "min": 10,
+      "max": 20,
+      "status": "na faixa",
+      "note": "na faixa",
+      "said": "Peito: 12 séries, faixa de 10 a 20, na faixa"
+     },
+     {
+      "group": "Costas",
+      "sets": 4,
+      "min": 4,
+      "max": 6,
+      "status": "na faixa",
+      "note": "na faixa",
+      "said": "Costas: 4 séries, faixa de 4 a 6, na faixa"
+     },
+     {
+      "group": "Ombro",
+      "sets": 0,
+      "min": 8,
+      "max": 16,
+      "status": "falta",
+      "note": "faltam 8",
+      "said": "Ombro: 0 séries, faixa de 8 a 16, faltam 8"
+     },
+     {
+      "group": "Bíceps",
+      "sets": 5,
+      "min": 6,
+      "max": 14,
+      "status": "falta",
+      "note": "faltam 1",
+      "said": "Bíceps: 5 séries, faixa de 6 a 14, faltam 1"
+     },
+     {
+      "group": "Tríceps",
+      "sets": 0,
+      "min": 6,
+      "max": 14,
+      "status": "falta",
+      "note": "faltam 6",
+      "said": "Tríceps: 0 séries, faixa de 6 a 14, faltam 6"
+     },
+     {
+      "group": "Pernas (Quadríceps)",
+      "sets": 12,
+      "min": 10,
+      "max": 20,
+      "status": "na faixa",
+      "note": "na faixa",
+      "said": "Pernas (Quadríceps): 12 séries, faixa de 10 a 20, na faixa"
+     },
+     {
+      "group": "Pernas (Posterior/Glúteo)",
+      "sets": 0,
+      "min": 10,
+      "max": 20,
+      "status": "falta",
+      "note": "faltam 10",
+      "said": "Pernas (Posterior/Glúteo): 0 séries, faixa de 10 a 20, faltam 10"
+     },
+     {
+      "group": "Panturrilha",
+      "sets": 0,
+      "min": 6,
+      "max": 12,
+      "status": "falta",
+      "note": "faltam 6",
+      "said": "Panturrilha: 0 séries, faixa de 6 a 12, faltam 6"
+     },
+     {
+      "group": "Abdômen / Core",
+      "sets": 0,
+      "min": 6,
+      "max": 15,
+      "status": "falta",
+      "note": "faltam 6",
+      "said": "Abdômen / Core: 0 séries, faixa de 6 a 15, faltam 6"
+     }
+    ]
+   },
+   "groups": {
+    "rows": [
+     {
+      "group": "Costas",
+      "sets": 29,
+      "said": "Costas: 29 séries"
+     },
+     {
+      "group": "Pernas (Quadríceps)",
+      "sets": 12,
+      "said": "Pernas (Quadríceps): 12 séries"
+     },
+     {
+      "group": "Peito",
+      "sets": 12,
+      "said": "Peito: 12 séries"
+     },
+     {
+      "group": "Bíceps",
+      "sets": 5,
+      "said": "Bíceps: 5 séries"
+     }
+    ],
+    "untrained": [
+     "Ombro",
+     "Tríceps",
+     "Pernas (Posterior/Glúteo)",
+     "Panturrilha",
+     "Abdômen / Core"
+    ]
+   },
+   "recovery": {
+    "intro": "Estimativa pelo que você treinou e há quantas horas: grupos grandes e muitas séries levam mais tempo.",
+    "rows": [
+     {
+      "group": "Peito",
+      "name": "Peito",
+      "percent": 7,
+      "status": "cansado",
+      "note": "Cansado · previsão: domingo às 7h",
+      "said": "Peito: 7%, cansado, previsão domingo às 7h"
+     },
+     {
+      "group": "Costas",
+      "name": "Costas",
+      "percent": 100,
+      "status": "recuperado",
+      "note": "",
+      "said": "Costas: 100%, recuperado"
+     },
+     {
+      "group": "Pernas (Quadríceps)",
+      "name": "Quadríceps",
+      "percent": 49,
+      "status": "cansado",
+      "note": "Cansado · previsão: sábado às 7h",
+      "said": "Pernas (Quadríceps): 49%, cansado, previsão sábado às 7h"
+     },
+     {
+      "group": "Pernas (Posterior/Glúteo)",
+      "name": "Posterior/glúteo",
+      "percent": 99,
+      "status": "recuperado",
+      "note": "",
+      "said": "Pernas (Posterior/Glúteo): 99%, recuperado, previsão hoje às 12h"
+     },
+     {
+      "group": "Ombro",
+      "name": "Ombro",
+      "percent": 70,
+      "status": "recuperando",
+      "note": "Recuperando · previsão: amanhã às 11h",
+      "said": "Ombro: 70%, recuperando, previsão amanhã às 11h"
+     },
+     {
+      "group": "Bíceps",
+      "name": "Bíceps",
+      "percent": 59,
+      "status": "recuperando",
+      "note": "Recuperando · previsão: amanhã às 11h",
+      "said": "Bíceps: 59%, recuperando, previsão amanhã às 11h"
+     },
+     {
+      "group": "Tríceps",
+      "name": "Tríceps",
+      "percent": 50,
+      "status": "recuperando",
+      "note": "Recuperando · previsão: amanhã às 11h",
+      "said": "Tríceps: 50%, recuperando, previsão amanhã às 11h"
+     },
+     {
+      "group": "Panturrilha",
+      "name": "Panturrilha",
+      "percent": 100,
+      "status": "recuperado",
+      "note": "",
+      "said": "Panturrilha: 100%, recuperado"
+     },
+     {
+      "group": "Abdômen / Core",
+      "name": "Abdômen / Core",
+      "percent": 100,
+      "status": "recuperado",
+      "note": "",
+      "said": "Abdômen / Core: 100%, recuperado"
+     }
+    ]
+   },
+   "balance": [
+    {
+     "a": "Supino reto 76 kg",
+     "b": "Remada curvada 38 kg",
+     "weaker": "b",
+     "text": "Remada curvada uns 44% abaixo do comum para o seu supino reto (76 kg): vale dar atenção às costas."
+    },
+    {
+     "a": "Agachamento 127 kg",
+     "b": "Levantamento terra 190 kg",
+     "weaker": "a",
+     "text": "Agachamento uns 20% abaixo do comum para o seu levantamento terra (190 kg): vale dar atenção ao quadríceps."
+    }
+   ]
+  },
+  {
+   "now": 1811851200000,
+   "blocks": [
+    {
+     "label": "Treinos",
+     "value": "7",
+     "hint": ""
+    },
+    {
+     "label": "Este mês",
+     "value": "0",
+     "hint": "dias treinados"
+    },
+    {
+     "label": "Sequência",
+     "value": "0",
+     "hint": "recorde 2"
+    },
+    {
+     "label": "Peso em 30 dias",
+     "value": "—",
+     "hint": ""
+    },
+    {
+     "label": "Total levantado",
+     "value": "30,5 t",
+     "hint": "em 7 treinos, desde o primeiro"
+    }
+   ],
+   "heat": {
+    "from": "2026-12-06",
+    "weeks": [
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "0000000",
+     "000----"
+    ],
+    "text": "0 dias treinados",
+    "said": "Mapa de treinos: 0 dias treinados nos últimos 6 meses"
+   },
+   "volume": {
+    "now": "0 kg",
+    "before": "0 kg",
+    "change": "",
+    "up": true,
+    "weeks": [
+     {
+      "kg": 0,
+      "label": ""
+     },
+     {
+      "kg": 0,
+      "label": "18/04"
+     },
+     {
+      "kg": 0,
+      "label": ""
+     },
+     {
+      "kg": 0,
+      "label": "02/05"
+     },
+     {
+      "kg": 0,
+      "label": ""
+     },
+     {
+      "kg": 0,
+      "label": "16/05"
+     },
+     {
+      "kg": 0,
+      "label": ""
+     },
+     {
+      "kg": 0,
+      "label": "30/05"
+     }
+    ],
+    "said": "Volume das últimas 8 semanas: 0 kg, 0 kg, 0 kg, 0 kg, 0 kg, 0 kg, 0 kg, 0 kg",
+    "foot": "Semanas de domingo a sábado; semana sem treino aparece como zero. Carga anotada × repetições das séries de trabalho, mais o peso do corpo na barra fixa e nas paralelas. Por lado conta os dois lados; com dois halteres, vale o peso que você anotou. Nos treinos antes da primeira pesagem (06/10/2026), usa o peso dela."
+   },
+   "series": {
+    "intro": "Séries diretas de cada grupo desde domingo. Drop-set e rest-pause contam; grupos que só ajudam, não. A faixa é uma referência que você pode ajustar.",
+    "rows": [
+     {
+      "group": "Peito",
+      "sets": 0,
+      "min": 10,
+      "max": 20,
+      "status": "falta",
+      "note": "faltam 10",
+      "said": "Peito: 0 séries, faixa de 10 a 20, faltam 10"
+     },
+     {
+      "group": "Costas",
+      "sets": 0,
+      "min": 4,
+      "max": 6,
+      "status": "falta",
+      "note": "faltam 4",
+      "said": "Costas: 0 séries, faixa de 4 a 6, faltam 4"
+     },
+     {
+      "group": "Ombro",
+      "sets": 0,
+      "min": 8,
+      "max": 16,
+      "status": "falta",
+      "note": "faltam 8",
+      "said": "Ombro: 0 séries, faixa de 8 a 16, faltam 8"
+     },
+     {
+      "group": "Bíceps",
+      "sets": 0,
+      "min": 6,
+      "max": 14,
+      "status": "falta",
+      "note": "faltam 6",
+      "said": "Bíceps: 0 séries, faixa de 6 a 14, faltam 6"
+     },
+     {
+      "group": "Tríceps",
+      "sets": 0,
+      "min": 6,
+      "max": 14,
+      "status": "falta",
+      "note": "faltam 6",
+      "said": "Tríceps: 0 séries, faixa de 6 a 14, faltam 6"
+     },
+     {
+      "group": "Pernas (Quadríceps)",
+      "sets": 0,
+      "min": 10,
+      "max": 20,
+      "status": "falta",
+      "note": "faltam 10",
+      "said": "Pernas (Quadríceps): 0 séries, faixa de 10 a 20, faltam 10"
+     },
+     {
+      "group": "Pernas (Posterior/Glúteo)",
+      "sets": 0,
+      "min": 10,
+      "max": 20,
+      "status": "falta",
+      "note": "faltam 10",
+      "said": "Pernas (Posterior/Glúteo): 0 séries, faixa de 10 a 20, faltam 10"
+     },
+     {
+      "group": "Panturrilha",
+      "sets": 0,
+      "min": 6,
+      "max": 12,
+      "status": "falta",
+      "note": "faltam 6",
+      "said": "Panturrilha: 0 séries, faixa de 6 a 12, faltam 6"
+     },
+     {
+      "group": "Abdômen / Core",
+      "sets": 0,
+      "min": 6,
+      "max": 15,
+      "status": "falta",
+      "note": "faltam 6",
+      "said": "Abdômen / Core: 0 séries, faixa de 6 a 15, faltam 6"
+     }
+    ]
+   },
+   "groups": {
+    "rows": [],
+    "untrained": [
+     "Peito",
+     "Costas",
+     "Ombro",
+     "Bíceps",
+     "Tríceps",
+     "Pernas (Quadríceps)",
+     "Pernas (Posterior/Glúteo)",
+     "Panturrilha",
+     "Abdômen / Core"
+    ]
+   },
+   "recovery": {
+    "intro": "Pela estimativa, todos os grupos já descansaram. Se algo ainda dói, vá mais leve.",
+    "rows": [
+     {
+      "group": "Peito",
+      "name": "Peito",
+      "percent": 100,
+      "status": "recuperado",
+      "note": "",
+      "said": "Peito: 100%, recuperado"
+     },
+     {
+      "group": "Costas",
+      "name": "Costas",
+      "percent": 100,
+      "status": "recuperado",
+      "note": "",
+      "said": "Costas: 100%, recuperado"
+     },
+     {
+      "group": "Pernas (Quadríceps)",
+      "name": "Quadríceps",
+      "percent": 100,
+      "status": "recuperado",
+      "note": "",
+      "said": "Pernas (Quadríceps): 100%, recuperado"
+     },
+     {
+      "group": "Pernas (Posterior/Glúteo)",
+      "name": "Posterior/glúteo",
+      "percent": 100,
+      "status": "recuperado",
+      "note": "",
+      "said": "Pernas (Posterior/Glúteo): 100%, recuperado"
+     },
+     {
+      "group": "Ombro",
+      "name": "Ombro",
+      "percent": 100,
+      "status": "recuperado",
+      "note": "",
+      "said": "Ombro: 100%, recuperado"
+     },
+     {
+      "group": "Bíceps",
+      "name": "Bíceps",
+      "percent": 100,
+      "status": "recuperado",
+      "note": "",
+      "said": "Bíceps: 100%, recuperado"
+     },
+     {
+      "group": "Tríceps",
+      "name": "Tríceps",
+      "percent": 100,
+      "status": "recuperado",
+      "note": "",
+      "said": "Tríceps: 100%, recuperado"
+     },
+     {
+      "group": "Panturrilha",
+      "name": "Panturrilha",
+      "percent": 100,
+      "status": "recuperado",
+      "note": "",
+      "said": "Panturrilha: 100%, recuperado"
+     },
+     {
+      "group": "Abdômen / Core",
+      "name": "Abdômen / Core",
+      "percent": 100,
+      "status": "recuperado",
+      "note": "",
+      "said": "Abdômen / Core: 100%, recuperado"
+     }
+    ]
+   },
+   "balance": []
+  }
+ ],
+ "others": [
+  {
+   "groups": {
+    "remada curvada (barra)": "Costas",
+    "barra fixa (pull-up)": "Costas",
+    "agachamento livre": "Pernas (Quadríceps)",
+    "levantamento terra": "Costas",
+    "supino reto (barra)": "Peito",
+    "rosca direta (barra)": "Bíceps"
+   },
+   "records": [
+    {
+     "c": "plans",
+     "id": "p2",
+     "v": {
+      "id": "p2",
+      "name": "Rotação",
+      "description": "",
+      "trainingTime": "",
+      "createdAt": "2026-10-01",
+      "updatedAt": "2026-10-01",
+      "days": {
+       "SEG": {
+        "name": "Treino SEG",
+        "focus": "",
+        "optional": false,
+        "exercises": [
+         {
+          "id": "e1",
+          "name": "Supino Reto",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         },
+         {
+          "id": "e2",
+          "name": "Remada Curvada",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         }
+        ]
+       },
+       "TER": {
+        "name": "Treino TER",
+        "focus": "",
+        "optional": false,
+        "exercises": [
+         {
+          "id": "e1",
+          "name": "Supino Reto",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         },
+         {
+          "id": "e2",
+          "name": "Remada Curvada",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         }
+        ]
+       },
+       "QUA": {
+        "name": "Treino QUA",
+        "focus": "",
+        "optional": false,
+        "exercises": [
+         {
+          "id": "e1",
+          "name": "Supino Reto",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         },
+         {
+          "id": "e2",
+          "name": "Remada Curvada",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         }
+        ]
+       },
+       "QUI": {
+        "name": "Treino QUI",
+        "focus": "",
+        "optional": false,
+        "exercises": [
+         {
+          "id": "e1",
+          "name": "Supino Reto",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         },
+         {
+          "id": "e2",
+          "name": "Remada Curvada",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         }
+        ]
+       },
+       "SEX": {
+        "name": "Treino SEX",
+        "focus": "",
+        "optional": false,
+        "exercises": [
+         {
+          "id": "e1",
+          "name": "Supino Reto",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         },
+         {
+          "id": "e2",
+          "name": "Remada Curvada",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         }
+        ]
+       },
+       "SAB": {
+        "name": "Treino SAB",
+        "focus": "",
+        "optional": false,
+        "exercises": [
+         {
+          "id": "e1",
+          "name": "Supino Reto",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         },
+         {
+          "id": "e2",
+          "name": "Remada Curvada",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         }
+        ]
+       },
+       "DOM": {
+        "name": "Treino DOM",
+        "focus": "",
+        "optional": false,
+        "exercises": []
+       }
+      },
+      "progression": "linear",
+      "rotation": {
+       "order": [
+        "SEG",
+        "rest",
+        "TER"
+       ],
+       "perWeek": 0,
+       "startIndex": 0
+      }
+     }
+    },
+    {
+     "c": "plans",
+     "id": "p1",
+     "v": {
+      "id": "p1",
+      "name": "Plano",
+      "description": "",
+      "trainingTime": "",
+      "createdAt": "2026-10-01",
+      "updatedAt": "2026-10-01",
+      "days": {
+       "SEG": {
+        "name": "Treino SEG",
+        "focus": "",
+        "optional": false,
+        "exercises": [
+         {
+          "id": "e1",
+          "name": "Supino Reto",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 42.5,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": [],
+          "repMin": 8,
+          "repMax": 12,
+          "restSeconds": 0,
+          "superset": "a",
+          "supersetRest": 15,
+          "toFailure": [
+           1,
+           3
+          ],
+          "tip": "",
+          "futuro": [
+           true
+          ]
+         },
+         {
+          "id": "e1",
+          "name": "Supino Reto",
+          "mode": "reps",
+          "sets": 1,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": [],
+          "lockWeight": true,
+          "finisher": {
+           "technique": "drop",
+           "sets": 1
+          },
+          "backoff": {
+           "percent": 80,
+           "reps": 12
+          }
+         },
+         {
+          "id": "e2",
+          "name": "Barra Fixa Assistida",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 25,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": [
+           {
+            "name": "Puxada Frente",
+            "mode": "reps"
+           },
+           {
+            "name": "Prancha",
+            "mode": "time"
+           }
+          ],
+          "stack": [
+           5,
+           12.5,
+           25
+          ]
+         },
+         {
+          "id": "e3",
+          "name": "Prancha",
+          "mode": "time",
+          "sets": 3,
+          "reps": 10,
+          "weight": 0,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": [],
+          "seconds": 45
+         },
+         {
+          "id": "e4",
+          "name": "Agachamento",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": [],
+          "wendler": true,
+          "tm": 102.5,
+          "tmSince": "2026-09-01",
+          "perSide": false,
+          "increment": 1.25
+         },
+         {
+          "id": "e5",
+          "name": "Bicicleta",
+          "mode": "cardio",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 7.35,
+          "optional": false,
+          "alternatives": []
+         }
+        ]
+       },
+       "TER": {
+        "name": "Treino TER",
+        "focus": "",
+        "optional": true,
+        "exercises": [
+         {
+          "id": "x-TER",
+          "name": "Remada Curvada",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         }
+        ],
+        "note": "linha 1\nlinha 2 \"aspas\"",
+        "second": "QUA"
+       },
+       "QUA": {
+        "name": "Treino QUA",
+        "focus": "",
+        "optional": false,
+        "exercises": [
+         {
+          "id": "x-QUA",
+          "name": "Remada Curvada",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         }
+        ]
+       },
+       "QUI": {
+        "name": "Treino QUI",
+        "focus": "",
+        "optional": false,
+        "exercises": [
+         {
+          "id": "x-QUI",
+          "name": "Remada Curvada",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         }
+        ]
+       },
+       "SEX": {
+        "name": "Treino SEX",
+        "focus": "",
+        "optional": false,
+        "exercises": [
+         {
+          "id": "x-SEX",
+          "name": "Remada Curvada",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         }
+        ]
+       },
+       "SAB": {
+        "name": "Treino SAB",
+        "focus": "",
+        "optional": false,
+        "exercises": [
+         {
+          "id": "x-SAB",
+          "name": "Remada Curvada",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         }
+        ]
+       },
+       "DOM": {
+        "name": "Treino DOM",
+        "focus": "",
+        "optional": false,
+        "exercises": []
+       }
+      }
+     }
+    },
+    {
+     "c": "checkins",
+     "id": "2026-10-05",
+     "v": {
+      "dayKey": "SEG"
+     }
+    },
+    {
+     "c": "checkins",
+     "id": "2026-10-06",
+     "v": {
+      "dayKey": null
+     }
+    },
+    {
+     "c": "checkins",
+     "id": "2026-10-13",
+     "v": {
+      "dayKey": "SEG"
+     }
+    },
+    {
+     "c": "checkins",
+     "id": "2026-10-15",
+     "v": {
+      "dayKey": "SEG"
+     }
+    },
+    {
+     "c": "water",
+     "id": "2026-10-05",
+     "v": 0
+    },
+    {
+     "c": "water",
+     "id": "2026-10-06",
+     "v": 1500
+    },
+    {
+     "c": "measurements",
+     "id": "2026-10-05",
+     "v": {
+      "cintura": 80.5
+     }
+    },
+    {
+     "c": "measurements",
+     "id": "2026-10-06",
+     "v": {}
+    },
+    {
+     "c": "dayNotes",
+     "id": "2026-10-07",
+     "v": {
+      "reason": "doente",
+      "text": ""
+     }
+    },
+    {
+     "c": "activities",
+     "id": "a1",
+     "v": {
+      "id": "a1",
+      "date": "2026-10-07",
+      "kind": "corrida",
+      "minutes": 30
+     }
+    },
+    {
+     "c": "protocols",
+     "id": "pr1",
+     "v": {
+      "id": "pr1",
+      "name": "Exemplo",
+      "kind": "tratamento",
+      "startDate": "2026-10-01",
+      "items": [
+       {
+        "id": "i1",
+        "name": "Item",
+        "category": "medicamento",
+        "route": "oral",
+        "dose": 0.5,
+        "unit": "mg",
+        "schedule": {
+         "every": 7
+        },
+        "times": [
+         "08:00",
+         ""
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "c": "doses",
+     "id": "d1",
+     "v": {
+      "id": "d1",
+      "date": "2026-10-01",
+      "at": "2026-10-01T08:00:00.000Z",
+      "name": "Item",
+      "dose": 0.5,
+      "unit": "mg",
+      "route": "oral",
+      "protocolId": "pr1",
+      "itemId": "i1",
+      "slot": 0
+     }
+    },
+    {
+     "c": "healthLog",
+     "id": "h1",
+     "v": {
+      "id": "h1",
+      "date": "2026-10-02",
+      "kind": "pressao",
+      "pressure": {
+       "sys": 120,
+       "dia": 80
+      }
+     }
+    },
+    {
+     "c": "moves",
+     "id": "2026-10-08",
+     "v": {
+      "planId": "p1",
+      "day": null,
+      "to": "2026-10-09"
+     }
+    },
+    {
+     "c": "extraDays",
+     "id": "2026-10-09",
+     "v": {
+      "planId": "p2",
+      "days": [
+       "SEG",
+       "TER"
+      ]
+     }
+    },
+    {
+     "c": "gamification.checkinXP",
+     "id": "2026-10-05",
+     "v": {
+      "amount": 50,
+      "full": true
+     }
+    },
+    {
+     "c": "gamification.waterBonus",
+     "id": "2026-10-06",
+     "v": 0
+    },
+    {
+     "c": "gamification.streakBonuses",
+     "id": "3:2026-10-05",
+     "v": 25
+    },
+    {
+     "c": "gamification.challengeBonus",
+     "id": "2026-10:treinos",
+     "v": 0
+    },
+    {
+     "c": "gamification.freeMealRewards",
+     "id": "2026-10-04",
+     "v": true
+    },
+    {
+     "c": "gamification.achievements",
+     "id": "primeiro",
+     "v": "2026-10-05"
+    },
+    {
+     "c": "gamification.birthdayGreeted",
+     "id": "2026",
+     "v": true
+    },
+    {
+     "c": "gamification.nightCheckins",
+     "id": "2026-10-05",
+     "v": true
+    },
+    {
+     "c": "gamification.activatedPlans",
+     "id": "p1",
+     "v": true
+    },
+    {
+     "c": "sync.changed",
+     "id": "workout:w-cheio",
+     "v": "2026-10-05T10:02:30.000Z"
+    },
+    {
+     "c": "sync.deleted",
+     "id": "workout:x",
+     "v": "2026-10-01T00:00:00.000Z"
+    },
+    {
+     "c": "workouts",
+     "id": "w-antigo",
+     "v": {
+      "id": "w-antigo",
+      "date": "2026-09-30",
+      "source": "migrated",
+      "entries": [
+       {
+        "key": "supino reto",
+        "name": "Supino Reto",
+        "mode": "reps",
+        "aggregated": true,
+        "sets": [
+         {
+          "reps": 10,
+          "weight": 40,
+          "kind": "work"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "c": "workouts",
+     "id": "w-lb",
+     "v": {
+      "id": "w-lb",
+      "date": "2026-10-01",
+      "startedAt": "2026-10-01T10:00:00.000Z",
+      "endedAt": "2026-10-01T11:00:00.000Z",
+      "durationMin": 60,
+      "source": "import",
+      "importedFrom": "strong",
+      "entries": [
+       {
+        "key": "supino reto",
+        "name": "Supino Reto",
+        "mode": "reps",
+        "sets": [
+         {
+          "reps": 5,
+          "weight": 43.09127515,
+          "kind": "work"
+         },
+         {
+          "reps": 5,
+          "weight": 43.09127515,
+          "kind": "work"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "c": "workouts",
+     "id": "w-cheio",
+     "v": {
+      "id": "w-cheio",
+      "date": "2026-10-05",
+      "startedAt": "2026-10-05T09:00:00.000Z",
+      "endedAt": "2026-10-05T10:02:30.000Z",
+      "durationMin": 62.5,
+      "planId": "apagado",
+      "dayKey": "SEG",
+      "dayName": "Treino SEG",
+      "source": "app",
+      "deload": true,
+      "light": "carga",
+      "form": {
+       "sono": 3,
+       "dor": 5
+      },
+      "skipped": [
+       "Panturrilha"
+      ],
+      "autoFinished": true,
+      "heart": {
+       "avg": 120,
+       "max": 160,
+       "min": 70,
+       "n": 44,
+       "origin": "exemplo.relogio"
+      },
+      "entries": [
+       {
+        "key": "supino reto",
+        "name": "Supino Reto",
+        "mode": "reps",
+        "slot": "e1",
+        "perSide": true,
+        "note": "",
+        "sets": [
+         {
+          "reps": 10,
+          "weight": 20,
+          "kind": "warmup"
+         },
+         {
+          "reps": 8,
+          "weight": 42.5,
+          "kind": "work",
+          "rpe": 8.5,
+          "note": "pegada 💪",
+          "at": "2026-10-05T09:05:00.000Z",
+          "futuro": {
+           "a": 1.5
+          }
+         },
+         {
+          "reps": 6,
+          "weight": 30,
+          "kind": "work",
+          "technique": "drop",
+          "failure": true,
+          "amrap": true,
+          "backoff": true
+         }
+        ]
+       },
+       {
+        "key": "supino reto",
+        "name": "Supino reto",
+        "mode": "reps",
+        "added": true,
+        "sets": [
+         {
+          "reps": 0,
+          "weight": 0,
+          "kind": "work"
+         }
+        ]
+       },
+       {
+        "key": "barra fixa assistida",
+        "name": "Barra Fixa Assistida",
+        "mode": "reps",
+        "slot": "e2",
+        "slotDay": "QUA",
+        "slotPlan": "p2",
+        "sets": [
+         {
+          "reps": 8,
+          "weight": 25,
+          "kind": "work"
+         }
+        ]
+       },
+       {
+        "key": "prancha",
+        "name": "Prancha",
+        "mode": "time",
+        "sets": [
+         {
+          "reps": 45,
+          "weight": 0,
+          "kind": "work"
+         }
+        ]
+       },
+       {
+        "key": "bicicleta",
+        "name": "Bicicleta",
+        "mode": "cardio",
+        "sets": [],
+        "cardio": {
+         "minutes": 20,
+         "km": 7.35,
+         "level": 0
+        }
+       }
+      ],
+      "futuro": null
+     }
+    },
+    {
+     "c": "workouts",
+     "id": "w-noite",
+     "v": {
+      "id": "w-noite",
+      "date": "2026-10-05",
+      "source": "app",
+      "heartOff": true,
+      "entries": []
+     }
+    },
+    {
+     "c": "workouts",
+     "id": "w-puxar",
+     "v": {
+      "id": "w-puxar",
+      "date": "2026-10-06",
+      "source": "app",
+      "startedAt": "2026-10-06T12:00:00.000Z",
+      "endedAt": "2026-10-06T12:00:00.000Z",
+      "dayName": "Treino",
+      "planId": "p1",
+      "dayKey": "SEG",
+      "entries": [
+       {
+        "key": "remada curvada (barra)",
+        "name": "Remada Curvada (Barra)",
+        "mode": "reps",
+        "sets": [
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         }
+        ]
+       },
+       {
+        "key": "barra fixa (pull-up)",
+        "name": "Barra Fixa (Pull-up)",
+        "mode": "reps",
+        "sets": [
+         {
+          "reps": 8,
+          "weight": 10,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 10,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 10,
+          "kind": "work"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "c": "workouts",
+     "id": "w-pernas",
+     "v": {
+      "id": "w-pernas",
+      "date": "2026-10-13",
+      "source": "app",
+      "startedAt": "2026-10-13T20:30:00.000Z",
+      "endedAt": "2026-10-13T20:30:00.000Z",
+      "dayName": "Treino",
+      "planId": "p1",
+      "dayKey": "SEG",
+      "entries": [
+       {
+        "key": "agachamento livre",
+        "name": "Agachamento Livre",
+        "mode": "reps",
+        "sets": [
+         {
+          "reps": 8,
+          "weight": 100,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 100,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 100,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 100,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 100,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 100,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 100,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 100,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 100,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 100,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 100,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 100,
+          "kind": "work"
+         }
+        ]
+       },
+       {
+        "key": "levantamento terra",
+        "name": "Levantamento Terra",
+        "mode": "reps",
+        "sets": [
+         {
+          "reps": 8,
+          "weight": 150,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 150,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 150,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 150,
+          "kind": "work"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "c": "workouts",
+     "id": "w-hoje",
+     "v": {
+      "id": "w-hoje",
+      "date": "2026-10-15",
+      "source": "app",
+      "startedAt": "2026-10-15T10:00:00.000Z",
+      "endedAt": "2026-10-15T10:00:00.000Z",
+      "dayName": "Treino",
+      "planId": "p1",
+      "dayKey": "SEG",
+      "entries": [
+       {
+        "key": "supino reto (barra)",
+        "name": "Supino Reto (Barra)",
+        "mode": "reps",
+        "sets": [
+         {
+          "reps": 8,
+          "weight": 60,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 60,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 60,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 60,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 60,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 60,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 60,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 60,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 60,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 60,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 60,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 60,
+          "kind": "work"
+         }
+        ]
+       },
+       {
+        "key": "rosca direta (barra)",
+        "name": "Rosca Direta (Barra)",
+        "mode": "reps",
+        "sets": [
+         {
+          "reps": 8,
+          "weight": 15,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 15,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 15,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 15,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 15,
+          "kind": "work"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "c": "root",
+     "id": "",
+     "v": {
+      "schemaVersion": 1,
+      "activePlanId": "apagado",
+      "futuro": {
+       "lista": [
+        1,
+        null,
+        "x"
+       ],
+       "vazio": {}
+      }
+     }
+    },
+    {
+     "c": "profile",
+     "id": "",
+     "v": {
+      "name": "Pessoa Exemplo",
+      "birthdate": "1990-02-28",
+      "sex": "",
+      "activityLevel": "moderado",
+      "tmbFormula": "mifflin",
+      "heightCm": 170,
+      "weightKg": 80,
+      "targetWeightKg": null,
+      "bodyFatPercent": null,
+      "weighIns": [],
+      "waterGoalMl": 0
+     }
+    },
+    {
+     "c": "gamification",
+     "id": "",
+     "v": {
+      "totalXP": 175,
+      "baseXP": 100,
+      "longestStreak": 0,
+      "bigWeightJump": false
+     }
+    },
+    {
+     "c": "settings",
+     "id": "",
+     "v": {
+      "restSeconds": 90,
+      "restAutoStart": true,
+      "restSound": true,
+      "restVibrate": true,
+      "trainingReminders": false,
+      "restBackgroundNotification": false,
+      "restBackgroundHintShown": false,
+      "autoNextExercise": true,
+      "exerciseSteps": {
+       "supino reto": 1.25
+      },
+      "plates": [],
+      "watch": {},
+      "volumeBodyweight": true,
+      "weekStart": "dom",
+      "weeklySetTargets": {
+       "Costas": {
+        "min": 4,
+        "max": 6
+       }
+      }
+     }
+    },
+    {
+     "c": "rpg",
+     "id": "",
+     "v": {
+      "enabled": false,
+      "theme": "classico",
+      "path": [],
+      "points": {}
+     }
+    },
+    {
+     "c": "sync",
+     "id": "",
+     "v": {}
+    },
+    {
+     "c": "meta",
+     "id": "",
+     "v": {
+      "hintsSeen": {
+       "inicio": true
+      },
+      "lastSeenVersion": "3.43.0"
+     }
+    }
+   ],
+   "views": [
+    {
+     "now": 1792076400000,
+     "blocks": [
+      {
+       "label": "Treinos",
+       "value": "7",
+       "hint": ""
+      },
+      {
+       "label": "Este mês",
+       "value": "4",
+       "hint": "dias treinados"
+      },
+      {
+       "label": "Sequência",
+       "value": "1",
+       "hint": "recorde 1"
+      },
+      {
+       "label": "Peso em 30 dias",
+       "value": "—",
+       "hint": ""
+      },
+      {
+       "label": "Total levantado",
+       "value": "30,5 t",
+       "hint": "em 7 treinos, desde o primeiro"
+      }
+     ],
+     "heat": {
+      "from": "2026-04-19",
+      "weeks": [
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0002200",
+       "0230000",
+       "00202--"
+      ],
+      "text": "6 dias treinados",
+      "said": "Mapa de treinos: 6 dias treinados nos últimos 6 meses"
+     },
+     "volume": {
+      "now": "20.760 kg",
+      "before": "8.920 kg",
+      "change": "+133%",
+      "up": true,
+      "weeks": [
+       {
+        "kg": 0,
+        "label": ""
+       },
+       {
+        "kg": 0,
+        "label": "30/08"
+       },
+       {
+        "kg": 0,
+        "label": ""
+       },
+       {
+        "kg": 0,
+        "label": "13/09"
+       },
+       {
+        "kg": 0,
+        "label": ""
+       },
+       {
+        "kg": 831,
+        "label": "27/09"
+       },
+       {
+        "kg": 8920,
+        "label": ""
+       },
+       {
+        "kg": 20760,
+        "label": "11/10"
+       }
+      ],
+      "said": "Volume das últimas 8 semanas: 0 kg, 0 kg, 0 kg, 0 kg, 0 kg, 831 kg, 8.920 kg, 20.760 kg",
+      "foot": "Semanas de domingo a sábado; semana sem treino aparece como zero. Carga anotada × repetições das séries de trabalho, mais o peso do corpo na barra fixa e nas paralelas. Por lado conta os dois lados; com dois halteres, vale o peso que você anotou. Sem pesagens, usa o peso do Perfil em todas as datas."
+     },
+     "series": {
+      "intro": "Séries diretas de cada grupo desde domingo. Drop-set e rest-pause contam; grupos que só ajudam, não. A faixa é uma referência que você pode ajustar.",
+      "rows": [
+       {
+        "group": "Peito",
+        "sets": 12,
+        "min": 10,
+        "max": 20,
+        "status": "na faixa",
+        "note": "na faixa",
+        "said": "Peito: 12 séries, faixa de 10 a 20, na faixa"
+       },
+       {
+        "group": "Costas",
+        "sets": 4,
+        "min": 4,
+        "max": 6,
+        "status": "na faixa",
+        "note": "na faixa",
+        "said": "Costas: 4 séries, faixa de 4 a 6, na faixa"
+       },
+       {
+        "group": "Ombro",
+        "sets": 0,
+        "min": 8,
+        "max": 16,
+        "status": "falta",
+        "note": "faltam 8",
+        "said": "Ombro: 0 séries, faixa de 8 a 16, faltam 8"
+       },
+       {
+        "group": "Bíceps",
+        "sets": 5,
+        "min": 6,
+        "max": 14,
+        "status": "falta",
+        "note": "faltam 1",
+        "said": "Bíceps: 5 séries, faixa de 6 a 14, faltam 1"
+       },
+       {
+        "group": "Tríceps",
+        "sets": 0,
+        "min": 6,
+        "max": 14,
+        "status": "falta",
+        "note": "faltam 6",
+        "said": "Tríceps: 0 séries, faixa de 6 a 14, faltam 6"
+       },
+       {
+        "group": "Pernas (Quadríceps)",
+        "sets": 12,
+        "min": 10,
+        "max": 20,
+        "status": "na faixa",
+        "note": "na faixa",
+        "said": "Pernas (Quadríceps): 12 séries, faixa de 10 a 20, na faixa"
+       },
+       {
+        "group": "Pernas (Posterior/Glúteo)",
+        "sets": 0,
+        "min": 10,
+        "max": 20,
+        "status": "falta",
+        "note": "faltam 10",
+        "said": "Pernas (Posterior/Glúteo): 0 séries, faixa de 10 a 20, faltam 10"
+       },
+       {
+        "group": "Panturrilha",
+        "sets": 0,
+        "min": 6,
+        "max": 12,
+        "status": "falta",
+        "note": "faltam 6",
+        "said": "Panturrilha: 0 séries, faixa de 6 a 12, faltam 6"
+       },
+       {
+        "group": "Abdômen / Core",
+        "sets": 0,
+        "min": 6,
+        "max": 15,
+        "status": "falta",
+        "note": "faltam 6",
+        "said": "Abdômen / Core: 0 séries, faixa de 6 a 15, faltam 6"
+       }
+      ]
+     },
+     "groups": {
+      "rows": [
+       {
+        "group": "Costas",
+        "sets": 29,
+        "said": "Costas: 29 séries"
+       },
+       {
+        "group": "Pernas (Quadríceps)",
+        "sets": 12,
+        "said": "Pernas (Quadríceps): 12 séries"
+       },
+       {
+        "group": "Peito",
+        "sets": 12,
+        "said": "Peito: 12 séries"
+       },
+       {
+        "group": "Bíceps",
+        "sets": 5,
+        "said": "Bíceps: 5 séries"
+       }
+      ],
+      "untrained": [
+       "Ombro",
+       "Tríceps",
+       "Pernas (Posterior/Glúteo)",
+       "Panturrilha",
+       "Abdômen / Core"
+      ]
+     },
+     "recovery": {
+      "intro": "Estimativa pelo que você treinou e há quantas horas: grupos grandes e muitas séries levam mais tempo.",
+      "rows": [
+       {
+        "group": "Peito",
+        "name": "Peito",
+        "percent": 7,
+        "status": "cansado",
+        "note": "Cansado · previsão: domingo às 7h",
+        "said": "Peito: 7%, cansado, previsão domingo às 7h"
+       },
+       {
+        "group": "Costas",
+        "name": "Costas",
+        "percent": 100,
+        "status": "recuperado",
+        "note": "",
+        "said": "Costas: 100%, recuperado"
+       },
+       {
+        "group": "Pernas (Quadríceps)",
+        "name": "Quadríceps",
+        "percent": 49,
+        "status": "cansado",
+        "note": "Cansado · previsão: sábado às 7h",
+        "said": "Pernas (Quadríceps): 49%, cansado, previsão sábado às 7h"
+       },
+       {
+        "group": "Pernas (Posterior/Glúteo)",
+        "name": "Posterior/glúteo",
+        "percent": 99,
+        "status": "recuperado",
+        "note": "",
+        "said": "Pernas (Posterior/Glúteo): 99%, recuperado, previsão hoje às 12h"
+       },
+       {
+        "group": "Ombro",
+        "name": "Ombro",
+        "percent": 70,
+        "status": "recuperando",
+        "note": "Recuperando · previsão: amanhã às 11h",
+        "said": "Ombro: 70%, recuperando, previsão amanhã às 11h"
+       },
+       {
+        "group": "Bíceps",
+        "name": "Bíceps",
+        "percent": 59,
+        "status": "recuperando",
+        "note": "Recuperando · previsão: amanhã às 11h",
+        "said": "Bíceps: 59%, recuperando, previsão amanhã às 11h"
+       },
+       {
+        "group": "Tríceps",
+        "name": "Tríceps",
+        "percent": 50,
+        "status": "recuperando",
+        "note": "Recuperando · previsão: amanhã às 11h",
+        "said": "Tríceps: 50%, recuperando, previsão amanhã às 11h"
+       },
+       {
+        "group": "Panturrilha",
+        "name": "Panturrilha",
+        "percent": 100,
+        "status": "recuperado",
+        "note": "",
+        "said": "Panturrilha: 100%, recuperado"
+       },
+       {
+        "group": "Abdômen / Core",
+        "name": "Abdômen / Core",
+        "percent": 100,
+        "status": "recuperado",
+        "note": "",
+        "said": "Abdômen / Core: 100%, recuperado"
+       }
+      ]
+     },
+     "balance": [
+      {
+       "a": "Supino reto 76 kg",
+       "b": "Remada curvada 38 kg",
+       "weaker": "b",
+       "text": "Remada curvada uns 44% abaixo do comum para o seu supino reto (76 kg): vale dar atenção às costas."
+      },
+      {
+       "a": "Agachamento 127 kg",
+       "b": "Levantamento terra 190 kg",
+       "weaker": "a",
+       "text": "Agachamento uns 20% abaixo do comum para o seu levantamento terra (190 kg): vale dar atenção ao quadríceps."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "groups": {
+    "remada curvada (barra)": "Costas",
+    "barra fixa (pull-up)": "Costas",
+    "agachamento livre": "Pernas (Quadríceps)",
+    "levantamento terra": "Costas",
+    "supino reto (barra)": "Peito",
+    "rosca direta (barra)": "Bíceps"
+   },
+   "records": [
+    {
+     "c": "plans",
+     "id": "p2",
+     "v": {
+      "id": "p2",
+      "name": "Rotação",
+      "description": "",
+      "trainingTime": "",
+      "createdAt": "2026-10-01",
+      "updatedAt": "2026-10-01",
+      "days": {
+       "SEG": {
+        "name": "Treino SEG",
+        "focus": "",
+        "optional": false,
+        "exercises": [
+         {
+          "id": "e1",
+          "name": "Supino Reto",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         },
+         {
+          "id": "e2",
+          "name": "Remada Curvada",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         }
+        ]
+       },
+       "TER": {
+        "name": "Treino TER",
+        "focus": "",
+        "optional": false,
+        "exercises": [
+         {
+          "id": "e1",
+          "name": "Supino Reto",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         },
+         {
+          "id": "e2",
+          "name": "Remada Curvada",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         }
+        ]
+       },
+       "QUA": {
+        "name": "Treino QUA",
+        "focus": "",
+        "optional": false,
+        "exercises": [
+         {
+          "id": "e1",
+          "name": "Supino Reto",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         },
+         {
+          "id": "e2",
+          "name": "Remada Curvada",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         }
+        ]
+       },
+       "QUI": {
+        "name": "Treino QUI",
+        "focus": "",
+        "optional": false,
+        "exercises": [
+         {
+          "id": "e1",
+          "name": "Supino Reto",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         },
+         {
+          "id": "e2",
+          "name": "Remada Curvada",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         }
+        ]
+       },
+       "SEX": {
+        "name": "Treino SEX",
+        "focus": "",
+        "optional": false,
+        "exercises": [
+         {
+          "id": "e1",
+          "name": "Supino Reto",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         },
+         {
+          "id": "e2",
+          "name": "Remada Curvada",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         }
+        ]
+       },
+       "SAB": {
+        "name": "Treino SAB",
+        "focus": "",
+        "optional": false,
+        "exercises": [
+         {
+          "id": "e1",
+          "name": "Supino Reto",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         },
+         {
+          "id": "e2",
+          "name": "Remada Curvada",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         }
+        ]
+       },
+       "DOM": {
+        "name": "Treino DOM",
+        "focus": "",
+        "optional": false,
+        "exercises": []
+       }
+      },
+      "progression": "linear",
+      "rotation": {
+       "order": [
+        "SEG",
+        "rest",
+        "TER"
+       ],
+       "perWeek": 0,
+       "startIndex": 0
+      }
+     }
+    },
+    {
+     "c": "plans",
+     "id": "p1",
+     "v": {
+      "id": "p1",
+      "name": "Plano",
+      "description": "",
+      "trainingTime": "",
+      "createdAt": "2026-10-01",
+      "updatedAt": "2026-10-01",
+      "days": {
+       "SEG": {
+        "name": "Treino SEG",
+        "focus": "",
+        "optional": false,
+        "exercises": [
+         {
+          "id": "e1",
+          "name": "Supino Reto",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 42.5,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": [],
+          "repMin": 8,
+          "repMax": 12,
+          "restSeconds": 0,
+          "superset": "a",
+          "supersetRest": 15,
+          "toFailure": [
+           1,
+           3
+          ],
+          "tip": "",
+          "futuro": [
+           true
+          ]
+         },
+         {
+          "id": "e1",
+          "name": "Supino Reto",
+          "mode": "reps",
+          "sets": 1,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": [],
+          "lockWeight": true,
+          "finisher": {
+           "technique": "drop",
+           "sets": 1
+          },
+          "backoff": {
+           "percent": 80,
+           "reps": 12
+          }
+         },
+         {
+          "id": "e2",
+          "name": "Barra Fixa Assistida",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 25,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": [
+           {
+            "name": "Puxada Frente",
+            "mode": "reps"
+           },
+           {
+            "name": "Prancha",
+            "mode": "time"
+           }
+          ],
+          "stack": [
+           5,
+           12.5,
+           25
+          ]
+         },
+         {
+          "id": "e3",
+          "name": "Prancha",
+          "mode": "time",
+          "sets": 3,
+          "reps": 10,
+          "weight": 0,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": [],
+          "seconds": 45
+         },
+         {
+          "id": "e4",
+          "name": "Agachamento",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": [],
+          "wendler": true,
+          "tm": 102.5,
+          "tmSince": "2026-09-01",
+          "perSide": false,
+          "increment": 1.25
+         },
+         {
+          "id": "e5",
+          "name": "Bicicleta",
+          "mode": "cardio",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 7.35,
+          "optional": false,
+          "alternatives": []
+         }
+        ]
+       },
+       "TER": {
+        "name": "Treino TER",
+        "focus": "",
+        "optional": true,
+        "exercises": [
+         {
+          "id": "x-TER",
+          "name": "Remada Curvada",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         }
+        ],
+        "note": "linha 1\nlinha 2 \"aspas\"",
+        "second": "QUA"
+       },
+       "QUA": {
+        "name": "Treino QUA",
+        "focus": "",
+        "optional": false,
+        "exercises": [
+         {
+          "id": "x-QUA",
+          "name": "Remada Curvada",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         }
+        ]
+       },
+       "QUI": {
+        "name": "Treino QUI",
+        "focus": "",
+        "optional": false,
+        "exercises": [
+         {
+          "id": "x-QUI",
+          "name": "Remada Curvada",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         }
+        ]
+       },
+       "SEX": {
+        "name": "Treino SEX",
+        "focus": "",
+        "optional": false,
+        "exercises": [
+         {
+          "id": "x-SEX",
+          "name": "Remada Curvada",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         }
+        ]
+       },
+       "SAB": {
+        "name": "Treino SAB",
+        "focus": "",
+        "optional": false,
+        "exercises": [
+         {
+          "id": "x-SAB",
+          "name": "Remada Curvada",
+          "mode": "reps",
+          "sets": 3,
+          "reps": 10,
+          "weight": 20,
+          "minutes": 20,
+          "km": 0,
+          "optional": false,
+          "alternatives": []
+         }
+        ]
+       },
+       "DOM": {
+        "name": "Treino DOM",
+        "focus": "",
+        "optional": false,
+        "exercises": []
+       }
+      }
+     }
+    },
+    {
+     "c": "checkins",
+     "id": "2026-10-05",
+     "v": {
+      "dayKey": "SEG"
+     }
+    },
+    {
+     "c": "checkins",
+     "id": "2026-10-06",
+     "v": {
+      "dayKey": null
+     }
+    },
+    {
+     "c": "checkins",
+     "id": "2026-10-13",
+     "v": {
+      "dayKey": "SEG"
+     }
+    },
+    {
+     "c": "checkins",
+     "id": "2026-10-15",
+     "v": {
+      "dayKey": "SEG"
+     }
+    },
+    {
+     "c": "water",
+     "id": "2026-10-05",
+     "v": 0
+    },
+    {
+     "c": "water",
+     "id": "2026-10-06",
+     "v": 1500
+    },
+    {
+     "c": "measurements",
+     "id": "2026-10-05",
+     "v": {
+      "cintura": 80.5
+     }
+    },
+    {
+     "c": "measurements",
+     "id": "2026-10-06",
+     "v": {}
+    },
+    {
+     "c": "dayNotes",
+     "id": "2026-10-07",
+     "v": {
+      "reason": "doente",
+      "text": ""
+     }
+    },
+    {
+     "c": "activities",
+     "id": "a1",
+     "v": {
+      "id": "a1",
+      "date": "2026-10-07",
+      "kind": "corrida",
+      "minutes": 30
+     }
+    },
+    {
+     "c": "protocols",
+     "id": "pr1",
+     "v": {
+      "id": "pr1",
+      "name": "Exemplo",
+      "kind": "tratamento",
+      "startDate": "2026-10-01",
+      "items": [
+       {
+        "id": "i1",
+        "name": "Item",
+        "category": "medicamento",
+        "route": "oral",
+        "dose": 0.5,
+        "unit": "mg",
+        "schedule": {
+         "every": 7
+        },
+        "times": [
+         "08:00",
+         ""
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "c": "doses",
+     "id": "d1",
+     "v": {
+      "id": "d1",
+      "date": "2026-10-01",
+      "at": "2026-10-01T08:00:00.000Z",
+      "name": "Item",
+      "dose": 0.5,
+      "unit": "mg",
+      "route": "oral",
+      "protocolId": "pr1",
+      "itemId": "i1",
+      "slot": 0
+     }
+    },
+    {
+     "c": "healthLog",
+     "id": "h1",
+     "v": {
+      "id": "h1",
+      "date": "2026-10-02",
+      "kind": "pressao",
+      "pressure": {
+       "sys": 120,
+       "dia": 80
+      }
+     }
+    },
+    {
+     "c": "moves",
+     "id": "2026-10-08",
+     "v": {
+      "planId": "p1",
+      "day": null,
+      "to": "2026-10-09"
+     }
+    },
+    {
+     "c": "extraDays",
+     "id": "2026-10-09",
+     "v": {
+      "planId": "p2",
+      "days": [
+       "SEG",
+       "TER"
+      ]
+     }
+    },
+    {
+     "c": "gamification.checkinXP",
+     "id": "2026-10-05",
+     "v": {
+      "amount": 50,
+      "full": true
+     }
+    },
+    {
+     "c": "gamification.waterBonus",
+     "id": "2026-10-06",
+     "v": 0
+    },
+    {
+     "c": "gamification.streakBonuses",
+     "id": "3:2026-10-05",
+     "v": 25
+    },
+    {
+     "c": "gamification.challengeBonus",
+     "id": "2026-10:treinos",
+     "v": 0
+    },
+    {
+     "c": "gamification.freeMealRewards",
+     "id": "2026-10-04",
+     "v": true
+    },
+    {
+     "c": "gamification.achievements",
+     "id": "primeiro",
+     "v": "2026-10-05"
+    },
+    {
+     "c": "gamification.birthdayGreeted",
+     "id": "2026",
+     "v": true
+    },
+    {
+     "c": "gamification.nightCheckins",
+     "id": "2026-10-05",
+     "v": true
+    },
+    {
+     "c": "gamification.activatedPlans",
+     "id": "p1",
+     "v": true
+    },
+    {
+     "c": "sync.changed",
+     "id": "workout:w-cheio",
+     "v": "2026-10-05T10:02:30.000Z"
+    },
+    {
+     "c": "sync.deleted",
+     "id": "workout:x",
+     "v": "2026-10-01T00:00:00.000Z"
+    },
+    {
+     "c": "workouts",
+     "id": "w-antigo",
+     "v": {
+      "id": "w-antigo",
+      "date": "2026-09-30",
+      "source": "migrated",
+      "entries": [
+       {
+        "key": "supino reto",
+        "name": "Supino Reto",
+        "mode": "reps",
+        "aggregated": true,
+        "sets": [
+         {
+          "reps": 10,
+          "weight": 40,
+          "kind": "work"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "c": "workouts",
+     "id": "w-lb",
+     "v": {
+      "id": "w-lb",
+      "date": "2026-10-01",
+      "startedAt": "2026-10-01T10:00:00.000Z",
+      "endedAt": "2026-10-01T11:00:00.000Z",
+      "durationMin": 60,
+      "source": "import",
+      "importedFrom": "strong",
+      "entries": [
+       {
+        "key": "supino reto",
+        "name": "Supino Reto",
+        "mode": "reps",
+        "sets": [
+         {
+          "reps": 5,
+          "weight": 43.09127515,
+          "kind": "work"
+         },
+         {
+          "reps": 5,
+          "weight": 43.09127515,
+          "kind": "work"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "c": "workouts",
+     "id": "w-cheio",
+     "v": {
+      "id": "w-cheio",
+      "date": "2026-10-05",
+      "startedAt": "2026-10-05T09:00:00.000Z",
+      "endedAt": "2026-10-05T10:02:30.000Z",
+      "durationMin": 62.5,
+      "planId": "apagado",
+      "dayKey": "SEG",
+      "dayName": "Treino SEG",
+      "source": "app",
+      "deload": true,
+      "light": "carga",
+      "form": {
+       "sono": 3,
+       "dor": 5
+      },
+      "skipped": [
+       "Panturrilha"
+      ],
+      "autoFinished": true,
+      "heart": {
+       "avg": 120,
+       "max": 160,
+       "min": 70,
+       "n": 44,
+       "origin": "exemplo.relogio"
+      },
+      "entries": [
+       {
+        "key": "supino reto",
+        "name": "Supino Reto",
+        "mode": "reps",
+        "slot": "e1",
+        "perSide": true,
+        "note": "",
+        "sets": [
+         {
+          "reps": 10,
+          "weight": 20,
+          "kind": "warmup"
+         },
+         {
+          "reps": 8,
+          "weight": 42.5,
+          "kind": "work",
+          "rpe": 8.5,
+          "note": "pegada 💪",
+          "at": "2026-10-05T09:05:00.000Z",
+          "futuro": {
+           "a": 1.5
+          }
+         },
+         {
+          "reps": 6,
+          "weight": 30,
+          "kind": "work",
+          "technique": "drop",
+          "failure": true,
+          "amrap": true,
+          "backoff": true
+         }
+        ]
+       },
+       {
+        "key": "supino reto",
+        "name": "Supino reto",
+        "mode": "reps",
+        "added": true,
+        "sets": [
+         {
+          "reps": 0,
+          "weight": 0,
+          "kind": "work"
+         }
+        ]
+       },
+       {
+        "key": "barra fixa assistida",
+        "name": "Barra Fixa Assistida",
+        "mode": "reps",
+        "slot": "e2",
+        "slotDay": "QUA",
+        "slotPlan": "p2",
+        "sets": [
+         {
+          "reps": 8,
+          "weight": 25,
+          "kind": "work"
+         }
+        ]
+       },
+       {
+        "key": "prancha",
+        "name": "Prancha",
+        "mode": "time",
+        "sets": [
+         {
+          "reps": 45,
+          "weight": 0,
+          "kind": "work"
+         }
+        ]
+       },
+       {
+        "key": "bicicleta",
+        "name": "Bicicleta",
+        "mode": "cardio",
+        "sets": [],
+        "cardio": {
+         "minutes": 20,
+         "km": 7.35,
+         "level": 0
+        }
+       }
+      ],
+      "futuro": null
+     }
+    },
+    {
+     "c": "workouts",
+     "id": "w-noite",
+     "v": {
+      "id": "w-noite",
+      "date": "2026-10-05",
+      "source": "app",
+      "heartOff": true,
+      "entries": []
+     }
+    },
+    {
+     "c": "workouts",
+     "id": "w-puxar",
+     "v": {
+      "id": "w-puxar",
+      "date": "2026-10-06",
+      "source": "app",
+      "startedAt": "2026-10-06T12:00:00.000Z",
+      "endedAt": "2026-10-06T12:00:00.000Z",
+      "dayName": "Treino",
+      "planId": "p1",
+      "dayKey": "SEG",
+      "entries": [
+       {
+        "key": "remada curvada (barra)",
+        "name": "Remada Curvada (Barra)",
+        "mode": "reps",
+        "sets": [
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 30,
+          "kind": "work"
+         }
+        ]
+       },
+       {
+        "key": "barra fixa (pull-up)",
+        "name": "Barra Fixa (Pull-up)",
+        "mode": "reps",
+        "sets": [
+         {
+          "reps": 8,
+          "weight": 10,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 10,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 10,
+          "kind": "work"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "c": "workouts",
+     "id": "w-pernas",
+     "v": {
+      "id": "w-pernas",
+      "date": "2026-10-13",
+      "source": "app",
+      "startedAt": "2026-10-13T20:30:00.000Z",
+      "endedAt": "2026-10-13T20:30:00.000Z",
+      "dayName": "Treino",
+      "planId": "p1",
+      "dayKey": "SEG",
+      "entries": [
+       {
+        "key": "agachamento livre",
+        "name": "Agachamento Livre",
+        "mode": "reps",
+        "sets": [
+         {
+          "reps": 8,
+          "weight": 100,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 100,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 100,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 100,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 100,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 100,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 100,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 100,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 100,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 100,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 100,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 100,
+          "kind": "work"
+         }
+        ]
+       },
+       {
+        "key": "levantamento terra",
+        "name": "Levantamento Terra",
+        "mode": "reps",
+        "sets": [
+         {
+          "reps": 8,
+          "weight": 150,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 150,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 150,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 150,
+          "kind": "work"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "c": "workouts",
+     "id": "w-hoje",
+     "v": {
+      "id": "w-hoje",
+      "date": "2026-10-15",
+      "source": "app",
+      "startedAt": "2026-10-15T10:00:00.000Z",
+      "endedAt": "2026-10-15T10:00:00.000Z",
+      "dayName": "Treino",
+      "planId": "p1",
+      "dayKey": "SEG",
+      "entries": [
+       {
+        "key": "supino reto (barra)",
+        "name": "Supino Reto (Barra)",
+        "mode": "reps",
+        "sets": [
+         {
+          "reps": 8,
+          "weight": 60,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 60,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 60,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 60,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 60,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 60,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 60,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 60,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 60,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 60,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 60,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 60,
+          "kind": "work"
+         }
+        ]
+       },
+       {
+        "key": "rosca direta (barra)",
+        "name": "Rosca Direta (Barra)",
+        "mode": "reps",
+        "sets": [
+         {
+          "reps": 8,
+          "weight": 15,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 15,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 15,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 15,
+          "kind": "work"
+         },
+         {
+          "reps": 8,
+          "weight": 15,
+          "kind": "work"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "c": "profile.weighIns",
+     "id": "2026-10-05",
+     "v": {
+      "date": "2026-10-05",
+      "weight": 80
+     }
+    },
+    {
+     "c": "root",
+     "id": "",
+     "v": {
+      "schemaVersion": 1,
+      "activePlanId": "p1",
+      "futuro": {
+       "lista": [
+        1,
+        null,
+        "x"
+       ],
+       "vazio": {}
+      }
+     }
+    },
+    {
+     "c": "profile",
+     "id": "",
+     "v": {
+      "name": "Pessoa Exemplo",
+      "birthdate": "1990-02-28",
+      "sex": "",
+      "activityLevel": "moderado",
+      "tmbFormula": "mifflin",
+      "heightCm": 170,
+      "weightKg": 80,
+      "targetWeightKg": null,
+      "bodyFatPercent": null,
+      "waterGoalMl": 0
+     }
+    },
+    {
+     "c": "gamification",
+     "id": "",
+     "v": {
+      "totalXP": 175,
+      "baseXP": 100,
+      "longestStreak": 2,
+      "bigWeightJump": false
+     }
+    },
+    {
+     "c": "settings",
+     "id": "",
+     "v": {
+      "restSeconds": 90,
+      "restAutoStart": true,
+      "restSound": true,
+      "restVibrate": true,
+      "trainingReminders": false,
+      "restBackgroundNotification": false,
+      "restBackgroundHintShown": false,
+      "autoNextExercise": true,
+      "exerciseSteps": {
+       "supino reto": 1.25
+      },
+      "plates": [],
+      "watch": {},
+      "volumeBodyweight": true,
+      "weekStart": "dom",
+      "weeklySetTargets": {
+       "Costas": {
+        "min": 4,
+        "max": 6
+       }
+      }
+     }
+    },
+    {
+     "c": "rpg",
+     "id": "",
+     "v": {
+      "enabled": false,
+      "theme": "classico",
+      "path": [],
+      "points": {}
+     }
+    },
+    {
+     "c": "sync",
+     "id": "",
+     "v": {}
+    },
+    {
+     "c": "meta",
+     "id": "",
+     "v": {
+      "hintsSeen": {
+       "inicio": true
+      },
+      "lastSeenVersion": "3.43.0"
+     }
+    }
+   ],
+   "views": [
+    {
+     "now": 1792076400000,
+     "blocks": [
+      {
+       "label": "Treinos",
+       "value": "7",
+       "hint": ""
+      },
+      {
+       "label": "Este mês",
+       "value": "4",
+       "hint": "dias treinados"
+      },
+      {
+       "label": "Sequência",
+       "value": "1",
+       "hint": "recorde 2"
+      },
+      {
+       "label": "Peso em 30 dias",
+       "value": "—",
+       "hint": ""
+      },
+      {
+       "label": "Total levantado",
+       "value": "30,5 t",
+       "hint": "em 7 treinos, desde o primeiro"
+      }
+     ],
+     "heat": {
+      "from": "2026-04-19",
+      "weeks": [
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0000000",
+       "0002200",
+       "0230000",
+       "00202--"
+      ],
+      "text": "6 dias treinados",
+      "said": "Mapa de treinos: 6 dias treinados nos últimos 6 meses"
+     },
+     "volume": {
+      "now": "20.760 kg",
+      "before": "8.920 kg",
+      "change": "+133%",
+      "up": true,
+      "weeks": [
+       {
+        "kg": 0,
+        "label": ""
+       },
+       {
+        "kg": 0,
+        "label": "30/08"
+       },
+       {
+        "kg": 0,
+        "label": ""
+       },
+       {
+        "kg": 0,
+        "label": "13/09"
+       },
+       {
+        "kg": 0,
+        "label": ""
+       },
+       {
+        "kg": 831,
+        "label": "27/09"
+       },
+       {
+        "kg": 8920,
+        "label": ""
+       },
+       {
+        "kg": 20760,
+        "label": "11/10"
+       }
+      ],
+      "said": "Volume das últimas 8 semanas: 0 kg, 0 kg, 0 kg, 0 kg, 0 kg, 831 kg, 8.920 kg, 20.760 kg",
+      "foot": "Semanas de domingo a sábado; semana sem treino aparece como zero. Carga anotada × repetições das séries de trabalho, mais o peso do corpo na barra fixa e nas paralelas. Por lado conta os dois lados; com dois halteres, vale o peso que você anotou."
+     },
+     "series": {
+      "intro": "Séries diretas de cada grupo desde domingo. Drop-set e rest-pause contam; grupos que só ajudam, não. A faixa é uma referência que você pode ajustar.",
+      "rows": [
+       {
+        "group": "Peito",
+        "sets": 12,
+        "min": 10,
+        "max": 20,
+        "status": "na faixa",
+        "note": "na faixa",
+        "said": "Peito: 12 séries, faixa de 10 a 20, na faixa"
+       },
+       {
+        "group": "Costas",
+        "sets": 4,
+        "min": 4,
+        "max": 6,
+        "status": "na faixa",
+        "note": "na faixa",
+        "said": "Costas: 4 séries, faixa de 4 a 6, na faixa"
+       },
+       {
+        "group": "Ombro",
+        "sets": 0,
+        "min": 8,
+        "max": 16,
+        "status": "falta",
+        "note": "faltam 8",
+        "said": "Ombro: 0 séries, faixa de 8 a 16, faltam 8"
+       },
+       {
+        "group": "Bíceps",
+        "sets": 5,
+        "min": 6,
+        "max": 14,
+        "status": "falta",
+        "note": "faltam 1",
+        "said": "Bíceps: 5 séries, faixa de 6 a 14, faltam 1"
+       },
+       {
+        "group": "Tríceps",
+        "sets": 0,
+        "min": 6,
+        "max": 14,
+        "status": "falta",
+        "note": "faltam 6",
+        "said": "Tríceps: 0 séries, faixa de 6 a 14, faltam 6"
+       },
+       {
+        "group": "Pernas (Quadríceps)",
+        "sets": 12,
+        "min": 10,
+        "max": 20,
+        "status": "na faixa",
+        "note": "na faixa",
+        "said": "Pernas (Quadríceps): 12 séries, faixa de 10 a 20, na faixa"
+       },
+       {
+        "group": "Pernas (Posterior/Glúteo)",
+        "sets": 0,
+        "min": 10,
+        "max": 20,
+        "status": "falta",
+        "note": "faltam 10",
+        "said": "Pernas (Posterior/Glúteo): 0 séries, faixa de 10 a 20, faltam 10"
+       },
+       {
+        "group": "Panturrilha",
+        "sets": 0,
+        "min": 6,
+        "max": 12,
+        "status": "falta",
+        "note": "faltam 6",
+        "said": "Panturrilha: 0 séries, faixa de 6 a 12, faltam 6"
+       },
+       {
+        "group": "Abdômen / Core",
+        "sets": 0,
+        "min": 6,
+        "max": 15,
+        "status": "falta",
+        "note": "faltam 6",
+        "said": "Abdômen / Core: 0 séries, faixa de 6 a 15, faltam 6"
+       }
+      ]
+     },
+     "groups": {
+      "rows": [
+       {
+        "group": "Costas",
+        "sets": 29,
+        "said": "Costas: 29 séries"
+       },
+       {
+        "group": "Pernas (Quadríceps)",
+        "sets": 12,
+        "said": "Pernas (Quadríceps): 12 séries"
+       },
+       {
+        "group": "Peito",
+        "sets": 12,
+        "said": "Peito: 12 séries"
+       },
+       {
+        "group": "Bíceps",
+        "sets": 5,
+        "said": "Bíceps: 5 séries"
+       }
+      ],
+      "untrained": [
+       "Ombro",
+       "Tríceps",
+       "Pernas (Posterior/Glúteo)",
+       "Panturrilha",
+       "Abdômen / Core"
+      ]
+     },
+     "recovery": {
+      "intro": "Estimativa pelo que você treinou e há quantas horas: grupos grandes e muitas séries levam mais tempo.",
+      "rows": [
+       {
+        "group": "Peito",
+        "name": "Peito",
+        "percent": 7,
+        "status": "cansado",
+        "note": "Cansado · previsão: domingo às 7h",
+        "said": "Peito: 7%, cansado, previsão domingo às 7h"
+       },
+       {
+        "group": "Costas",
+        "name": "Costas",
+        "percent": 100,
+        "status": "recuperado",
+        "note": "",
+        "said": "Costas: 100%, recuperado"
+       },
+       {
+        "group": "Pernas (Quadríceps)",
+        "name": "Quadríceps",
+        "percent": 49,
+        "status": "cansado",
+        "note": "Cansado · previsão: sábado às 7h",
+        "said": "Pernas (Quadríceps): 49%, cansado, previsão sábado às 7h"
+       },
+       {
+        "group": "Pernas (Posterior/Glúteo)",
+        "name": "Posterior/glúteo",
+        "percent": 99,
+        "status": "recuperado",
+        "note": "",
+        "said": "Pernas (Posterior/Glúteo): 99%, recuperado, previsão hoje às 12h"
+       },
+       {
+        "group": "Ombro",
+        "name": "Ombro",
+        "percent": 70,
+        "status": "recuperando",
+        "note": "Recuperando · previsão: amanhã às 11h",
+        "said": "Ombro: 70%, recuperando, previsão amanhã às 11h"
+       },
+       {
+        "group": "Bíceps",
+        "name": "Bíceps",
+        "percent": 59,
+        "status": "recuperando",
+        "note": "Recuperando · previsão: amanhã às 11h",
+        "said": "Bíceps: 59%, recuperando, previsão amanhã às 11h"
+       },
+       {
+        "group": "Tríceps",
+        "name": "Tríceps",
+        "percent": 50,
+        "status": "recuperando",
+        "note": "Recuperando · previsão: amanhã às 11h",
+        "said": "Tríceps: 50%, recuperando, previsão amanhã às 11h"
+       },
+       {
+        "group": "Panturrilha",
+        "name": "Panturrilha",
+        "percent": 100,
+        "status": "recuperado",
+        "note": "",
+        "said": "Panturrilha: 100%, recuperado"
+       },
+       {
+        "group": "Abdômen / Core",
+        "name": "Abdômen / Core",
+        "percent": 100,
+        "status": "recuperado",
+        "note": "",
+        "said": "Abdômen / Core: 100%, recuperado"
+       }
+      ]
+     },
+     "balance": [
+      {
+       "a": "Supino reto 76 kg",
+       "b": "Remada curvada 38 kg",
+       "weaker": "b",
+       "text": "Remada curvada uns 44% abaixo do comum para o seu supino reto (76 kg): vale dar atenção às costas."
+      },
+      {
+       "a": "Agachamento 127 kg",
+       "b": "Levantamento terra 190 kg",
+       "weaker": "a",
+       "text": "Agachamento uns 20% abaixo do comum para o seu levantamento terra (190 kg): vale dar atenção ao quadríceps."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

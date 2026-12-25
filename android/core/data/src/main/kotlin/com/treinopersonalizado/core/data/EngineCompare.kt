@@ -47,7 +47,6 @@ import com.treinopersonalizado.core.training.TrainingData
 import com.treinopersonalizado.core.training.TrainingSet
 import com.treinopersonalizado.core.training.TrainingSettings
 import com.treinopersonalizado.core.training.VolumeOptions
-import com.treinopersonalizado.core.training.WeekStart
 import com.treinopersonalizado.core.training.Weekday
 import com.treinopersonalizado.core.training.WeightGoal
 import java.util.TimeZone
@@ -59,9 +58,18 @@ import org.json.JSONObject
  * Só lê o que recebe: não abre o banco, não grava e não avisa nada. O pedido vem de engine-compare.ts.
  */
 object EngineCompare {
+    /** Os dados do app no formato do pedido (`data`), para as telas em Kotlin lerem o mesmo que o comparador. */
+    fun read(json: JSONObject): Pair<QueryData, RewardData> {
+        val data = training(json)
+        return queries(json, data, body(json)) to rewards(json, data)
+    }
+
+    private fun training(json: JSONObject) =
+        TrainingData(json.objects("workouts").map(::workout), json.objects("plans").map(::plan), settings(json.getJSONObject("settings")), json.text("activePlanId"))
+
     fun answer(ask: JSONObject): JSONObject {
         val json = ask.getJSONObject("data")
-        val data = TrainingData(json.objects("workouts").map(::workout), json.objects("plans").map(::plan), settings(json.getJSONObject("settings")), json.text("activePlanId"))
+        val data = training(json)
         val zone = TimeZone.getTimeZone(ask.getString("timeZone"))
         val cardio = json.getJSONArray("cardio").let { a -> List(a.length()) { ExerciseName.key(a.getString(it)) } }.toSet()
         val body = body(json)
@@ -173,7 +181,7 @@ object EngineCompare {
             plates = o.numbers("plates"), barWeight = o.number("barWeight"),
             barWeights = o.optJSONObject("barWeights")?.let { b -> b.fieldNames().associate { bar(it) to b.getDouble(it) } }.orEmpty(),
             exerciseBars = o.optJSONObject("exerciseBars")?.let { b -> b.fieldNames().associateWith { bar(b.getString(it)) } }.orEmpty(),
-            weekStart = o.text("weekStart")?.let { s -> WeekStart.entries.first { it.wire == s } } ?: WeekStart.MONDAY,
+            weekStart = TrainingJson.weekStart(o),
             deloadWeek = o.text("deloadWeek"), deloadEvery = o.whole("deloadEvery") ?: 0, deloadSuggest = o.optBoolean("deloadSuggest", true),
             restSeconds = o.whole("restSeconds") ?: 90, warmupRest = o.whole("warmupRest"),
         )

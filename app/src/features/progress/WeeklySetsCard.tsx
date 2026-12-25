@@ -1,31 +1,30 @@
 // V3: séries da semana por grupo contra a faixa-alvo, com o ajuste das faixas e a linha do Início.
 import { useState } from 'react';
 import { updateSettings } from '../../domain/actions';
-import { mostRoom, targetFor, TARGET_GROUPS, weeklySets, withTarget, type GroupWeek } from '../../domain/weekly-sets';
-import { weekStartSetting } from '../../domain/model';
+import { setsView, type SetsRow } from '../../domain/stats-view';
+import { mostRoom, targetFor, TARGET_GROUPS, weeklySets, withTarget } from '../../domain/weekly-sets';
 import { useNow } from '../../hooks/use-now';
 import { useAppStore } from '../../store';
 import { useUiStore } from '../../store/ui-store';
 import { NumberField } from '../../ui/NumberField';
 import { Sheet } from '../../ui/Sheet';
 
-const STATUS_TONE: Record<GroupWeek['status'], string> = { falta: 'bg-primary/60', 'na faixa': 'bg-success', acima: 'bg-info' };
-const STATUS_TEXT: Record<GroupWeek['status'], string> = { falta: 'text-muted', 'na faixa': 'text-success', acima: 'text-info' };
+const STATUS_TONE: Record<SetsRow['status'], string> = { falta: 'bg-primary/60', 'na faixa': 'bg-success', acima: 'bg-info' };
+const STATUS_TEXT: Record<SetsRow['status'], string> = { falta: 'text-muted', 'na faixa': 'text-success', acima: 'text-info' };
 
 /** Uma linha: nome, "14 / 10–20" e a barra com a faixa marcada. */
-function Row({ g }: { g: GroupWeek }) {
-  const scale = Math.max(g.target.max * 1.25, g.sets, 1);
+function Row({ g }: { g: SetsRow }) {
+  const scale = Math.max(g.max * 1.25, g.sets, 1);
   const pct = (n: number) => `${Math.min(100, (n / scale) * 100)}%`;
-  const label = g.status === 'falta' ? `faltam ${g.missing}` : g.status;
   return (
-    <li aria-label={`${g.group}: ${g.sets} séries, faixa de ${g.target.min} a ${g.target.max}, ${label}`}>
+    <li aria-label={g.said}>
       <div className="flex items-baseline justify-between gap-2 text-sm">
         <span className="font-semibold">{g.group}</span>
-        <span className="tabular-nums"><span className="font-bold">{g.sets}</span><span className="text-muted"> / {g.target.min}–{g.target.max}</span>
-          <span className={`ml-2 text-xs font-semibold ${STATUS_TEXT[g.status]}`}>{label}</span></span>
+        <span className="tabular-nums"><span className="font-bold">{g.sets}</span><span className="text-muted"> / {g.min}–{g.max}</span>
+          <span className={`ml-2 text-xs font-semibold ${STATUS_TEXT[g.status]}`}>{g.note}</span></span>
       </div>
       <div aria-hidden="true" className="relative mt-1 h-2.5 rounded-full bg-surface-2">
-        <span className="absolute inset-y-0 rounded-full bg-success/20" style={{ left: pct(g.target.min), width: `calc(${pct(g.target.max)} - ${pct(g.target.min)})` }} />
+        <span className="absolute inset-y-0 rounded-full bg-success/20" style={{ left: pct(g.min), width: `calc(${pct(g.max)} - ${pct(g.min)})` }} />
         <span className={`absolute inset-y-0 left-0 rounded-full ${STATUS_TONE[g.status]}`} style={{ width: pct(g.sets) }} />
       </div>
     </li>
@@ -37,17 +36,17 @@ export function WeeklySetsCard() {
   const now = new Date(useNow(60_000));
   const [editing, setEditing] = useState(false);
   if (!data) return null;
-  const weeks = weeklySets(data, now);
+  const { intro, rows } = setsView(data, now);
   return (
     <section aria-label="Séries da semana" className="rounded-2xl border border-line bg-surface p-4">
       <div className="flex items-start justify-between gap-2">
         <div>
           <h2 className="font-bold">Séries da semana</h2>
-          <p className="text-sm text-muted">Séries diretas de cada grupo desde {{ seg: 'segunda', dom: 'domingo', sab: 'sábado' }[weekStartSetting(data.settings)]}. Drop-set e rest-pause contam; grupos que só ajudam, não. A faixa é uma referência que você pode ajustar.</p>
+          <p className="text-sm text-muted">{intro}</p>
         </div>
         <button type="button" onClick={() => setEditing(true)} className="h-11 shrink-0 rounded-xl bg-surface-2 px-3 text-sm font-semibold">Faixas</button>
       </div>
-      <ul className="mt-3 space-y-2.5">{weeks.map(g => <Row key={g.group} g={g} />)}</ul>
+      <ul className="mt-3 space-y-2.5">{rows.map(g => <Row key={g.group} g={g} />)}</ul>
       <TargetsSheet open={editing} onClose={() => setEditing(false)} />
     </section>
   );

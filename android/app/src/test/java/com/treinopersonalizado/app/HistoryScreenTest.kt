@@ -84,7 +84,7 @@ class HistoryScreenTest {
             scrollTo(record).performClick()
             scrollTo(set)
             scenario.recreate()
-            waitFor(hasText("Só para ver", substring = true))
+            waitFor(hasScrollToNodeAction())
             scrollTo(set)
             scrollTo(hasText("Quarta") and hasClickAction()).performClick()
             scrollTo(hasText("Barra Fixa"))
@@ -104,14 +104,14 @@ class HistoryScreenTest {
     fun falhaDeixaTentarDeNovo() {
         val answers = mutableListOf<(Result<History?>) -> Unit>()
         val model = HistoryModel { answers += it }
-        assertEquals(HistoryState.Loading, model.state.value)
+        assertEquals(ReadState.Loading, model.state.value)
         answers[0](Result.failure(IllegalStateException()))
-        assertEquals(HistoryState.Failed, model.state.value)
+        assertEquals(ReadState.Failed, model.state.value)
         model.read()
-        assertEquals(HistoryState.Loading, model.state.value)
+        assertEquals(ReadState.Loading, model.state.value)
         val empty = History(emptyList())
         answers[1](Result.success(empty))
-        assertEquals(HistoryState.Ready(empty), model.state.value)
+        assertEquals(ReadState.Ready(empty), model.state.value)
     }
 
     private fun JSONArray.items(): List<JSONObject> = List(length(), ::getJSONObject)

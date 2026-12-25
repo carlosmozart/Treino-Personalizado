@@ -5,7 +5,7 @@ import java.util.TimeZone
 
 /** Uma atividade fora da musculação (futebol, corrida, sauna...). */
 data class LoggedActivity(val id: String, val date: String, val kind: String, val minutes: Int, val note: String? = null) {
-    private val label get() = if (kind == OTHER && !note.isNullOrEmpty()) note else LABELS[kind] ?: "Atividade"
+    val label get() = if (kind == OTHER && !note.isNullOrEmpty()) note else LABELS[kind] ?: "Atividade"
     val title get() = "$label · ${duration(minutes)}"
     val whenText get() = "${History.shortDate(date)}${if (!note.isNullOrEmpty() && kind != OTHER) " · $note" else ""}"
 
@@ -29,8 +29,20 @@ data class HistoryMonth(val month: String, val heading: String, val workouts: Li
 data class SetLine(val text: String, val warmup: Boolean, val trend: Trend?, val record: String)
 data class EntryLine(val name: String, val text: String, val sets: List<SetLine>, val notes: List<String>)
 
+/** Um dia do calendário. `label` é o que o leitor de tela fala. */
+data class CalendarDay(
+    val date: String, val day: Int, val future: Boolean, val today: Boolean, val workouts: List<Workout>, val activities: List<LoggedActivity>,
+    val title: String, val metric: String, val activity: String, val label: String,
+)
+
+/** `back` e `forward`: se há mês para onde ir. Os dias de fora do mês vêm nulos. */
+data class CalendarMonth(val month: String, val title: String, val summary: String, val back: Boolean, val forward: Boolean, val letters: List<String>, val weeks: List<List<CalendarDay?>>)
+
 /** KT17: o que o Histórico mostra, já em texto, igual ao da página (history-view.ts). */
-class History(private val workouts: List<Workout>, activities: List<LoggedActivity> = emptyList(), private val volume: VolumeOptions? = null, private val compare: Boolean = true) {
+class History(
+    private val workouts: List<Workout>, private val activities: List<LoggedActivity> = emptyList(), private val volume: VolumeOptions? = null, private val compare: Boolean = true,
+    private val weekStart: WeekStart = WeekStart.MONDAY,
+) {
     /** Do mês mais recente para o mais antigo. Um mês pode ter só atividades. */
     val months: List<HistoryMonth> = run {
         val done = Reports.byMonth(workouts)
@@ -38,8 +50,7 @@ class History(private val workouts: List<Workout>, activities: List<LoggedActivi
         (done.keys + others.keys).sortedDescending().map { month ->
             val ws = done[month].orEmpty()
             val acts = others[month].orEmpty()
-            val name = Reports.months[month.substring(5, 7).toInt() - 1].replaceFirstChar { it.uppercase() }
-            HistoryMonth(month, "$name de ${month.take(4)} · ${count(ws.size, "treino", "treinos")}${if (acts.isEmpty()) "" else " · ${count(acts.size, "atividade", "atividades")}"}", ws, acts)
+            HistoryMonth(month, "${monthTitle(month)} · ${count(ws.size, "treino", "treinos")}${if (acts.isEmpty()) "" else " · ${count(acts.size, "atividade", "atividades")}"}", ws, acts)
         }
     }
 
@@ -79,6 +90,48 @@ class History(private val workouts: List<Workout>, activities: List<LoggedActivi
 
     private fun notes(e: Entry) = if (e.mode == Mode.CARDIO) emptyList() else e.sets.mapIndexedNotNull { i, s -> s.note?.takeIf { it.isNotEmpty() }?.let { "Série ${i + 1}: $it" } }
 
+    private val workoutsByDay = workouts.groupBy { it.date }
+    private val activitiesByDay = activities.groupBy { it.date }
+    private val firstDay = (workoutsByDay.keys + activitiesByDay.keys).minOrNull()
+    private fun lifted(ws: List<Workout>) = ws.sumOf { Metrics.volume(it, volume) }
+
+    /** O mês em dias, cada um com o treino e o volume, ou a duração quando não há carga. */
+    fun calendar(month: String, today: String): CalendarMonth {
+        val first = "$month-01"
+        val next = "${shiftMonth(month, 1)}-01"
+        val start = Dates.weekStart(first, weekStart)
+        val weeks = generateSequence(start) { Dates.addDays(it, 7) }.takeWhile { it < next }.map { week ->
+            List(7) { i -> Dates.addDays(week, i).let { if (it >= first && it < next) day(it, today) else null } }
+        }.toList()
+        val done = weeks.flatten().flatMap { it?.workouts.orEmpty() }
+        val kg = lifted(done)
+        return CalendarMonth(
+            month, monthTitle(month), "${count(done.size, "treino", "treinos")}${if (kg == 0.0) "" else " · ${tons(kg)}"}",
+            back = month > minOf(firstDay ?: today, today).take(7), forward = month < today.take(7), letters = List(7) { letters[Dates.weekday(Dates.addDays(start, it))] }, weeks = weeks,
+        )
+    }
+
+    private fun day(date: String, today: String): CalendarDay {
+        val ws = workoutsByDay[date].orEmpty()
+        val acts = activitiesByDay[date].orEmpty()
+        val kg = lifted(ws)
+        val minutes = ws.sumOf { it.durationMin ?: 0.0 }
+        val title = if (ws.size > 1) "${ws.size} treinos" else ws.firstOrNull()?.let(::title).orEmpty()
+        val metric = if (kg != 0.0) tons(kg) else if (minutes != 0.0) "${grouped(minutes)} min" else ""
+        val said = (listOf("${dayOf(date)} de ${Reports.months[date.substring(5, 7).toInt() - 1]}", title, metric) + acts.map { it.label }).filter { it.isNotEmpty() }.joinToString(", ")
+        return CalendarDay(
+            date, dayOf(date), date > today, date == today, ws, acts, title, metric, if (ws.isEmpty()) acts.firstOrNull()?.label.orEmpty() else "",
+            if (ws.isEmpty() && acts.isEmpty()) "$said, sem treino" else said,
+        )
+    }
+
+    /** Um mês por linha, só os dias com algo, para o relatório do aparelho comparar com a página. */
+    fun calendarLines(today: String): List<String> = months.filter { it.workouts.isNotEmpty() }.map { m ->
+        val c = calendar(m.month, today)
+        val days = c.weeks.flatMapIndexed { i, week -> week.mapIndexedNotNull { j, d -> if (d == null || d.workouts.isEmpty()) null else "$i.$j ${d.label}" } }
+        (listOf(c.title, c.summary, c.letters.joinToString(""), "${if (c.back) "<" else ""}${if (c.forward) ">" else ""}") + days).joinToString(" | ")
+    }
+
     /** Um treino por linha, sem as anotações, para o relatório do aparelho comparar com a página. */
     fun lines(): List<String> = months.flatMap { m ->
         m.workouts.map { w ->
@@ -90,14 +143,28 @@ class History(private val workouts: List<Workout>, activities: List<LoggedActivi
 
     companion object {
         private val UTC = TimeZone.getTimeZone("UTC")
-        private val short = listOf("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez")
+        private val monthNames = listOf("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez")
         private val weekdays = listOf("seg", "ter", "qua", "qui", "sex", "sáb", "dom")
 
+        /** Na ordem de [Dates.weekday]: a semana começa na segunda. */
+        private val letters = listOf("S", "T", "Q", "Q", "S", "S", "D")
+
+        fun monthTitle(month: String) = "${Reports.months[month.substring(5, 7).toInt() - 1].replaceFirstChar { it.uppercase() }} de ${month.take(4)}"
+
+        /** "2026-12" mais ou menos alguns meses. */
+        fun shiftMonth(month: String, delta: Int): String {
+            val total = month.take(4).toInt() * 12 + month.substring(5, 7).toInt() - 1 + delta
+            return "${Math.floorDiv(total, 12)}-${(Math.floorMod(total, 12) + 1).toString().padStart(2, '0')}"
+        }
+
+        /** "4,2 t" a partir de uma tonelada, senão "850 kg". */
+        internal fun tons(kg: Double) = if (kg >= 1000) "${grouped(Math.round(kg / 100) / 10.0)} t" else "${grouped(Math.round(kg).toDouble())} kg"
+
         /** "2 out". */
-        fun shortDate(key: String) = "${dayOf(key)} ${short[key.substring(5, 7).toInt() - 1]}"
+        fun shortDate(key: String) = "${dayOf(key)} ${monthNames[key.substring(5, 7).toInt() - 1]}"
         fun dayOf(key: String) = key.substring(8, 10).toInt()
         fun weekday(key: String) = weekdays[Dates.weekday(key)]
-        private fun count(n: Int, one: String, many: String) = "$n ${if (n == 1) one else many}"
+        internal fun count(n: Int, one: String, many: String) = "$n ${if (n == 1) one else many}"
 
         /** Com ponto nos milhares, até duas casas: "1.000,25". */
         internal fun grouped(n: Double): String {

@@ -3,13 +3,14 @@
 import { groupOf } from '../data/exercise-library';
 import { goalProgress, weightTrend } from './body-goal';
 import { toDateKey } from './dates';
-import { historyLines } from './history-view';
+import { calendarLines, historyLines } from './history-view';
 import { exerciseOutlook } from './exercise-outlook';
 import { liftBalance, bestLifts } from './lift-balance';
 import type { AppData, WorkoutSet } from './model';
 import { recapsFor } from './recap';
 import { muscleRecovery } from './recovery';
 import { heatmap, historyByMonth, muscleBalance, statsSummary, untrainedGroups, weeklyVolume } from './stats';
+import { statsLines } from './stats-view';
 import { recordIndex } from './strength';
 import { repRecords, strengthLevel, type Lift } from './strength-levels';
 import { normalizeExerciseName } from './text';
@@ -62,6 +63,8 @@ export function queryAnswers(data: AppData, now: Date): QueryAnswers {
       };
     }),
     historico: historyLines(data),
+    calendario: calendarLines(data, today),
+    estatisticas: statsLines(data, now),
     recordes: workouts.map(w => w.entries.map(e => records(w, e).join('+')).join('|')),
     repeticoes: keys.map(key => ({ key, marks: repRecords(workouts, key) })),
     exercicio: keys.map(key => {

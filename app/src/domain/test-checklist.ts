@@ -29,6 +29,7 @@ export const CHECKLIST: readonly ChecklistItem[] = [
   { label: 'Abrir a tela Sobre nova e voltar (Perfil, Sobre)', needs: ['screen.sobre'] },
   { label: 'Trocar o tema na tela Sobre nova', needs: ['screen.theme'] },
   { label: 'Abrir o Histórico novo e voltar (Progresso, Histórico)', needs: ['screen.historico'] },
+  { label: 'Abrir as Estatísticas novas e voltar (Progresso, Estatísticas)', needs: ['screen.estatisticas'] },
   { label: 'Instalar uma versão por cima da anterior', needs: ['update'] }
 ];
 

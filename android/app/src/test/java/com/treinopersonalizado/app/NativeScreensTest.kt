@@ -4,6 +4,7 @@ import android.app.Application
 import com.treinopersonalizado.core.bridge.NativeRoute
 import com.treinopersonalizado.core.bridge.NativeRoute.ABOUT
 import com.treinopersonalizado.core.bridge.NativeRoute.HISTORY
+import com.treinopersonalizado.core.bridge.NativeRoute.STATS
 import com.treinopersonalizado.core.bridge.ReturnAction
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -36,8 +37,8 @@ class NativeScreensTest {
     fun telaQueFechaOAppNaoEOferecidaDeNovoAteInstalarOutra() {
         NativeScreens.opening(app, ABOUT)
         restart()
-        assertEquals("só a que falhou", listOf(HISTORY), NativeScreens.routes(app, true))
-        assertEquals("continua assim", listOf(HISTORY), NativeScreens.routes(app, true))
+        assertEquals("só a que falhou", listOf(HISTORY, STATS), NativeScreens.routes(app, true))
+        assertEquals("continua assim", listOf(HISTORY, STATS), NativeScreens.routes(app, true))
         shadowOf(app.packageManager).getInternalMutablePackageInfo(app.packageName).lastUpdateTime = 99
         assertEquals(NativeRoute.entries, NativeScreens.routes(app, true))
     }

@@ -24,7 +24,7 @@ object HistoryReader {
             all(WORKOUTS).map(TrainingJson::workout),
             all("activities").map { LoggedActivity(it.getString("id"), it.getString("date"), it.getString("kind"), it.getInt("minutes"), it.text("note")) },
             TrainingJson.volume(settings, all("profile.weighIns").map(TrainingJson::weighIn), all("profile").singleOrNull()?.number("weightKg")),
-            settings.optBoolean("compareSets", true),
+            settings.optBoolean("compareSets", true), TrainingJson.weekStart(settings),
         )
     }
 

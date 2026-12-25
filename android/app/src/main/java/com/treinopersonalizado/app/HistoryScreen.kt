@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.treinopersonalizado.core.training.Dates
 import com.treinopersonalizado.core.training.EntryLine
 import com.treinopersonalizado.core.training.History
 import com.treinopersonalizado.core.training.HistoryMonth
@@ -46,31 +47,41 @@ import com.treinopersonalizado.core.training.LoggedActivity
 import com.treinopersonalizado.core.training.SetLine
 import com.treinopersonalizado.core.training.Trend
 import com.treinopersonalizado.core.training.Workout
+import java.util.TimeZone
 
-/** KT17: o Histórico do Progresso, em lista, só para ver. */
+/** KT17: o Histórico do Progresso, em lista ou em calendário, só para ver. */
 @Composable
-internal fun HistoryScreen(state: HistoryState, onBack: () -> Unit, onRetry: () -> Unit) = ScreenFrame("Histórico", onBack) {
-    when (state) {
-        HistoryState.Loading -> Message("Lendo os treinos…")
-        HistoryState.NotMoved -> Message("Esta tela lê o banco novo. Passe para ele em Perfil › Sobre. Até lá, veja os treinos em Progresso › Histórico.")
-        HistoryState.Failed -> Message("Não foi possível ler os treinos. Eles continuam guardados; veja em Progresso › Histórico.") { Action("Tentar de novo", onRetry) }
-        is HistoryState.Ready -> if (state.history.months.isEmpty()) Message("Nenhum treino registrado ainda. Os treinos concluídos aparecem aqui.") else Months(state.history)
+internal fun HistoryScreen(state: ReadState<History>, onBack: () -> Unit, onRetry: () -> Unit, today: String = Dates.keyAt(System.currentTimeMillis(), TimeZone.getDefault())) =
+    ReadFrame("Histórico", "Progresso › Histórico", state, onBack, onRetry) { history ->
+        if (history.months.isEmpty()) Message("Nenhum treino registrado ainda. Os treinos concluídos aparecem aqui.") else Ready(history, today)
     }
-}
 
 @Composable
-private fun Message(text: String, action: @Composable () -> Unit = {}) =
-    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { Notice(text); action() }
-
-@Composable
-private fun Months(history: History) {
+private fun Ready(history: History, today: String) {
     // um aberto por vez, como na página
     var open by rememberSaveable { mutableStateOf<String?>(null) }
+    var calendar by rememberSaveable { mutableStateOf(false) }
+    var month by rememberSaveable { mutableStateOf(today.take(7)) }
+    var day by rememberSaveable { mutableStateOf<String?>(null) }
+    val row: @Composable (Workout) -> Unit = { w -> WorkoutRow(history, w, open == w.id) { open = if (open == w.id) null else w.id } }
     LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item("aviso") { Body("Só para ver. Para corrigir, repetir ou apagar um treino, volte e use o Histórico de sempre.") }
-        for (m in history.months) {
+        item("vista") { ViewChoice(calendar) { calendar = it } }
+        if (calendar) {
+            val shown = history.calendar(month, today)
+            val chosen = shown.weeks.flatten().firstOrNull { it != null && it.date == day }
+            item("calendario") { MonthCalendar(shown, day, onMonth = { day = null; month = History.shiftMonth(month, it) }, onDay = { day = if (day == it) null else it }) }
+            when {
+                chosen == null -> item("dica") { Body("Toque num dia para ver o treino.") }
+                chosen.workouts.isEmpty() && chosen.activities.isEmpty() -> item("dica") { Notice("Nenhum treino em ${History.shortDate(chosen.date)}.") }
+                else -> {
+                    items(chosen.workouts, { "treino ${it.id}" }) { row(it) }
+                    items(chosen.activities, { "atividade ${it.id}" }) { ActivityRow(it) }
+                }
+            }
+        } else for (m in history.months) {
             item("mes ${m.month}") { MonthTitle(m) }
-            items(m.workouts, { "treino ${it.id}" }) { w -> WorkoutRow(history, w, open == w.id) { open = if (open == w.id) null else w.id } }
+            items(m.workouts, { "treino ${it.id}" }) { row(it) }
             items(m.activities, { "atividade ${it.id}" }) { ActivityRow(it) }
         }
     }

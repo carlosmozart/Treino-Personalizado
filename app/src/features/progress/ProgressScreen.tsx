@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { setHeartOff } from '../../domain/watch';
 import { entryText, historyMonths, monthTitle, setLines, setNotes, watchHeartText, workoutMeta, workoutTitle } from '../../domain/history-view';
-import { NativeHistoryButton } from './NativeHistory';
+import { NativeHistoryButton, NativeStatsButton } from './NativeProgress';
 import { visibleCards, type ProgressCardId } from '../../domain/progress-layout';
 import { ProgressLayoutSheet, useProgressLayout } from './ProgressLayoutSheet';
 import { WeeklySetsCard } from './WeeklySetsCard';
@@ -13,9 +13,7 @@ import { deleteWorkout, restoreWorkout } from '../../domain/actions';
 import { SwipeRow } from '../../ui/SwipeRow';
 import { fromDateKey } from '../../domain/dates';
 import type { Workout, WorkoutEntry } from '../../domain/model';
-import { heatmap, muscleBalance, statsSummary, untrainedGroups, weeklyVolume, type HeatLevel } from '../../domain/stats';
 import { LibrarySheet } from '../plan/LibrarySheet';
-import { volumeBasis, volumeOptions, workoutVolume } from '../../domain/workouts';
 import { useVolumeOptions } from '../../hooks/use-volume-options';
 import { useAppStore } from '../../store';
 import { useUiStore, type ProgressView } from '../../store/ui-store';
@@ -27,14 +25,15 @@ import { EntryEditor } from './EntryEditor';
 import { ExerciseProgressCard } from './ExerciseProgressCard';
 import { PastWorkoutButton } from './PastWorkoutSheet';
 import { HistoryCalendar } from './HistoryCalendar';
-import { toDateKey, type DateKey } from '../../domain/dates';
+import { addDays, toDateKey, type DateKey } from '../../domain/dates';
+import { groupsView, heatView, statsBlocks, volumeView } from '../../domain/stats-view';
 import { ActivityButton, ActivityItem } from './ActivitySheet';
 import { CopyTextButton } from './CopyTextButton';
 import { ShareImageButton } from './ShareImageButton';
 import { RecoveryCard } from './RecoveryCard';
 import { LiftBalanceCard } from './LiftBalanceCard';
 import { WorkoutMoreActions } from './WorkoutMoreActions';
-import { formatNumber, plural, shortDate } from '../../ui/format';
+import { plural, shortDate } from '../../ui/format';
 import { ProtocolView } from '../protocol/ProtocolView';
 import { ScreenTitle } from '../help/HelpButton';
 import { WatchTrendsCard } from '../watch/WatchTrendsCard';
@@ -85,11 +84,6 @@ function Stats() {
   const [layout, setLayout] = useProgressLayout();
   const [organizing, setOrganizing] = useState(false);
   if (!data) return null;
-  const s = statsSummary(data, now);
-  const w = s.weight30d;
-  // T19: tudo o que já foi levantado (carga × repetições das séries de trabalho)
-  const opts = volumeOptions(data);
-  const lifted = data.workouts.reduce((n, x) => n + workoutVolume(x, opts), 0);
   const cards: Record<ProgressCardId, ReactNode> = {
     calor: (
       <section className="rounded-2xl border border-line bg-surface p-4">
@@ -109,12 +103,9 @@ function Stats() {
   const hidden = layout.hidden.length;
   return (
     <div className="mt-4 space-y-4">
+      <NativeStatsButton cards={visibleCards(layout)} />
       <div className="grid grid-cols-2 gap-3">
-        <Block label="Treinos" value={String(s.totalWorkouts)} />
-        <Block label="Este mês" value={String(s.thisMonth)} hint="dias treinados" />
-        <Block label="Sequência" value={String(s.streak)} hint={`recorde ${s.longestStreak}`} />
-        <Block label="Peso em 30 dias" value={w === null ? '—' : `${w > 0 ? '+' : ''}${formatNumber(w)} kg`} />
-        <Block label="Total levantado" wide value={liftedText(lifted)} hint={lifted ? `em ${plural(s.totalWorkouts, 'treino', 'treinos')}, desde o primeiro` : 'some a carga × repetições de todas as séries'} />
+        {statsBlocks(data, now).map((b, i) => <Block key={b.label} {...b} wide={i === 4} />)}
       </div>
       {/* X6: a pessoa escolhe os cartões e a ordem */}
       {visibleCards(layout).map(id => <Fragment key={id}>{cards[id]}</Fragment>)}
@@ -134,17 +125,16 @@ function GroupsCard() {
   const now = new Date(useNow(60_000));
   const [libraryGroup, setLibraryGroup] = useState<string | null>(null);
   if (!data) return null;
-  const balance = muscleBalance(data, now);
-  const untrained = untrainedGroups(data, now);
-  const max = balance[0]?.sets ?? 1;
+  const { rows, untrained } = groupsView(data, now);
+  const max = rows[0]?.sets ?? 1;
   return (
     <section className="rounded-2xl border border-line bg-surface p-4">
       <h2 className="font-bold">Séries por grupo (30 dias)</h2>
-      {balance.length === 0 ? <p className="mt-2 text-sm text-muted">Sem séries registradas no período.</p> : (
+      {rows.length === 0 ? <p className="mt-2 text-sm text-muted">Sem séries registradas no período.</p> : (
         <ul className="mt-3 space-y-1">
-          {balance.map(g => (
+          {rows.map(g => (
             <li key={g.group}>
-              <button type="button" onClick={() => setLibraryGroup(g.group)} aria-label={`${g.group}: ${plural(g.sets, 'série', 'séries')}. Ver exercícios`}
+              <button type="button" onClick={() => setLibraryGroup(g.group)} aria-label={`${g.said}. Ver exercícios`}
                 className="grid min-h-11 w-full grid-cols-[8rem_1fr_2.5rem] items-center gap-2 text-left text-sm">
                 <span className="font-semibold">{g.group}</span>
                 <span className="h-3 rounded-full bg-surface-2"><span className="block h-3 rounded-full bg-primary" style={{ width: `${(g.sets / max) * 100}%` }} /></span>
@@ -170,9 +160,6 @@ function GroupsCard() {
   );
 }
 
-/** "12,3 t" a partir de uma tonelada, senão em kg. */
-const liftedText = (kg: number) => (kg >= 1000 ? `${formatNumber(Math.round(kg / 100) / 10)} t` : `${formatNumber(Math.round(kg))} kg`);
-
 function Block({ label, value, hint, wide = false }: { label: string; value: string; hint?: string; wide?: boolean }) {
   return (
     <div className={`rounded-2xl border border-line bg-surface p-4 ${wide ? 'col-span-2' : ''}`}>
@@ -183,24 +170,23 @@ function Block({ label, value, hint, wide = false }: { label: string; value: str
   );
 }
 
-const HEAT: Record<HeatLevel, string> = { 0: 'bg-surface-2', 1: 'bg-primary/35', 2: 'bg-primary/70', 3: 'bg-primary' };
+const HEAT: Record<string, string> = { '-': 'opacity-0', 0: 'bg-surface-2', 1: 'bg-primary/35', 2: 'bg-primary/70', 3: 'bg-primary' };
 
 function Heatmap() {
   const data = useAppStore(s => s.data);
   const now = new Date(useNow(60_000));
   if (!data) return null;
-  const grid = heatmap(data, now);
-  const trained = grid.flat().filter(c => c.level > 0).length;
+  const { from, weeks, text, said } = heatView(data, now);
   return (
     <>
-      <div className="mt-3 flex gap-[3px]" role="img" aria-label={`Mapa de treinos: ${plural(trained, 'dia treinado', 'dias treinados')} nos últimos 6 meses`}>
-        {grid.map((week, c) => (
+      <div className="mt-3 flex gap-[3px]" role="img" aria-label={said}>
+        {weeks.map((week, c) => (
           <div key={c} className="flex flex-1 flex-col gap-[3px]">
-            {week.map(cell => <span key={cell.date} title={cell.date} className={`aspect-square rounded-[3px] ${cell.future ? 'opacity-0' : HEAT[cell.level]}`} />)}
+            {[...week].map((level, d) => <span key={d} title={addDays(from, c * 7 + d)} className={`aspect-square rounded-[3px] ${HEAT[level]}`} />)}
           </div>
         ))}
       </div>
-      <p className="mt-2 text-xs text-faint">{plural(trained, 'dia treinado', 'dias treinados')}</p>
+      <p className="mt-2 text-xs text-faint">{text}</p>
     </>
   );
 }
@@ -417,30 +403,25 @@ function WeeklyVolume() {
   const data = useAppStore(s => s.data);
   const now = new Date(useNow(60_000));
   if (!data) return null;
-  const weeks = weeklyVolume(data, now, 8);
-  const current = weeks.at(-1)!;
-  const previous = weeks.at(-2)!;
-  const max = Math.max(1, ...weeks.map(w => w.volume));
-  const change = previous.volume ? Math.round(((current.volume - previous.volume) / previous.volume) * 100) : null;
-  const kg = (n: number) => `${n.toLocaleString('pt-BR')} kg`;
+  const v = volumeView(data, now);
+  const max = Math.max(1, ...v.weeks.map(w => w.kg));
   return (
     <section className="rounded-2xl border border-line bg-surface p-4">
       <h2 className="font-bold">Volume semanal</h2>
       <p className="mt-1 text-sm text-muted">
-        Esta semana: <strong className="text-ink">{kg(current.volume)}</strong> · semana passada: {kg(previous.volume)}
-        {change !== null && <span className={change >= 0 ? 'text-success' : 'text-warning'}> ({change > 0 ? '+' : ''}{change}%)</span>}
+        Esta semana: <strong className="text-ink">{v.now}</strong> · semana passada: {v.before}
+        {v.change && <span className={v.up ? 'text-success' : 'text-warning'}> ({v.change})</span>}
       </p>
       <div className="mt-3 flex h-24 items-end gap-1.5" role="img"
-        aria-label={`Volume das últimas 8 semanas: ${weeks.map(w => kg(w.volume)).join(', ')}`}>
-        {/* uma data sim, outra não, até a semana atual: com 12 px, as oito não cabem lado a lado */}
-        {weeks.map((w, i) => (
-          <div key={w.start} className="flex w-0 flex-1 flex-col items-center gap-1">
-            <span className={`w-full rounded-t ${w === current ? 'bg-primary' : 'bg-primary/40'}`} style={{ height: `${Math.max(2, (w.volume / max) * 80)}px` }} />
-            <span className="h-4 whitespace-nowrap text-xs text-faint">{i % 2 ? `${w.start.slice(8, 10)}/${w.start.slice(5, 7)}` : ''}</span>
+        aria-label={v.said}>
+        {v.weeks.map((w, i) => (
+          <div key={i} className="flex w-0 flex-1 flex-col items-center gap-1">
+            <span className={`w-full rounded-t ${i === v.weeks.length - 1 ? 'bg-primary' : 'bg-primary/40'}`} style={{ height: `${Math.max(2, (w.kg / max) * 80)}px` }} />
+            <span className="h-4 whitespace-nowrap text-xs text-faint">{w.label}</span>
           </div>
         ))}
       </div>
-      <p className="mt-1 text-xs text-faint">Semanas de {{ seg: 'segunda a domingo', dom: 'domingo a sábado', sab: 'sábado a sexta' }[data.settings.weekStart ?? 'seg']}; semana sem treino aparece como zero. {volumeBasis(data)}</p>
+      <p className="mt-1 text-xs text-faint">{v.foot}</p>
     </section>
   );
 }

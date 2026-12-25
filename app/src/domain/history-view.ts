@@ -1,8 +1,10 @@
 // KT17: o que o Histórico mostra, já em texto. A página e a tela em Kotlin (History.kt) dizem o mesmo.
 import { activitiesByMonth, activityLabel, durationText } from './activities';
 import { isAssisted } from './assisted';
+import { monthGrid } from './calendar';
+import { fromDateKey, type DateKey, type WeekStart } from './dates';
 import { formatNumber, plural, shortDate } from './format';
-import type { Activity, AppData, Workout, WorkoutEntry } from './model';
+import { weekStartSetting, type Activity, type AppData, type Workout, type WorkoutEntry } from './model';
 import { previousWorkSets, setTrends, type SetTrend } from './set-compare';
 import { bestsBefore, recordLabel, trophiesFor } from './set-records';
 import { historyByMonth } from './stats';
@@ -63,6 +65,47 @@ export const watchHeartText = (h: WorkoutHeart) => `Relógio: ${heartText(h)} (m
 
 export const activityTitle = (a: Activity) => `${activityLabel(a)} · ${durationText(a.minutes)}`;
 export const activityWhen = (a: Activity) => `${shortDate(a.date)}${a.note && a.kind !== 'outra' ? ` · ${a.note}` : ''}`;
+
+const DAY_LETTER = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+/** "4,2 t" a partir de uma tonelada, senão "850 kg". */
+export const liftedText = (kg: number) => (kg >= 1000 ? `${formatNumber(Math.round(kg / 100) / 10)} t` : `${formatNumber(Math.round(kg))} kg`);
+
+/** Um dia do calendário: `label` é o que o leitor de tela fala. */
+export interface CalendarDay { date: DateKey; day: number; future: boolean; today: boolean; workouts: Workout[]; activities: Activity[]; title: string; metric: string; activity: string; label: string }
+/** `back` e `forward`: se há mês para onde ir. Os dias de fora do mês vêm nulos. */
+export interface CalendarMonth { title: string; summary: string; back: boolean; forward: boolean; letters: string[]; weeks: (CalendarDay | null)[][] }
+
+/** Y22: o mês em dias, cada um com o treino e o volume, ou a duração quando não há carga. */
+export function calendarMonth(data: { workouts: readonly Workout[]; activities: readonly Activity[] }, month: string, weekStart: WeekStart, today: DateKey, opts?: VolumeOptions): CalendarMonth {
+  const grid = monthGrid(month, data, weekStart, today), thisMonth = today.slice(0, 7);
+  const first = [...data.workouts, ...data.activities].reduce((min, x) => (x.date < min ? x.date : min), today).slice(0, 7);
+  const lifted = (ws: readonly Workout[]) => ws.reduce((t, w) => t + workoutVolume(w, opts), 0);
+  const done = grid.flat().flatMap(c => c.workouts), volume = lifted(done);
+  return {
+    title: monthTitle(month), summary: `${plural(done.length, 'treino', 'treinos')}${volume ? ` · ${liftedText(volume)}` : ''}`,
+    back: month > first, forward: month < thisMonth, letters: grid[0]!.map(c => DAY_LETTER[fromDateKey(c.date).getDay()]!),
+    weeks: grid.map(week => week.map(c => {
+      if (!c.inMonth) return null;
+      const { date, future, workouts: ws, activities } = c, day = Number(date.slice(8, 10)), kg = lifted(ws), min = ws.reduce((t, w) => t + (w.durationMin ?? 0), 0);
+      const title = ws.length > 1 ? `${ws.length} treinos` : ws[0] ? workoutTitle(ws[0]) : '';
+      const metric = kg ? liftedText(kg) : min ? `${formatNumber(min)} min` : '';
+      const said = [`${day} de ${MONTH_NAMES[Number(month.slice(5, 7)) - 1]!.toLowerCase()}`, title, metric, ...activities.map(activityLabel)].filter(Boolean).join(', ');
+      return {
+        date, day, future, today: date === today, workouts: ws, activities, title, metric, activity: !ws.length && activities[0] ? activityLabel(activities[0]) : '',
+        label: ws.length || activities.length ? said : `${said}, sem treino`
+      };
+    }))
+  };
+}
+
+/** Um mês por linha, só os dias com algo, para o relatório do aparelho comparar com o Kotlin. */
+export function calendarLines(data: AppData, today: DateKey): string[] {
+  const start = weekStartSetting(data.settings), opts = volumeOptions(data);
+  return historyMonths({ workouts: data.workouts }).map(({ month }) => {
+    const c = calendarMonth({ workouts: data.workouts, activities: [] }, month, start, today, opts);
+    return [c.title, c.summary, c.letters.join(''), `${c.back ? '<' : ''}${c.forward ? '>' : ''}`, ...c.weeks.flatMap((week, i) => week.flatMap((d, j) => (d?.workouts.length ? [`${i}.${j} ${d.label}`] : [])))].join(' | ');
+  });
+}
 
 /** Tudo o que a tela mostra, para comparar com o Kotlin. */
 export function historyView(data: AppData) {

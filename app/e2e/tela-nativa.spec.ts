@@ -102,6 +102,19 @@ test('o Histórico novo abre com a aparência da página; se falhar, o da págin
   await expect(other.getByText('Corrida · 30 min')).toBeVisible();
 });
 
+test('as Estatísticas novas recebem os cartões escolhidos e o grupo dos exercícios', async ({ page }) => {
+  const { opened } = await android(page, ['estatisticas']);
+  await page.addInitScript(() => localStorage.setItem('tp-progresso-cartoes', JSON.stringify({ order: ['grupos', 'calor'], hidden: ['volume'] })));
+  await page.goto('/');
+  await tab(page, 'Progresso').click();
+  await page.getByRole('button', { name: 'Abrir as Estatísticas novas (em teste)' }).click();
+  await expect.poll(() => opened.map(o => o.route)).toEqual(['estatisticas']);
+  const input = JSON.parse(opened[0]!.input) as { cards: string[]; groups: object };
+  expect(Object.keys(input).sort()).toEqual(['cards', 'groups', 'look']);
+  expect(input.cards.filter(c => c === 'calor' || c === 'grupos')).toEqual(['grupos', 'calor']);
+  expect(input.cards).not.toContain('volume');
+});
+
 test('se a tela nova não abrir, os botões da página continuam; no app oficial ela nem aparece', async ({ page, context }) => {
   await android(page, ['sobre'], true);
   await page.goto('/');

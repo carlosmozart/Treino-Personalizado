@@ -1080,7 +1080,8 @@
     "plates": [],
     "watch": {},
     "volumeWarmup": true,
-    "volumeBodyweight": true
+    "volumeBodyweight": true,
+    "weekStart": "dom"
    }
   },
   {
@@ -1365,6 +1366,2035 @@
     }
    ],
    "activities": []
+  }
+ ],
+ "today": "2026-12-10",
+ "calendar": [
+  {
+   "month": "2026-08",
+   "title": "Agosto de 2026",
+   "summary": "0 treinos",
+   "back": false,
+   "forward": true,
+   "letters": [
+    "D",
+    "S",
+    "T",
+    "Q",
+    "Q",
+    "S",
+    "S"
+   ],
+   "weeks": [
+    [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     {
+      "date": "2026-08-01",
+      "day": 1,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "1 de agosto, sem treino"
+     }
+    ],
+    [
+     {
+      "date": "2026-08-02",
+      "day": 2,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "2 de agosto, sem treino"
+     },
+     {
+      "date": "2026-08-03",
+      "day": 3,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "3 de agosto, sem treino"
+     },
+     {
+      "date": "2026-08-04",
+      "day": 4,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "4 de agosto, sem treino"
+     },
+     {
+      "date": "2026-08-05",
+      "day": 5,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "5 de agosto, sem treino"
+     },
+     {
+      "date": "2026-08-06",
+      "day": 6,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "6 de agosto, sem treino"
+     },
+     {
+      "date": "2026-08-07",
+      "day": 7,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "7 de agosto, sem treino"
+     },
+     {
+      "date": "2026-08-08",
+      "day": 8,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "8 de agosto, sem treino"
+     }
+    ],
+    [
+     {
+      "date": "2026-08-09",
+      "day": 9,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "9 de agosto, sem treino"
+     },
+     {
+      "date": "2026-08-10",
+      "day": 10,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "10 de agosto, sem treino"
+     },
+     {
+      "date": "2026-08-11",
+      "day": 11,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "11 de agosto, sem treino"
+     },
+     {
+      "date": "2026-08-12",
+      "day": 12,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "12 de agosto, sem treino"
+     },
+     {
+      "date": "2026-08-13",
+      "day": 13,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "13 de agosto, sem treino"
+     },
+     {
+      "date": "2026-08-14",
+      "day": 14,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "14 de agosto, sem treino"
+     },
+     {
+      "date": "2026-08-15",
+      "day": 15,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "15 de agosto, sem treino"
+     }
+    ],
+    [
+     {
+      "date": "2026-08-16",
+      "day": 16,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "16 de agosto, sem treino"
+     },
+     {
+      "date": "2026-08-17",
+      "day": 17,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "17 de agosto, sem treino"
+     },
+     {
+      "date": "2026-08-18",
+      "day": 18,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "18 de agosto, sem treino"
+     },
+     {
+      "date": "2026-08-19",
+      "day": 19,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "19 de agosto, sem treino"
+     },
+     {
+      "date": "2026-08-20",
+      "day": 20,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "20 de agosto, sem treino"
+     },
+     {
+      "date": "2026-08-21",
+      "day": 21,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "21 de agosto, sem treino"
+     },
+     {
+      "date": "2026-08-22",
+      "day": 22,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "22 de agosto, sem treino"
+     }
+    ],
+    [
+     {
+      "date": "2026-08-23",
+      "day": 23,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "23 de agosto, sem treino"
+     },
+     {
+      "date": "2026-08-24",
+      "day": 24,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "24 de agosto, sem treino"
+     },
+     {
+      "date": "2026-08-25",
+      "day": 25,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "25 de agosto, sem treino"
+     },
+     {
+      "date": "2026-08-26",
+      "day": 26,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "26 de agosto, sem treino"
+     },
+     {
+      "date": "2026-08-27",
+      "day": 27,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "27 de agosto, sem treino"
+     },
+     {
+      "date": "2026-08-28",
+      "day": 28,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "28 de agosto, sem treino"
+     },
+     {
+      "date": "2026-08-29",
+      "day": 29,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "29 de agosto, sem treino"
+     }
+    ],
+    [
+     {
+      "date": "2026-08-30",
+      "day": 30,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "30 de agosto, sem treino"
+     },
+     {
+      "date": "2026-08-31",
+      "day": 31,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "31 de agosto, sem treino"
+     },
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "month": "2026-09",
+   "title": "Setembro de 2026",
+   "summary": "1 treino · 400 kg",
+   "back": false,
+   "forward": true,
+   "letters": [
+    "D",
+    "S",
+    "T",
+    "Q",
+    "Q",
+    "S",
+    "S"
+   ],
+   "weeks": [
+    [
+     null,
+     null,
+     {
+      "date": "2026-09-01",
+      "day": 1,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "1 de setembro, sem treino"
+     },
+     {
+      "date": "2026-09-02",
+      "day": 2,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "2 de setembro, sem treino"
+     },
+     {
+      "date": "2026-09-03",
+      "day": 3,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "3 de setembro, sem treino"
+     },
+     {
+      "date": "2026-09-04",
+      "day": 4,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "4 de setembro, sem treino"
+     },
+     {
+      "date": "2026-09-05",
+      "day": 5,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "5 de setembro, sem treino"
+     }
+    ],
+    [
+     {
+      "date": "2026-09-06",
+      "day": 6,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "6 de setembro, sem treino"
+     },
+     {
+      "date": "2026-09-07",
+      "day": 7,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "7 de setembro, sem treino"
+     },
+     {
+      "date": "2026-09-08",
+      "day": 8,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "8 de setembro, sem treino"
+     },
+     {
+      "date": "2026-09-09",
+      "day": 9,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "9 de setembro, sem treino"
+     },
+     {
+      "date": "2026-09-10",
+      "day": 10,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "10 de setembro, sem treino"
+     },
+     {
+      "date": "2026-09-11",
+      "day": 11,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "11 de setembro, sem treino"
+     },
+     {
+      "date": "2026-09-12",
+      "day": 12,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "12 de setembro, sem treino"
+     }
+    ],
+    [
+     {
+      "date": "2026-09-13",
+      "day": 13,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "13 de setembro, sem treino"
+     },
+     {
+      "date": "2026-09-14",
+      "day": 14,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "14 de setembro, sem treino"
+     },
+     {
+      "date": "2026-09-15",
+      "day": 15,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "15 de setembro, sem treino"
+     },
+     {
+      "date": "2026-09-16",
+      "day": 16,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "16 de setembro, sem treino"
+     },
+     {
+      "date": "2026-09-17",
+      "day": 17,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "17 de setembro, sem treino"
+     },
+     {
+      "date": "2026-09-18",
+      "day": 18,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "18 de setembro, sem treino"
+     },
+     {
+      "date": "2026-09-19",
+      "day": 19,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "19 de setembro, sem treino"
+     }
+    ],
+    [
+     {
+      "date": "2026-09-20",
+      "day": 20,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "20 de setembro, sem treino"
+     },
+     {
+      "date": "2026-09-21",
+      "day": 21,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "21 de setembro, sem treino"
+     },
+     {
+      "date": "2026-09-22",
+      "day": 22,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "22 de setembro, sem treino"
+     },
+     {
+      "date": "2026-09-23",
+      "day": 23,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "23 de setembro, sem treino"
+     },
+     {
+      "date": "2026-09-24",
+      "day": 24,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "24 de setembro, sem treino"
+     },
+     {
+      "date": "2026-09-25",
+      "day": 25,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "25 de setembro, sem treino"
+     },
+     {
+      "date": "2026-09-26",
+      "day": 26,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "26 de setembro, sem treino"
+     }
+    ],
+    [
+     {
+      "date": "2026-09-27",
+      "day": 27,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "27 de setembro, sem treino"
+     },
+     {
+      "date": "2026-09-28",
+      "day": 28,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "28 de setembro, sem treino"
+     },
+     {
+      "date": "2026-09-29",
+      "day": 29,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "29 de setembro, sem treino"
+     },
+     {
+      "date": "2026-09-30",
+      "day": 30,
+      "future": false,
+      "today": false,
+      "workouts": [
+       "w-antigo"
+      ],
+      "activities": [],
+      "title": "Treino",
+      "metric": "400 kg",
+      "activity": "",
+      "label": "30 de setembro, Treino, 400 kg"
+     },
+     null,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "month": "2026-10",
+   "title": "Outubro de 2026",
+   "summary": "4 treinos · 3,4 t",
+   "back": true,
+   "forward": true,
+   "letters": [
+    "D",
+    "S",
+    "T",
+    "Q",
+    "Q",
+    "S",
+    "S"
+   ],
+   "weeks": [
+    [
+     null,
+     null,
+     null,
+     null,
+     {
+      "date": "2026-10-01",
+      "day": 1,
+      "future": false,
+      "today": false,
+      "workouts": [
+       "w-lb"
+      ],
+      "activities": [],
+      "title": "Treino",
+      "metric": "431 kg",
+      "activity": "",
+      "label": "1 de outubro, Treino, 431 kg"
+     },
+     {
+      "date": "2026-10-02",
+      "day": 2,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "2 de outubro, sem treino"
+     },
+     {
+      "date": "2026-10-03",
+      "day": 3,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "3 de outubro, sem treino"
+     }
+    ],
+    [
+     {
+      "date": "2026-10-04",
+      "day": 4,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "4 de outubro, sem treino"
+     },
+     {
+      "date": "2026-10-05",
+      "day": 5,
+      "future": false,
+      "today": false,
+      "workouts": [
+       "w-cheio",
+       "w-noite"
+      ],
+      "activities": [],
+      "title": "2 treinos",
+      "metric": "1,9 t",
+      "activity": "",
+      "label": "5 de outubro, 2 treinos, 1,9 t"
+     },
+     {
+      "date": "2026-10-06",
+      "day": 6,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "6 de outubro, sem treino"
+     },
+     {
+      "date": "2026-10-07",
+      "day": 7,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [
+       "a1",
+       "a3"
+      ],
+      "title": "",
+      "metric": "",
+      "activity": "Corrida",
+      "label": "7 de outubro, Corrida, Sauna"
+     },
+     {
+      "date": "2026-10-08",
+      "day": 8,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "8 de outubro, sem treino"
+     },
+     {
+      "date": "2026-10-09",
+      "day": 9,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "9 de outubro, sem treino"
+     },
+     {
+      "date": "2026-10-10",
+      "day": 10,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "10 de outubro, sem treino"
+     }
+    ],
+    [
+     {
+      "date": "2026-10-11",
+      "day": 11,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "11 de outubro, sem treino"
+     },
+     {
+      "date": "2026-10-12",
+      "day": 12,
+      "future": false,
+      "today": false,
+      "workouts": [
+       "w-leve"
+      ],
+      "activities": [],
+      "title": "Peito",
+      "metric": "1,1 t",
+      "activity": "",
+      "label": "12 de outubro, Peito, 1,1 t"
+     },
+     {
+      "date": "2026-10-13",
+      "day": 13,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "13 de outubro, sem treino"
+     },
+     {
+      "date": "2026-10-14",
+      "day": 14,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "14 de outubro, sem treino"
+     },
+     {
+      "date": "2026-10-15",
+      "day": 15,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "15 de outubro, sem treino"
+     },
+     {
+      "date": "2026-10-16",
+      "day": 16,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "16 de outubro, sem treino"
+     },
+     {
+      "date": "2026-10-17",
+      "day": 17,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "17 de outubro, sem treino"
+     }
+    ],
+    [
+     {
+      "date": "2026-10-18",
+      "day": 18,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "18 de outubro, sem treino"
+     },
+     {
+      "date": "2026-10-19",
+      "day": 19,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "19 de outubro, sem treino"
+     },
+     {
+      "date": "2026-10-20",
+      "day": 20,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [
+       "a4"
+      ],
+      "title": "",
+      "metric": "",
+      "activity": "Outra",
+      "label": "20 de outubro, Outra"
+     },
+     {
+      "date": "2026-10-21",
+      "day": 21,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "21 de outubro, sem treino"
+     },
+     {
+      "date": "2026-10-22",
+      "day": 22,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "22 de outubro, sem treino"
+     },
+     {
+      "date": "2026-10-23",
+      "day": 23,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "23 de outubro, sem treino"
+     },
+     {
+      "date": "2026-10-24",
+      "day": 24,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "24 de outubro, sem treino"
+     }
+    ],
+    [
+     {
+      "date": "2026-10-25",
+      "day": 25,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "25 de outubro, sem treino"
+     },
+     {
+      "date": "2026-10-26",
+      "day": 26,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "26 de outubro, sem treino"
+     },
+     {
+      "date": "2026-10-27",
+      "day": 27,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "27 de outubro, sem treino"
+     },
+     {
+      "date": "2026-10-28",
+      "day": 28,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "28 de outubro, sem treino"
+     },
+     {
+      "date": "2026-10-29",
+      "day": 29,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "29 de outubro, sem treino"
+     },
+     {
+      "date": "2026-10-30",
+      "day": 30,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "30 de outubro, sem treino"
+     },
+     {
+      "date": "2026-10-31",
+      "day": 31,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "31 de outubro, sem treino"
+     }
+    ]
+   ]
+  },
+  {
+   "month": "2026-11",
+   "title": "Novembro de 2026",
+   "summary": "2 treinos · 9,2 t",
+   "back": true,
+   "forward": true,
+   "letters": [
+    "D",
+    "S",
+    "T",
+    "Q",
+    "Q",
+    "S",
+    "S"
+   ],
+   "weeks": [
+    [
+     {
+      "date": "2026-11-01",
+      "day": 1,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "1 de novembro, sem treino"
+     },
+     {
+      "date": "2026-11-02",
+      "day": 2,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "2 de novembro, sem treino"
+     },
+     {
+      "date": "2026-11-03",
+      "day": 3,
+      "future": false,
+      "today": false,
+      "workouts": [
+       "w-recorde",
+       "w-lastro"
+      ],
+      "activities": [],
+      "title": "2 treinos",
+      "metric": "9,2 t",
+      "activity": "",
+      "label": "3 de novembro, 2 treinos, 9,2 t"
+     },
+     {
+      "date": "2026-11-04",
+      "day": 4,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "4 de novembro, sem treino"
+     },
+     {
+      "date": "2026-11-05",
+      "day": 5,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "5 de novembro, sem treino"
+     },
+     {
+      "date": "2026-11-06",
+      "day": 6,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "6 de novembro, sem treino"
+     },
+     {
+      "date": "2026-11-07",
+      "day": 7,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "7 de novembro, sem treino"
+     }
+    ],
+    [
+     {
+      "date": "2026-11-08",
+      "day": 8,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "8 de novembro, sem treino"
+     },
+     {
+      "date": "2026-11-09",
+      "day": 9,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "9 de novembro, sem treino"
+     },
+     {
+      "date": "2026-11-10",
+      "day": 10,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "10 de novembro, sem treino"
+     },
+     {
+      "date": "2026-11-11",
+      "day": 11,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "11 de novembro, sem treino"
+     },
+     {
+      "date": "2026-11-12",
+      "day": 12,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "12 de novembro, sem treino"
+     },
+     {
+      "date": "2026-11-13",
+      "day": 13,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "13 de novembro, sem treino"
+     },
+     {
+      "date": "2026-11-14",
+      "day": 14,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "14 de novembro, sem treino"
+     }
+    ],
+    [
+     {
+      "date": "2026-11-15",
+      "day": 15,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "15 de novembro, sem treino"
+     },
+     {
+      "date": "2026-11-16",
+      "day": 16,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "16 de novembro, sem treino"
+     },
+     {
+      "date": "2026-11-17",
+      "day": 17,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "17 de novembro, sem treino"
+     },
+     {
+      "date": "2026-11-18",
+      "day": 18,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "18 de novembro, sem treino"
+     },
+     {
+      "date": "2026-11-19",
+      "day": 19,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "19 de novembro, sem treino"
+     },
+     {
+      "date": "2026-11-20",
+      "day": 20,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "20 de novembro, sem treino"
+     },
+     {
+      "date": "2026-11-21",
+      "day": 21,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "21 de novembro, sem treino"
+     }
+    ],
+    [
+     {
+      "date": "2026-11-22",
+      "day": 22,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "22 de novembro, sem treino"
+     },
+     {
+      "date": "2026-11-23",
+      "day": 23,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "23 de novembro, sem treino"
+     },
+     {
+      "date": "2026-11-24",
+      "day": 24,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "24 de novembro, sem treino"
+     },
+     {
+      "date": "2026-11-25",
+      "day": 25,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "25 de novembro, sem treino"
+     },
+     {
+      "date": "2026-11-26",
+      "day": 26,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "26 de novembro, sem treino"
+     },
+     {
+      "date": "2026-11-27",
+      "day": 27,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "27 de novembro, sem treino"
+     },
+     {
+      "date": "2026-11-28",
+      "day": 28,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "28 de novembro, sem treino"
+     }
+    ],
+    [
+     {
+      "date": "2026-11-29",
+      "day": 29,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "29 de novembro, sem treino"
+     },
+     {
+      "date": "2026-11-30",
+      "day": 30,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "30 de novembro, sem treino"
+     },
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "month": "2026-12",
+   "title": "Dezembro de 2026",
+   "summary": "0 treinos",
+   "back": true,
+   "forward": false,
+   "letters": [
+    "D",
+    "S",
+    "T",
+    "Q",
+    "Q",
+    "S",
+    "S"
+   ],
+   "weeks": [
+    [
+     null,
+     null,
+     {
+      "date": "2026-12-01",
+      "day": 1,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [
+       "a2"
+      ],
+      "title": "",
+      "metric": "",
+      "activity": "Escalada",
+      "label": "1 de dezembro, Escalada"
+     },
+     {
+      "date": "2026-12-02",
+      "day": 2,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "2 de dezembro, sem treino"
+     },
+     {
+      "date": "2026-12-03",
+      "day": 3,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "3 de dezembro, sem treino"
+     },
+     {
+      "date": "2026-12-04",
+      "day": 4,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "4 de dezembro, sem treino"
+     },
+     {
+      "date": "2026-12-05",
+      "day": 5,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "5 de dezembro, sem treino"
+     }
+    ],
+    [
+     {
+      "date": "2026-12-06",
+      "day": 6,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "6 de dezembro, sem treino"
+     },
+     {
+      "date": "2026-12-07",
+      "day": 7,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "7 de dezembro, sem treino"
+     },
+     {
+      "date": "2026-12-08",
+      "day": 8,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "8 de dezembro, sem treino"
+     },
+     {
+      "date": "2026-12-09",
+      "day": 9,
+      "future": false,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "9 de dezembro, sem treino"
+     },
+     {
+      "date": "2026-12-10",
+      "day": 10,
+      "future": false,
+      "today": true,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "10 de dezembro, sem treino"
+     },
+     {
+      "date": "2026-12-11",
+      "day": 11,
+      "future": true,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "11 de dezembro, sem treino"
+     },
+     {
+      "date": "2026-12-12",
+      "day": 12,
+      "future": true,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "12 de dezembro, sem treino"
+     }
+    ],
+    [
+     {
+      "date": "2026-12-13",
+      "day": 13,
+      "future": true,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "13 de dezembro, sem treino"
+     },
+     {
+      "date": "2026-12-14",
+      "day": 14,
+      "future": true,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "14 de dezembro, sem treino"
+     },
+     {
+      "date": "2026-12-15",
+      "day": 15,
+      "future": true,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "15 de dezembro, sem treino"
+     },
+     {
+      "date": "2026-12-16",
+      "day": 16,
+      "future": true,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "16 de dezembro, sem treino"
+     },
+     {
+      "date": "2026-12-17",
+      "day": 17,
+      "future": true,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "17 de dezembro, sem treino"
+     },
+     {
+      "date": "2026-12-18",
+      "day": 18,
+      "future": true,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "18 de dezembro, sem treino"
+     },
+     {
+      "date": "2026-12-19",
+      "day": 19,
+      "future": true,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "19 de dezembro, sem treino"
+     }
+    ],
+    [
+     {
+      "date": "2026-12-20",
+      "day": 20,
+      "future": true,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "20 de dezembro, sem treino"
+     },
+     {
+      "date": "2026-12-21",
+      "day": 21,
+      "future": true,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "21 de dezembro, sem treino"
+     },
+     {
+      "date": "2026-12-22",
+      "day": 22,
+      "future": true,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "22 de dezembro, sem treino"
+     },
+     {
+      "date": "2026-12-23",
+      "day": 23,
+      "future": true,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "23 de dezembro, sem treino"
+     },
+     {
+      "date": "2026-12-24",
+      "day": 24,
+      "future": true,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "24 de dezembro, sem treino"
+     },
+     {
+      "date": "2026-12-25",
+      "day": 25,
+      "future": true,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "25 de dezembro, sem treino"
+     },
+     {
+      "date": "2026-12-26",
+      "day": 26,
+      "future": true,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "26 de dezembro, sem treino"
+     }
+    ],
+    [
+     {
+      "date": "2026-12-27",
+      "day": 27,
+      "future": true,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "27 de dezembro, sem treino"
+     },
+     {
+      "date": "2026-12-28",
+      "day": 28,
+      "future": true,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "28 de dezembro, sem treino"
+     },
+     {
+      "date": "2026-12-29",
+      "day": 29,
+      "future": true,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "29 de dezembro, sem treino"
+     },
+     {
+      "date": "2026-12-30",
+      "day": 30,
+      "future": true,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "30 de dezembro, sem treino"
+     },
+     {
+      "date": "2026-12-31",
+      "day": 31,
+      "future": true,
+      "today": false,
+      "workouts": [],
+      "activities": [],
+      "title": "",
+      "metric": "",
+      "activity": "",
+      "label": "31 de dezembro, sem treino"
+     },
+     null,
+     null
+    ]
+   ]
   }
  ]
 }

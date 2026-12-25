@@ -1,8 +1,9 @@
 // KT17: o Histórico da tela em Kotlin diz o mesmo que o da página. O Kotlin grava estes registros no Room, lê de
 // volta e compara com `view` (HistoryReaderTest). Mudou de propósito? `npx vitest run src/storage/history-view -u`.
 import { expect, test } from 'vitest';
-import { historyLines, historyView } from '../domain/history-view';
+import { calendarLines, calendarMonth, historyLines, historyView } from '../domain/history-view';
 import type { AppData, Workout } from '../domain/model';
+import { volumeOptions } from '../domain/workouts';
 import { splitData } from './records';
 import { richData } from './testing-data';
 
@@ -26,7 +27,7 @@ function data(): AppData {
     ...d.activities, a2: { id: 'a2', date: '2026-12-01', kind: 'outra', minutes: 60, note: 'Escalada' }, a3: { id: 'a3', date: '2026-10-07', kind: 'sauna', minutes: 75, note: 'depois' },
     a4: { id: 'a4', date: '2026-10-20', kind: 'outra', minutes: 5 }
   };
-  d.settings = { ...d.settings, volumeWarmup: true, volumeBodyweight: true };
+  d.settings = { ...d.settings, volumeWarmup: true, volumeBodyweight: true, weekStart: 'dom' };
   return d;
 }
 
@@ -46,6 +47,23 @@ test('o exemplo que o Kotlin lê', async () => {
   ]);
   expect(view[2]!.activities).toEqual([{ title: 'Outra · 5 min', when: '20 out' }, { title: 'Corrida · 30 min', when: '7 out' }, { title: 'Sauna · 1 h 15', when: '7 out · depois' }]);
   expect(historyLines(d).join()).not.toContain('pegada');
+
+  // o calendário de cada mês, com hoje no meio do último
+  const today = '2026-12-10', days = { workouts: d.workouts, activities: Object.values(d.activities ?? {}) };
+  const calendar = ['2026-08', '2026-09', '2026-10', '2026-11', '2026-12'].map(month => {
+    const c = calendarMonth(days, month, 'dom', today, volumeOptions(d));
+    return { month, ...c, weeks: c.weeks.map(w => w.map(x => x && { ...x, workouts: x.workouts.map(o => o.id), activities: x.activities.map(o => o.id) })) };
+  });
+  const day = (m: number, n: number) => calendar[m]!.weeks.flat().find(x => x?.day === n)!;
+  expect(calendar.map(c => [c.back, c.forward])).toEqual([[false, true], [false, true], [true, true], [true, true], [true, false]]);
+  expect(calendar[3]).toMatchObject({ title: 'Novembro de 2026', summary: '2 treinos · 9,2 t', letters: ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'] });
+  expect(day(3, 3)).toMatchObject({ title: '2 treinos', metric: '9,2 t', activity: '', label: '3 de novembro, 2 treinos, 9,2 t', future: false });
+  expect(day(2, 7).label).toContain('Corrida, Sauna');
+  expect(day(4, 1)).toMatchObject({ title: '', metric: '', activity: 'Escalada', label: '1 de dezembro, Escalada' });
+  expect(day(4, 10)).toMatchObject({ today: true, future: false, label: '10 de dezembro, sem treino' });
+  expect(day(4, 11)).toMatchObject({ today: false, future: true });
+  expect(calendarLines(d, today)[0]).toBe('Novembro de 2026 | 2 treinos · 9,2 t | DSTQQSS | <> | 0.2 3 de novembro, 2 treinos, 9,2 t');
+
   const records = [...splitData(d)].flatMap(([c, list]) => list.map(([id, v]) => ({ c, id, v })));
-  await expect(`${JSON.stringify({ records, view }, null, 1)}\n`).toMatchFileSnapshot('fixtures/history-view.json');
+  await expect(`${JSON.stringify({ records, view, today, calendar }, null, 1)}\n`).toMatchFileSnapshot('fixtures/history-view.json');
 });

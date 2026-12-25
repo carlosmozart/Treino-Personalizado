@@ -4,6 +4,8 @@ import android.content.Context
 import com.treinopersonalizado.core.bridge.OperationRequest
 import com.treinopersonalizado.core.records.ChangeSet
 import com.treinopersonalizado.core.records.DataCommand
+import com.treinopersonalizado.core.training.CalendarDay
+import com.treinopersonalizado.core.training.CalendarMonth
 import com.treinopersonalizado.core.training.History
 import java.io.File
 import org.json.JSONArray
@@ -32,6 +34,12 @@ class HistoryReaderTest {
         })).put("activities", JSONArray(m.activities.map { JSONObject().put("title", it.title).put("when", it.whenText) }))
     })
 
+    private fun view(c: CalendarMonth) = JSONObject().put("month", c.month).put("title", c.title).put("summary", c.summary).put("back", c.back).put("forward", c.forward)
+        .put("letters", JSONArray(c.letters)).put("weeks", JSONArray(c.weeks.map { w -> JSONArray(w.map { d -> d?.let(::view) ?: JSONObject.NULL }) }))
+
+    private fun view(d: CalendarDay) = JSONObject().put("date", d.date).put("day", d.day).put("future", d.future).put("today", d.today).put("workouts", JSONArray(d.workouts.map { it.id }))
+        .put("activities", JSONArray(d.activities.map { it.id })).put("title", d.title).put("metric", d.metric).put("activity", d.activity).put("label", d.label)
+
     @Test
     fun igualAoDaPagina() {
         val example = JSONObject(File("../../../app/src/storage/fixtures/history-view.json").readText())
@@ -54,6 +62,8 @@ class HistoryReaderTest {
         val mine = view(got!!.getOrThrow())
         assertEquals(want.length(), mine.length())
         for (i in 0 until want.length()) assertEquals(canonical(want.get(i)), canonical(mine.get(i)))
+        val calendar = example.getJSONArray("calendar")
+        for (i in 0 until calendar.length()) calendar.getJSONObject(i).let { assertEquals(canonical(it), canonical(view(got!!.getOrThrow().calendar(it.getString("month"), example.getString("today"))))) }
         assertTrue(got!!.getOrThrow().lines().none { "pegada" in it })
     }
 

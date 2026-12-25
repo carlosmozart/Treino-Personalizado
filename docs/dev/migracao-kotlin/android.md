@@ -124,7 +124,16 @@ Migrar uma rota por entrega. Confirmar o mesmo conteúdo com o mesmo conjunto de
 - **A tela.** Progresso › Histórico ganhou o botão "Abrir o Histórico novo (em teste)". Mostra a lista por mês, com treinos e atividades. Cada treino abre com séries, setas, recordes, notas e batimentos. Não grava nada.
 - **Os textos.** Saíram do componente React para `history-view.ts`; `History.kt` diz o mesmo. O arquivo `history-view.json` leva os registros e os textos esperados: o teste grava no Room, lê de volta e compara. O relatório do aparelho também compara, na consulta "historico".
 - **A leitura.** `HistoryReader` lê todos os treinos, porque setas e recordes dependem do histórico inteiro. O detalhe só é calculado no treino aberto.
-- **Falta.** Calendário, corrigir, repetir, reabrir, compartilhar, apagar com desfazer, registrar treino passado e atividade. Medir a abertura com histórico longo num celular.
+- **O calendário.** Mesmo mês, volume e fala do leitor de tela que na página (`calendarMonth` e `History.calendar`), comparado também no relatório, na consulta "calendario". Com a letra muito grande, o dia mostra só o número; o treino aparece ao tocar.
+- **Falta.** Corrigir, repetir, reabrir, compartilhar, apagar com desfazer, registrar treino passado e atividade. Medir a abertura com histórico longo num celular.
+
+**Situação do 17.4 em 25/12/2026.** Só a leitura das Estatísticas, só no APK de teste, sem teste em aparelho.
+
+- **A tela.** Progresso › Estatísticas ganhou o botão "Abrir as Estatísticas novas (em teste)". Mostra os cinco números, o mapa de 6 meses, o volume semanal, as séries da semana, as séries por grupo, a recuperação e o equilíbrio. Respeita os cartões escolhidos e a ordem deles.
+- **Os textos.** Saíram dos componentes React para `stats-view.ts`; `Stats.kt` diz o mesmo. `stats-view.json` leva os registros e os textos esperados, em cinco casos. O relatório do aparelho compara na consulta "estatisticas".
+- **A leitura.** `StatsReader` junta os registros do banco no formato do comparador (`EngineCompare.read`), para não haver dois leitores. Lê de novo ao voltar à tela depois de um minuto.
+- **Os grupos musculares.** A biblioteca de exercícios ainda mora na página, que manda o grupo de cada exercício ao abrir a tela.
+- **Falta.** Evolução por exercício, recordes, desafios, relógio, retrospectiva, imagem compartilhada e ajuste das faixas. Medir a abertura com histórico longo num celular.
 
 ## KT18 — plano, início e treino
 

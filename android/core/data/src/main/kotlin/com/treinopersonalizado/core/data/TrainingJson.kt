@@ -11,6 +11,7 @@ import com.treinopersonalizado.core.training.SetKind
 import com.treinopersonalizado.core.training.Technique
 import com.treinopersonalizado.core.training.TrainingSet
 import com.treinopersonalizado.core.training.VolumeOptions
+import com.treinopersonalizado.core.training.WeekStart
 import com.treinopersonalizado.core.training.Weekday
 import com.treinopersonalizado.core.training.WeighIn
 import com.treinopersonalizado.core.training.Workout
@@ -44,6 +45,8 @@ internal object TrainingJson {
     fun mode(o: JSONObject) = o.getString("mode").let { m -> Mode.entries.first { it.wire == m } }
     fun technique(wire: String) = Technique.entries.first { it.wire == wire }
     fun weighIn(o: JSONObject) = WeighIn(o.getString("date"), o.getDouble("weight"))
+
+    fun weekStart(settings: JSONObject) = settings.text("weekStart")?.let { s -> WeekStart.entries.first { it.wire == s } } ?: WeekStart.MONDAY
 
     /** As opções de volume escolhidas em Perfil. */
     fun volume(settings: JSONObject, weighIns: List<WeighIn>, profileKg: Double?) =

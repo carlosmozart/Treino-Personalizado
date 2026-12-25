@@ -12,6 +12,7 @@ object QueryAnswers {
         val totals = Reports.totals(data, today)
         val weeks = Reports.weeklySets(data, today)
         val body = data.profileKg ?: 0.0
+        val history = History(data.workouts, volume = data.volume, weekStart = data.training.settings.weekStart)
         return mapOf(
             "recuperacao" to Recovery.of(data, now).map { mapOf("group" to it.group, "percent" to it.percent, "status" to it.status.wire, "ready" to it.readyAt?.let { at -> Dates.minuteAt(at, now.zone) }, "last" to it.lastDate) },
             "numeros" to mapOf("workouts" to totals.workouts, "month" to totals.thisMonth, "weight30d" to totals.weight30d),
@@ -26,7 +27,9 @@ object QueryAnswers {
                 mapOf("kind" to if (it.monthly) "mes" else "semana", "from" to it.from, "to" to it.to, "label" to it.label, "workouts" to it.workouts, "days" to it.days, "volume" to it.volume, "records" to it.records, "top" to it.topGroup)
             },
             "retrospectiva" to YearReview.years(data.workouts).map { review(YearReview.of(data, it, now)) },
-            "historico" to History(data.workouts, volume = data.volume).lines(),
+            "historico" to history.lines(),
+            "calendario" to history.calendarLines(today),
+            "estatisticas" to Stats(data, now).lines(),
             "recordes" to data.workouts.map { w -> w.entries.joinToString("|") { e -> records.of(e).joinToString("+") { it.wire } } },
             "repeticoes" to keys.map { key -> mapOf("key" to key, "marks" to Strength.repRecords(data.workouts, key).map { mapOf("reps" to it.reps, "weight" to it.weight, "date" to it.date, "estimate" to it.estimate) }) },
             "exercicio" to keys.map { key -> Strength.outlook(data.workouts, key)?.let { outlook(key, it) } },
