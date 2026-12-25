@@ -2,7 +2,7 @@ package com.treinopersonalizado.core.training
 
 import com.treinopersonalizado.core.records.ExerciseName
 
-enum class Trophy(val wire: String) { WEIGHT("carga"), REPS("reps"), ONE_REP_MAX("e1rm") }
+enum class Trophy(val wire: String, val label: String) { WEIGHT("carga", "maior carga"), REPS("reps", "mais repetições nesta carga"), ONE_REP_MAX("e1rm", "melhor 1RM estimado") }
 
 /** Os melhores números de um exercício: a maior carga, as repetições em cada carga e o 1RM estimado. */
 data class Bests(val weight: Double = 0.0, val repsAt: Map<Double, Int> = emptyMap(), val oneRepMax: Double = 0.0) {

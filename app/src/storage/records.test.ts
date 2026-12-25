@@ -4,7 +4,7 @@ import { normalizeExerciseName } from '../domain/text';
 import { isAssisted } from '../domain/assisted';
 import contract from '../platform/fixtures/native-bridge.json' with { type: 'json' };
 import { sampleData, workout } from '../domain/testing';
-import { CATEGORIES, diffData, diffEntries, joinRecords, MAX_CHANGES, MAX_PART_CHARS, splitData, splitParts, type Entry, type RecordChange } from './records';
+import { CATEGORIES, diffData, diffEntries, mergeData, joinRecords, MAX_CHANGES, MAX_PART_CHARS, splitData, splitParts, type Entry, type RecordChange } from './records';
 import { richData } from './testing-data';
 
 const plain = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
@@ -62,4 +62,24 @@ it('divide o envio pelos dois limites', () => {
   expect(splitParts(changes, 100, 200).map(p => p.length)).toEqual([2, 1, 2]);
   expect(splitParts([])).toEqual([[]]);
   expect(splitParts(diffData(null, sampleData())).flat()).toEqual(diffData(null, sampleData()));
+});
+
+it('junta o que cada lado mudou, e repetir não muda nada', () => {
+  const before = sampleData({ water: { '2026-10-01': 500, '2026-10-02': 700 }, workouts: ['a', 'b', 'c'].map(id => workout('2026-10-01', 'Supino', [[8, 40]], id)) });
+  const [a, b, c] = before.workouts as [AppData['workouts'][number], AppData['workouts'][number], AppData['workouts'][number]];
+  const theirs: AppData = { ...before, settings: { ...before.settings, theme: 'light' }, water: { '2026-10-01': 900 }, workouts: [a, c] };
+  const { previewBeforeStart: _p, ...settings } = { ...before.settings, restSeconds: 45 };
+  const mine: AppData = { ...before, settings, water: { ...before.water, '2026-10-03': 100 }, workouts: [workout('2026-10-01', 'Remo', [[8, 40]], 'n'), a, b, c, workout('2026-10-02', 'Remo', [[8, 50]], 'd')] };
+  const merged = mergeData({ ...before, settings: { ...before.settings, previewBeforeStart: true } }, mine, { ...theirs, settings: { ...theirs.settings, previewBeforeStart: true } });
+  expect(merged.settings).toEqual({ ...settings, theme: 'light' });
+  expect(merged.water).toEqual({ '2026-10-01': 900, '2026-10-03': 100 });
+  // o treino apagado do outro lado não volta, e os novos entram nos seus lugares
+  expect(merged.workouts.map(w => w.id)).toEqual(['n', 'a', 'c', 'd']);
+  expect(mergeData(before, before, theirs)).toBe(theirs);
+  expect(diffData(merged, mergeData(theirs, merged, merged))).toEqual([]);
+  // campo tirado daqui não volta
+  const { theme: _, ...plainSettings } = theirs.settings;
+  expect('theme' in mergeData(theirs, { ...theirs, settings: plainSettings }, { ...theirs, water: {} }).settings).toBe(false);
+  // os dois mexeram no mesmo campo: vale o daqui
+  expect(mergeData(before, { ...before, settings: { ...before.settings, theme: 'dark' } }, theirs).settings.theme).toBe('dark');
 });

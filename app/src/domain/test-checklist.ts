@@ -26,6 +26,9 @@ export const CHECKLIST: readonly ChecklistItem[] = [
   { label: 'Usar o app com o TalkBack ligado', needs: ['screen-reader'] },
   { label: 'Passar para o banco novo (Perfil, Sobre)', needs: ['base.room'] },
   { label: 'Concluir um treino no banco novo', needs: ['base.room.workout'] },
+  { label: 'Abrir a tela Sobre nova e voltar (Perfil, Sobre)', needs: ['screen.sobre'] },
+  { label: 'Trocar o tema na tela Sobre nova', needs: ['screen.theme'] },
+  { label: 'Abrir o Histórico novo e voltar (Progresso, Histórico)', needs: ['screen.historico'] },
   { label: 'Instalar uma versão por cima da anterior', needs: ['update'] }
 ];
 

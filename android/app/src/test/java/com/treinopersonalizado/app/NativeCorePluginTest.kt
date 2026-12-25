@@ -25,7 +25,7 @@ class NativeCorePluginTest {
     @Test
     fun marcasDoRoteiroExistemNoCodigo() {
         val dir = File("src/main/java/com/treinopersonalizado/app")
-        val code = listOf("RestTimer.java", "BackupFilePlugin.java").joinToString("\n") { File(dir, it).readText() }
+        val code = listOf("RestTimer.java", "BackupFilePlugin.java", "AboutModel.kt").joinToString("\n") { File(dir, it).readText() }
         val marks = contract.getJSONArray("journalMarks")
         for (i in 0 until marks.length()) {
             val mark = marks.getString(i)

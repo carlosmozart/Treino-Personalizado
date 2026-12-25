@@ -8,7 +8,7 @@ import { isAssisted } from './assisted';
 import { isBodyweight } from './load';
 import { liftOf } from './strength-levels';
 import { guessBar, isBarbell } from './plates';
-import { classCases, drawCases, healthCases, measureCases, queryCases, readSets, rewardCases, runCase, sessionCases, type ContractCase } from './testing-contract';
+import { classCases, drawCases, healthCases, measureCases, planCases, queryCases, readSets, rewardCases, runCase, sessionCases, type ContractCase } from './testing-contract';
 import { isCompound } from './warmup';
 import { liftsBodyweight } from './workouts';
 
@@ -53,6 +53,11 @@ describe('casos sorteados', () => {
   it('calendário e recompensas, para o Kotlin repetir', async () => {
     env.TZ = 'America/Sao_Paulo';
     await expect(lines(solved([...rewardCases(240, 18), ...classCases(19)]))).toMatchFileSnapshot('../../../tests/contratos/treino/gerados/recompensas.json');
+  }, 30_000);
+
+  it('montar e editar planos, para o Kotlin repetir', async () => {
+    env.TZ = 'America/Sao_Paulo';
+    await expect(lines(solved(planCases(300, 20)))).toMatchFileSnapshot('../../../tests/contratos/treino/gerados/planos.json');
   }, 30_000);
 
   it('o que o nome diz, em toda a biblioteca', async () => {

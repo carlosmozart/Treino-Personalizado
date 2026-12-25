@@ -110,6 +110,43 @@ export function diffData(before: AppData | null, after: AppData): RecordChange[]
   return CATEGORIES.flatMap(c => diffEntries(c, old.get(c) ?? [], now.get(c) ?? []));
 }
 
+/**
+ * As mudanças de `before` para `mine`, refeitas sobre `theirs`: o que cada lado mudou fica. No mesmo registro, junta
+ * campo a campo; no mesmo campo, vale `mine`. Repetir dá o mesmo resultado.
+ */
+export function mergeData(before: AppData, mine: AppData, theirs: AppData): AppData {
+  const changes = diffData(before, mine);
+  if (!changes.length) return theirs;
+  const old = splitData(before), now = splitData(theirs);
+  for (const change of changes) {
+    const list = [...(now.get(change.c) ?? [])], at = list.findIndex(([id]) => id === change.id);
+    if ('del' in change) { if (at >= 0) list.splice(at, 1); }
+    else {
+      const was = old.get(change.c)?.find(([id]) => id === change.id)?.[1], there = at >= 0 ? list[at]![1] : undefined;
+      const value = !('v' in change) ? there ?? was : isObj(change.v) && isObj(was) && isObj(there) ? mergeFields(was, change.v, there) : change.v;
+      const entry: Entry = [change.id, value];
+      if (at >= 0 && change.after === undefined) list[at] = entry;
+      else {
+        if (at >= 0) list.splice(at, 1);
+        const near = change.after ? list.findIndex(([id]) => id === change.after) : -1;
+        list.splice(change.after === null ? 0 : near >= 0 ? near + 1 : list.length, 0, entry);
+      }
+    }
+    now.set(change.c, list);
+  }
+  return joinRecords([...now].flatMap(([c, list]) => list.map(([id, v]) => ({ c, id, v }))))!;
+}
+
+function mergeFields(before: Obj, mine: Obj, theirs: Obj): Obj {
+  const out = { ...theirs };
+  for (const k of new Set([...Object.keys(before), ...Object.keys(mine)])) {
+    if (same(before[k], mine[k])) continue;
+    if (mine[k] === undefined) delete out[k];
+    else out[k] = mine[k];
+  }
+  return out;
+}
+
 /** Limites de um envio (DataContract, no Kotlin). */
 export const MAX_CHANGES = 200;
 export const MAX_PART_CHARS = 512 * 1024;

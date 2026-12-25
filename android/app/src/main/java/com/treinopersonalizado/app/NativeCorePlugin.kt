@@ -18,6 +18,9 @@ import java.util.concurrent.Executors
 import kotlin.concurrent.thread
 import org.json.JSONObject
 
+/** O APK de teste, instalado ao lado do oficial. */
+internal fun isTestApp(context: Context) = context.packageName.endsWith(".novo")
+
 /**
  * A base do app, uma por processo e numa linha só. Não fecha com a tela: uma gravação pedida logo antes de o
  * Android recriar a tela ainda precisa terminar.
@@ -26,19 +29,25 @@ internal object BaseLine {
     private val line = Executors.newSingleThreadExecutor()
     private var base: AppBase? = null
 
-    fun run(context: Context, call: PluginCall, work: (AppBase) -> JSObject) {
+    fun run(context: Context, call: PluginCall, work: (AppBase) -> JSObject) = ask(context, work) { result ->
+        // só o tipo da falha: a mensagem poderia levar um trecho dos dados
+        result.fold({ call.resolve(it) }, { call.reject(it.javaClass.simpleName, errorCodeOf(it).name) })
+    }
+
+    /** KT16: a mesma linha para as telas em Kotlin. `done` roda nela, não na principal. */
+    fun <T> ask(context: Context, work: (AppBase) -> T, done: (Result<T>) -> Unit) {
         val app = context.applicationContext
         line.execute {
-            try {
+            val result = try {
                 // só o APK de teste (.novo) troca de base por enquanto; uma troca já feita vale em qualquer um
-                val open = base ?: AppBase(app, File(app.filesDir, "base"), app.packageName.endsWith(".novo")).also { base = it }
-                call.resolve(work(open))
-            } catch (e: Exception) {
-                // só o tipo da falha: a mensagem poderia levar um trecho dos dados
-                call.reject(e.javaClass.simpleName, errorCodeOf(e).name)
-            }
+                Result.success(work(base ?: AppBase(app, File(app.filesDir, "base"), isTestApp(app)).also { base = it }))
+            } catch (e: Exception) { Result.failure(e) }
+            done(result)
         }
     }
+
+    /** Só para os testes: cada um tem o seu disco. */
+    fun forget() = line.submit { base?.close(); base = null }.get()
 }
 
 /**

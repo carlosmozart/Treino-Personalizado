@@ -60,7 +60,7 @@ function currentPlanLines(data: AppData): string[] {
       if (!ex.name.trim()) continue;
       const last = sessionsOf(data.workouts, normalizeExerciseName(ex.name)).at(-1);
       const detail = last ? `${describeEntry(last.entry)} (última vez em ${br(last.workout.date)})`
-        : ex.mode === 'cardio' ? `${ex.minutes}min${ex.km ? ` · ${fmt(ex.km)}km` : ''} (ainda não registrado)`
+        : ex.mode === 'cardio' ? `${fmt(ex.minutes)}min${ex.km ? ` · ${fmt(ex.km)}km` : ''} (ainda não registrado)`
         : `${ex.sets}x${ex.mode === 'time' ? `${ex.seconds ?? 30}s` : ex.reps}${ex.weight ? ` · ${fmt(ex.weight)}kg` : ''} (ainda não registrado)`;
       out.push(`  - ${ex.name}: ${detail}`);
     }

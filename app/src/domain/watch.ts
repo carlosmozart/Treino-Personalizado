@@ -262,7 +262,7 @@ export function hcWorkout(w: Workout): HcWorkout | null {
   const win = workoutWindow(w);
   if (!win || !w.entries.length) return null;
   const lines = w.entries.map(e => {
-    if (e.mode === 'cardio' && e.cardio) return `${e.name}: ${e.cardio.minutes} min${e.cardio.km ? ` · ${String(e.cardio.km).replace('.', ',')} km` : ''}`;
+    if (e.mode === 'cardio' && e.cardio) return `${e.name}: ${String(e.cardio.minutes).replace('.', ',')} min${e.cardio.km ? ` · ${String(e.cardio.km).replace('.', ',')} km` : ''}`;
     const sets = e.sets.filter(s => s.kind === 'work');
     if (!sets.length) return `${e.name}`;
     const top = sets.reduce((a, b) => (b.weight > a.weight ? b : a));
@@ -287,13 +287,12 @@ export const WRITE_LOOKBACK_DAYS = 30;
 
 /**
  * O que gravar e o que apagar: treinos do app nos últimos WRITE_LOOKBACK_DAYS que mudaram desde a
- * última gravação, e os gravados antes que não existem mais.
+ * última gravação, e os gravados antes que não existem mais ou não têm mais o que gravar.
  */
 export function hcWritePlan(workouts: readonly Workout[], written: Readonly<Record<string, string>>, now: Date): { write: HcWorkout[]; remove: string[]; keep: Record<string, string> } {
   const since = toDateKey(new Date(now.getTime() - WRITE_LOOKBACK_DAYS * 86_400_000));
   const write: HcWorkout[] = [];
   const keep: Record<string, string> = {};
-  const ids = new Set(workouts.map(w => w.id));
   for (const w of workouts) {
     if (w.source !== 'app' || w.date < since) { if (written[w.id]) keep[w.id] = written[w.id]!; continue; }
     const h = hcWorkout(w);
@@ -302,6 +301,7 @@ export function hcWritePlan(workouts: readonly Workout[], written: Readonly<Reco
     keep[w.id] = sig;
     if (written[w.id] !== sig) write.push(h);
   }
-  const remove = Object.keys(written).filter(id => !ids.has(id));
+  // o apagado e o que ficou sem horário ou sem exercício: a sessão antiga não pode sobrar lá
+  const remove = Object.keys(written).filter(id => !(id in keep));
   return { write, remove, keep };
 }

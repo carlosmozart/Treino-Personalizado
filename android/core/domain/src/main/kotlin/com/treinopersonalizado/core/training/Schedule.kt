@@ -20,6 +20,9 @@ object Schedule {
     private const val MAX_EXTRAS = 3
     private val weekdayPrefix = Regex("^(segunda|ter[cç]a|quarta|quinta|sexta|s[aá]bado|domingo)(-feira)?\\s*[:·-]\\s*", RegexOption.IGNORE_CASE)
 
+    /** "Quarta: B: Costas" vira "B: Costas". */
+    fun withoutWeekday(name: String): String = name.replace(weekdayPrefix, "").trim().ifEmpty { name.trim() }
+
     fun weekday(date: String): Weekday = Weekday.entries[Dates.weekday(date)]
     fun moveOn(plan: Plan, date: String, moves: Map<String, DayMove>): DayMove? = moves[date]?.takeIf { it.plan == plan.id }
 

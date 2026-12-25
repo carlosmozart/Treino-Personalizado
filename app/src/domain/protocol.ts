@@ -6,6 +6,7 @@ import type { DayKey } from './ai-plan';
 import { dayKeyOf, DAY_FULL_NAMES, type AppData, type DoseLog, type DoseRoute, type DoseSchedule, type DoseUnit, type HealthEntry, type InjectionSite, type Protocol, type ProtocolItem, type ProtocolKind, type SubstanceCategory } from './model';
 import type { ActionResult } from './actions';
 import { key, tombstone, touch } from './sync';
+import { normalizeExerciseName } from './text';
 
 export const PROTOCOL_KINDS: readonly { id: ProtocolKind; label: string }[] = [
   { id: 'ciclo', label: 'Ciclo' },
@@ -561,9 +562,10 @@ export function recentSymptoms(data: Pick<AppData, 'healthLog'>, today: DateKey,
   const since = addDays(today, -days + 1);
   const count = new Map<string, number>();
   for (const e of healthList(data)) if (e.kind === 'sintomas' && e.date >= since) for (const s of e.symptoms ?? []) count.set(s, (count.get(s) ?? 0) + 1);
-  return [...count].map(([name, n]) => ({ name, count: n })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  return [...count].map(([name, n]) => ({ name, count: n })).sort((a, b) => b.count - a.count || order(normalizeExerciseName(a.name), normalizeExerciseName(b.name)) || order(a.name, b.name));
 }
 
+const order = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 const fmt = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',');
 const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const dateText = (k: DateKey) => { const d = fromDateKey(k); return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
@@ -593,7 +595,8 @@ export function doctorSummary(data: Pick<AppData, 'protocols' | 'doses' | 'healt
   };
   if (current.length) { lines.push('', 'EM USO'); current.forEach(describe); }
   if (past.length) { lines.push('', 'ANTERIORES'); past.slice(0, 3).forEach(describe); }
-  const loose = doseList(data).filter(d => !d.protocolId && d.date >= addDays(today, -29));
+  // a dose de um protocolo apagado continua no diário, como avulsa
+  const loose = doseList(data).filter(d => !(d.protocolId && data.protocols?.[d.protocolId]) && d.date >= addDays(today, -29));
   if (loose.length) {
     lines.push('', 'DOSES AVULSAS (30 DIAS)');
     loose.forEach(d => lines.push(`- ${dateText(d.date)}: ${d.name} ${doseText(d.dose, d.unit)}, ${routeLabel(d.route).toLowerCase()}`));

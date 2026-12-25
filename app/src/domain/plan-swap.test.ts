@@ -27,6 +27,11 @@ describe('trocar exercício no plano', () => {
     for (const k of ['lockWeight', 'tip', 'stack', 'perSide'] as const) expect(next).not.toHaveProperty(k);
   });
 
+  it('o ciclo 5/3/1 e a carga máxima do antigo não passam para o novo', () => {
+    const next = replacePlanExercise({ ...cavalinho(), wendler: true, tm: 100, tmSince: '2026-10-01' }, 'Rosca Direta', { workouts: [] });
+    for (const k of ['wendler', 'tm', 'tmSince'] as const) expect(next).not.toHaveProperty(k);
+  });
+
   it('o antigo vira reserva, e o novo sai das reservas', () => {
     const next = replacePlanExercise(cavalinho(), '  Remada   Curvada (Barra) ', { workouts: [] });
     expect(next.name).toBe('Remada Curvada (Barra)');

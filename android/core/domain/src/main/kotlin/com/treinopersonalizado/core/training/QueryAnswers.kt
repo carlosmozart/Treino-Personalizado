@@ -26,6 +26,7 @@ object QueryAnswers {
                 mapOf("kind" to if (it.monthly) "mes" else "semana", "from" to it.from, "to" to it.to, "label" to it.label, "workouts" to it.workouts, "days" to it.days, "volume" to it.volume, "records" to it.records, "top" to it.topGroup)
             },
             "retrospectiva" to YearReview.years(data.workouts).map { review(YearReview.of(data, it, now)) },
+            "historico" to History(data.workouts, volume = data.volume).lines(),
             "recordes" to data.workouts.map { w -> w.entries.joinToString("|") { e -> records.of(e).joinToString("+") { it.wire } } },
             "repeticoes" to keys.map { key -> mapOf("key" to key, "marks" to Strength.repRecords(data.workouts, key).map { mapOf("reps" to it.reps, "weight" to it.weight, "date" to it.date, "estimate" to it.estimate) }) },
             "exercicio" to keys.map { key -> Strength.outlook(data.workouts, key)?.let { outlook(key, it) } },

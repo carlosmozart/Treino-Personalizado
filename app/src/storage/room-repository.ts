@@ -1,12 +1,13 @@
 // KT11: o mesmo Repository da store, gravando no Room pela ponte. Entra em uso quando a base vira o Room
-// (active-base.ts). Guarda a última versão confirmada e manda só a diferença, um pedido por vez.
+// (active-base.ts). Guarda a última versão confirmada e manda só a diferença, um pedido por vez. KT16: uma tela em
+// Kotlin também grava; quando a revisão mudou por fora, relê e junta em vez de gravar por cima.
 import type { AppData } from '../domain/model';
 import type { ActiveSession } from '../domain/session';
 import { normalizeAppData } from '../domain/sync';
 import { SCHEMA_VERSION } from '../domain/model';
 import { sendOperation, type OperationRequest, type OperationTransport } from '../platform/native-operation';
 import { SessionConflictError, type PreviousData } from './app-db';
-import { diffData, joinRecords, splitParts, type DataRecord, type RecordChange } from './records';
+import { diffData, joinRecords, mergeData, splitParts, type DataRecord, type RecordChange } from './records';
 import type { Repository } from './repository';
 
 /** Uma página de registros. `revision` diferente entre as páginas: os dados mudaram no meio da leitura. */
@@ -28,7 +29,7 @@ export interface NativeData extends OperationTransport {
   exercise(o: { key: string; before: HistoryCursor | null; limit: number }): Promise<{ items: ExerciseSession[]; next: HistoryCursor | null }>;
 }
 
-/** Outra tela mudou os dados: esta precisa reler antes de gravar. Nunca grava por cima. */
+/** Outra tela mudou os dados, e reler e juntar não bastou. Nunca grava por cima. */
 export class RevisionConflictError extends Error {
   constructor() {
     super('Os dados mudaram em outra tela. Reabra o app para continuar.');
@@ -44,6 +45,8 @@ const MESSAGES: Record<string, string> = {
 };
 
 const PAGE = 100;
+/** Quantas vezes reler e tentar de novo quando a revisão mudou por fora. */
+const REREADS = 3;
 
 type KeyStore = Pick<Repository, 'loadAutoBackupKey' | 'saveAutoBackupKey'>;
 
@@ -58,6 +61,8 @@ export interface RoomRepository extends Repository {
 export function roomRepository(native: NativeData, keys: KeyStore, makeId: () => string = () => crypto.randomUUID(), pageSize = PAGE): RoomRepository {
   /** O que o banco tem, pela última resposta. */
   let base: AppData | null = null, revision = 0, loaded = false;
+  /** De onde partem os dados que a store manda. Diferente de `base` só enquanto ela não viu o que mudou por fora. */
+  let view: AppData | null = null;
   /** Pedido sem resposta: antes do próximo, pergunta se ele chegou a ser gravado. */
   let unsure: { attemptId: string; confirm: (revision: number) => void } | null = null;
   let queue: Promise<unknown> = Promise.resolve();
@@ -93,10 +98,29 @@ export function roomRepository(native: NativeData, keys: KeyStore, makeId: () =>
   }
 
   const ready = async () => { if (!loaded) await read(); await settle(); };
-  const apply = async (data: AppData) => {
-    const changes = diffData(base, data);
-    if (changes.length) await send('data.apply', {}, changes, () => { base = data; });
+  /** Tenta de novo sobre os dados relidos quando outra tela gravou no meio. */
+  const retrying = async (work: () => Promise<void>) => {
+    for (let left = REREADS; ; left--) {
+      try { return await work(); }
+      catch (e) {
+        if (!(e instanceof RevisionConflictError) || !left) throw e;
+        await reread();
+      }
+    }
   };
+  /** Manda `data` junto com o que mudou por fora. `always`: o pedido vai mesmo sem mudança nos dados. */
+  const put = (name: string, input: object, data: AppData, always: boolean) => retrying(async () => {
+    const next = view && base && view !== base ? mergeData(view, data, base) : data;
+    const changes = diffData(base, next), done = () => { base = next; view = data; };
+    if (changes.length || always) await send(name, input, changes, done); else done();
+  });
+  const apply = (data: AppData) => put('data.apply', {}, data, false);
+
+  async function reread() {
+    const from = view;
+    if (!await read()) throw new Error('Os dados sumiram do banco do Android.');
+    view = from;
+  }
 
   async function read(): Promise<AppData | null> {
     for (let attempt = 0; attempt < 3; attempt++) {
@@ -112,7 +136,7 @@ export function roomRepository(native: NativeData, keys: KeyStore, makeId: () =>
       if (!steady) continue;
       const data = joinRecords(records);
       if (data && data.schemaVersion !== SCHEMA_VERSION) throw new Error(`Versão de dados desconhecida: ${String(data.schemaVersion)}`);
-      base = data; revision = first; loaded = true; unsure = null;
+      base = view = data; revision = first; loaded = true; unsure = null;
       return data;
     }
     throw new Error('Os dados não pararam de mudar durante a leitura.');
@@ -124,19 +148,28 @@ export function roomRepository(native: NativeData, keys: KeyStore, makeId: () =>
     overwrite: (data, at) => inOrder(async () => {
       ({ revision } = await native.draft());
       unsure = null;
-      await send('data.replace', { at }, diffData(null, data), () => { base = data; loaded = true; });
+      await send('data.replace', { at }, diffData(null, data), () => { base = view = data; loaded = true; });
     }),
     loadSession: () => inOrder(async () => ((await native.draft()).session as ActiveSession | null) ?? null),
-    saveSession: session => inOrder(async () => { await ready(); await send('draft.save', { session }, [], () => undefined); }),
+    saveSession: session => inOrder(async () => { await ready(); await retrying(() => send('draft.save', { session }, [], () => undefined)); }),
     finishSession: (data, sessionId) => inOrder(async () => {
       await ready();
-      await send('workout.finish', { sessionId }, diffData(base, data), () => { base = data; });
+      await put('workout.finish', { sessionId }, data, true);
     }),
     replaceData: (data, previous) => inOrder(async () => {
       await ready();
       // o Android guarda como "de antes" o que ele tem: primeiro grava o que ainda estava só na memória
       await apply(previous.data);
-      await send('data.replace', { at: previous.at }, diffData(null, data), () => { base = data; });
+      await retrying(() => send('data.replace', { at: previous.at }, diffData(null, data), () => { base = view = data; }));
+    }),
+    refresh: () => inOrder(async () => {
+      if (!loaded || !view) return null;
+      await settle();
+      if ((await native.draft()).revision !== revision) await reread();
+      if (view === base) return null;
+      const from = view;
+      view = base;
+      return { from, to: base! };
     }),
     loadPrevious: () => inOrder(async (): Promise<PreviousData | null> => {
       const records: DataRecord[] = [];
@@ -151,7 +184,7 @@ export function roomRepository(native: NativeData, keys: KeyStore, makeId: () =>
       const data = joinRecords(records);
       return data && { at, data };
     }),
-    dropPrevious: () => inOrder(async () => { await ready(); await send('previous.drop', {}, [], () => undefined); }),
+    dropPrevious: () => inOrder(async () => { await ready(); await retrying(() => send('previous.drop', {}, [], () => undefined)); }),
     loadAutoBackupKey: keys.loadAutoBackupKey,
     saveAutoBackupKey: keys.saveAutoBackupKey
   };

@@ -1,6 +1,6 @@
 // Backup do app novo e leitura de qualquer backup já exportado (novo, antigo v1 ou com senha).
 import { SCHEMA_VERSION, type AppData } from './model';
-import { decryptBackup, isEncryptedBackup } from './backup-crypto';
+import { decryptBackup, isEncryptedBackup, type EncryptedBackup } from './backup-crypto';
 import { appDataProblem, isObj, isStr } from './backup-validate';
 import { isLegacyBackupEnvelope, parseLegacyData } from './legacy/validate';
 import { migrateLegacy, type MigrationReport } from './legacy/migrate';
@@ -46,7 +46,7 @@ export function utf8Bytes(text: string): number {
 }
 
 /** Os dados do arquivo prontos para o app: plano ativo que existe, ids sem repetição e campos novos preenchidos. */
-function complete(data: AppData): AppData {
+function complete(data: AppData, now: Date): AppData {
   const ids = new Set<string>();
   const workouts = data.workouts.map(w => {
     let id = w.id;
@@ -62,7 +62,7 @@ function complete(data: AppData): AppData {
     }])) as AppData['plans'][string]['days']
   }]));
   const activePlanId = data.activePlanId && !plans[data.activePlanId] ? Object.keys(plans)[0] ?? null : data.activePlanId;
-  return normalizeAppData({ ...data, plans, workouts, activePlanId }, new Date());
+  return normalizeAppData({ ...data, plans, workouts, activePlanId }, now);
 }
 
 const NEWER = 'Este backup foi feito por uma versão mais nova do app. Atualize o app para abrir.';
@@ -84,25 +84,37 @@ export async function backupFileProblem(text: string, data: AppData, password?: 
  * Lê o texto de um arquivo de backup. Com senha errada, o arquivo protegido é recusado
  * (AES-GCM autentica); sem senha, devolve `needs-password` para a interface pedir.
  */
-export async function readBackup(text: string, password?: string): Promise<BackupReadResult> {
+export async function readBackup(text: string, password?: string, now = new Date()): Promise<BackupReadResult> {
+  const file = parseFile(text);
+  if ('kind' in file) return file;
+  const { parsed } = file;
+  if (!isSealed(parsed) || !password) return readOpen(parsed, now);
+  let inner: unknown;
+  try { inner = await decryptBackup(parsed, password); } catch { return { kind: 'invalid', reason: 'Senha incorreta ou arquivo alterado.' }; }
+  if (isObj(inner) && isEncryptedBackup(inner)) return { kind: 'invalid', reason: 'Backup protegido dentro de outro.' };
+  return readOpen(inner, now);
+}
+
+/** O mesmo, sem senha: o arquivo protegido devolve `needs-password`. */
+export function readPlainBackup(text: string, now: Date): BackupReadResult {
+  const file = parseFile(text);
+  return 'kind' in file ? file : readOpen(file.parsed, now);
+}
+
+const isSealed = (parsed: unknown): parsed is EncryptedBackup => isObj(parsed) && parsed.app === 'treino-personalizado' && isEncryptedBackup(parsed);
+
+function parseFile(text: string): { parsed: unknown } | Extract<BackupReadResult, { kind: 'invalid' }> {
   const bytes = utf8Bytes(text);
   if (bytes > MAX_BACKUP_FILE_BYTES) return { kind: 'invalid', reason: TOO_BIG };
   let parsed: unknown;
   try { parsed = JSON.parse(text); } catch { return { kind: 'invalid', reason: bytes > MAX_BACKUP_BYTES ? TOO_BIG : 'O arquivo não é um backup do app (JSON inválido).' }; }
   if (bytes > MAX_BACKUP_BYTES && !(isObj(parsed) && isEncryptedBackup(parsed))) return { kind: 'invalid', reason: TOO_BIG };
-  return readBackupObject(parsed, password);
+  return { parsed };
 }
 
-async function readBackupObject(parsed: unknown, password?: string): Promise<BackupReadResult> {
+function readOpen(parsed: unknown, now: Date): BackupReadResult {
   if (!isObj(parsed) || parsed.app !== 'treino-personalizado') return { kind: 'invalid', reason: 'O arquivo não é um backup do Treino Personalizado.' };
-
-  if (isEncryptedBackup(parsed)) {
-    if (!password) return { kind: 'needs-password' };
-    let inner: unknown;
-    try { inner = await decryptBackup(parsed, password); } catch { return { kind: 'invalid', reason: 'Senha incorreta ou arquivo alterado.' }; }
-    if (isObj(inner) && isEncryptedBackup(inner)) return { kind: 'invalid', reason: 'Backup protegido dentro de outro.' };
-    return readBackupObject(inner);
-  }
+  if (isSealed(parsed)) return { kind: 'needs-password' };
 
   const exportedAt = isStr(parsed.exportedAt) ? parsed.exportedAt : '';
   const appVersion = isStr(parsed.appVersion) ? parsed.appVersion : '';
@@ -110,13 +122,13 @@ async function readBackupObject(parsed: unknown, password?: string): Promise<Bac
     if (isObj(parsed.data) && typeof parsed.data.schemaVersion === 'number' && parsed.data.schemaVersion > SCHEMA_VERSION) return { kind: 'invalid', reason: NEWER };
     const problem = appDataProblem(parsed.data);
     return problem === null
-      ? { kind: 'ok', data: complete(parsed.data as AppData), source: 'current', exportedAt, appVersion }
+      ? { kind: 'ok', data: complete(parsed.data as AppData, now), source: 'current', exportedAt, appVersion }
       : { kind: 'invalid', reason: `O backup está incompleto ou corrompido em: ${problem}. Nada foi alterado.` };
   }
   if (isLegacyBackupEnvelope(parsed)) {
     const legacy = parseLegacyData(parsed.data);
     if (!Object.keys(legacy.values).length) return { kind: 'invalid', reason: 'O backup antigo não tem dados reconhecíveis.' };
-    const { data, report } = migrateLegacy(legacy);
+    const { data, report } = migrateLegacy(legacy, now);
     const problem = appDataProblem(data);
     if (problem !== null) return { kind: 'invalid', reason: `O backup antigo tem dados que o app não consegue usar em: ${problem}. Nada foi alterado.` };
     return { kind: 'ok', data, source: 'legacy', exportedAt, appVersion, report };

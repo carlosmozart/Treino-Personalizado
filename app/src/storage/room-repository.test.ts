@@ -173,14 +173,71 @@ test('resposta perdida não grava duas vezes nem trava as próximas', async () =
   expect(world().revision).toBe(at + 4);
 });
 
-test('nunca grava por cima do que outra tela mudou', async () => {
-  const { repo, wet, reopen, load } = await opened();
-  const other = reopen();
-  await other.load();
-  await other.repo.saveData(wet(900));
-  await expect(repo.saveData(wet(100))).rejects.toThrow('outra tela');
-  expect(diffData(wet(900), await load())).toEqual([]);
+/** O que uma tela em Kotlin faz: muda um ajuste e o carimbo dele, direto no banco. */
+async function themeElsewhere({ native, world }: Pick<ReturnType<typeof memoryNative>, 'native' | 'world'>, theme: string) {
+  const settings = world().tables.get('settings')![0]![1] as object;
+  const result = await native.send({ name: 'data.apply', version: 1, attemptId: `kotlin-${theme}-${world().revision}`, expectedRevision: world().revision, input: { changes: [
+    { c: 'settings', id: '', v: { ...settings, theme } }, { c: 'sync.changed', id: 'settings', v: `2026-10-12T14:00:0${world().revision % 10}.000Z` }
+  ] } });
+  expect(result.ok).toBe(true);
+}
+
+test('nunca grava por cima do que outra tela mudou: relê e junta', async () => {
+  const side = await opened();
+  const { repo, wet, load, data } = side;
+  await themeElsewhere(side, 'light');
+  // a página ainda não viu o tema novo, e continua mandando o antigo junto com a água
   await repo.saveData(wet(100));
+  await repo.saveData({ ...wet(100), settings: { ...data.settings, restSeconds: 45 } });
+  const saved = await load();
+  expect(saved.settings).toMatchObject({ theme: 'light', restSeconds: 45 });
+  expect(diffData(wet(100), { ...saved, settings: data.settings, sync: wet(100).sync })).toEqual([]);
+  expect(saved.sync.changed).toMatchObject({ settings: expect.stringContaining('14:00') });
+});
+
+test('a volta de uma tela em Kotlin: o ajuste dela aparece e o que estava pendente aqui não se perde', async () => {
+  const side = await roomSide(richData());
+  const store = createAppStore({ load: async () => ({ kind: 'existing', data: await side.load() }), repo: side.repo, now: () => START, makeId: () => 's1', saveDelay: 60_000 });
+  await store.getState().init();
+  await store.getState().flush();
+  store.getState().startWorkout('p1', 'SEG');
+  await store.getState().flush();
+  const revision = side.world().revision;
+  expect(await side.repo.refresh!(), 'sem novidade, a página nem é avisada').toBeNull();
+  await store.getState().adopt();
+  expect(side.world().revision, 'sem novidade, nada é gravado').toBe(revision);
+
+  await themeElsewhere(side, 'dark');
+  store.getState().run((d, t) => addWater(d, 250, t));
+  store.getState().updateSession(s => completeExercise(s, 0));
+  await store.getState().adopt();
+  const { data, session } = store.getState();
+  expect(data!.settings.theme).toBe('dark');
+  expect(session!.id).toBe('s1');
+  await store.getState().flush();
+  expect(store.getState().saveError).toBeNull();
+  expect(plain(await side.reopen().load())).toEqual(plain(data));
+  expect(side.world().draft).toEqual(plain(session));
+
+  // e concluir o treino sem ter voltado ainda também não desfaz o ajuste
+  await themeElsewhere(side, 'light');
+  expect(await store.getState().finishWorkout()).toBe('saved');
+  expect((await side.reopen().load()).settings.theme).toBe('light');
+  await store.getState().adopt();
+  expect(store.getState().data!.settings.theme).toBe('light');
+  expect(store.getState().data!.workouts.some(w => w.id === 's1')).toBe(true);
+});
+
+test('quando os dados não param de mudar, a gravação falha com aviso e não passa por cima', async () => {
+  const side = await opened();
+  const send = side.native.send;
+  let n = 0;
+  side.native.send = async r => { if (r.attemptId.startsWith('tentativa')) { side.native.send = send; await themeElsewhere(side, n++ % 2 ? 'dark' : 'light'); side.native.send = busy; } return send(r); };
+  const busy = side.native.send;
+  await expect(side.repo.saveData(side.wet(100))).rejects.toThrow('outra tela');
+  side.native.send = send;
+  await side.repo.saveData(side.wet(100));
+  expect((await side.load()).settings.theme).toBe('dark');
 });
 
 test('falta de espaço vira mensagem, e o treino continua aberto', async () => {

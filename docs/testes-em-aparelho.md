@@ -33,6 +33,8 @@ O registro não percebe três coisas: se o som foi mesmo ouvido e quantas vezes,
 - Teste sem internet: abra o app, registre uma série e exporte um backup.
 
 - No APK de teste, com um backup de verdade restaurado e pelo menos uma foto de progresso, gere o relatório. A linha **Ensaio do banco novo** deve dizer que a cópia ficou igual. Repita sem internet, e uma vez com um treino aberto.
+- No APK de teste, com o banco novo em uso, um treino aberto e o descanso contando, abra **Perfil › Sobre › Abrir a tela Sobre nova**. Troque o tema e volte pela seta, pelo gesto e pelo ícone do app. O tema deve continuar trocado, e o treino, o descanso e a rolagem, como estavam. Repita com a fonte ampliada, com o TalkBack e com "Não manter atividades" ligado.
+- Com o banco novo em uso, abra **Progresso › Histórico › Abrir o Histórico novo**. Compare dois ou três treinos com a lista de sempre: séries, setas, troféus e batimentos. Role até o fim e veja se trava.
 - Gere o relatório de novo e feche o app antes de ele aparecer. Abra e gere outra vez: a cópia deve ficar igual.
 
 ## Serviços nativos

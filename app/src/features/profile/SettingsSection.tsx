@@ -19,6 +19,7 @@ import { AlarmSettings } from './AlarmSettings';
 import { UpdateControls } from './UpdateOffer';
 import { WhatsNewButton } from './WhatsNew';
 import { CreditsButton } from './Credits';
+import { NativeAboutButton } from './NativeAbout';
 import { TestReportButton } from './TestReport';
 import { BaseSwitchCard } from '../recovery/BaseSwitch';
 import { ensureNotificationPermission, notificationsAvailable } from '../../platform/notifications';
@@ -50,6 +51,7 @@ export function AboutCard() {
   return (
     <Card title="Sobre" help="sobre">
       <p className="text-sm text-muted">Versão {__APP_VERSION__}. Ilustrações dos exercícios: Everkinetic (CC BY-SA 4.0), detalhes em Créditos e licenças.</p>
+      <NativeAboutButton />
       <UpdateControls />
       {/* os atalhos lado a lado, com espaço entre eles (antes saíam grudados) */}
       <div className="flex flex-wrap gap-x-5 gap-y-1">

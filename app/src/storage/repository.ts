@@ -13,6 +13,11 @@ export interface Repository {
   finishSession(data: AppData, sessionId: string): Promise<void>;
   /** Troca os dados pelos restaurados, guardando os de antes. */
   replaceData(data: AppData, previous: PreviousData): Promise<void>;
+  /**
+   * O que outra tela (em Kotlin) gravou desde a última vez: de onde a página partia e o que o banco tem agora. Null sem
+   * novidade. Chamar com a fila de gravação dos dados parada; quem chama passa a partir de `to`.
+   */
+  refresh?(): Promise<{ from: AppData; to: AppData } | null>;
   loadPrevious(): Promise<PreviousData | null>;
   dropPrevious(): Promise<void>;
   /** A chave do backup automático com senha; null sem senha. */

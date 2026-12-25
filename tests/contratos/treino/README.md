@@ -13,6 +13,7 @@ Os mesmos casos, lidos pelo motor em TypeScript (`app/src/domain/contract.test.t
 | `consultas.json` | Recuperação, séries da semana, resumos, recordes, níveis, equilíbrio, meta e retrospectiva |
 | `sessao.json` | O treino em andamento: descanso, supersets, aquecimento, trocas, reabrir, repetir e o que vai para o histórico |
 | `recompensas.json` | Rotação, remarcação, presença, sequência, XP, água, desafios, conquistas e modo RPG |
+| `planos.json` | Montar e editar planos: do zero, de um treino, juntar, trocar exercício, rotação e o que saiu diferente do plano |
 | `indice.json` | Todos os ids. Os dois lados falham se algum caso não for lido |
 | `gerados/` | Casos sorteados, com a resposta do TypeScript |
 
@@ -29,6 +30,10 @@ Em `do`, cada ação é uma lista: `["marcar", 0, 1]` marca a segunda série do 
 ## Como escrever um caso de recompensas
 
 `state` é o ponto de partida e `do`, o roteiro: `["presenca", "QUA"]`, `["salvar", "w000", true]` (treino da `history`, completo), `["em", "2026-10-14T15:00:00.000Z"]` (muda a hora). `from` tira os treinos e as presenças daquele dia em diante, para o roteiro refazê-los. As ações e as partes de `expected` estão em `app/src/domain/rewards-compare.ts`; `passos` traz o que cada ação avisou, ou `feito`, ou `nada`.
+
+## Como escrever um caso de planos
+
+`plans` são os planos (o primeiro é o ativo) e `about` traz nome, foco, opcional, nota e segundo treino de cada dia. Em `do`, as ações valem para o plano de `open`, o de `["abrir", "p2"]` ou o último criado: `["trocar", "SEG", "a", "Esteira"]`, `["levar", "w000"]`. Num `mudar`, `null` apaga o campo. Exercício novo recebe `n1`, `n2`… As ações estão em `app/src/domain/plan-compare.ts`; `passos` diz `feito` ou `nada`, e `planos` descreve cada plano.
 
 ## Mudar uma regra
 

@@ -48,6 +48,8 @@ export function mergePlan(target: Plan, incoming: Plan): { plan: Plan; report: M
     if (added.length || skipped) report.push({ day: k, filled: false, added: added.length, skipped });
     if (added.length) days[k] = { ...day, exercises: [...day.exercises, ...added] };
   }
+  // nada de novo: o plano não mudou, e a data dele também não
+  if (!report.some(r => r.added)) return { plan: target, report };
   const plan: Plan = { ...target, days };
   // na rotação, os treinos que encheram dias vazios entram no fim da volta
   if (target.rotation && filledKeys.length) {

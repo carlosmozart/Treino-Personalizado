@@ -82,12 +82,16 @@ data class HistoryPage<T>(val items: List<T>, val next: HistoryCursor?)
 class BadInput(message: String) : IllegalArgumentException(message)
 
 /** Os dados, para a ponte de hoje e para as telas nativas de amanhã. Chamar fora da linha principal. */
+/** Um registro só, com a revisão em que foi lido. `json` null: não existe. */
+data class RecordAt(val revision: Long, val json: String?)
+
 interface DataRepository {
     fun execute(request: OperationRequest, command: DataCommand): OperationResult
     /** O que aconteceu com um pedido; null se ele não foi gravado. */
     fun find(attemptId: String): OperationResult?
     fun stage(batchId: String, part: Int, changesJson: String)
     fun page(cursor: String?, limit: Int): RecordPage
+    fun record(category: String, id: String): RecordAt
     fun draft(): Draft
     fun previous(cursor: String?): PreviousPage?
     fun workouts(before: HistoryCursor?, limit: Int): HistoryPage<WorkoutSummary>

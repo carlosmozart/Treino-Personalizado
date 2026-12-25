@@ -1,31 +1,36 @@
 package com.treinopersonalizado.core.data
 
+import com.treinopersonalizado.core.data.TrainingJson.day
+import com.treinopersonalizado.core.data.TrainingJson.mode
+import com.treinopersonalizado.core.data.TrainingJson.technique
+import com.treinopersonalizado.core.data.TrainingJson.workout
+import com.treinopersonalizado.core.exchange.ExchangeScript
+import com.treinopersonalizado.core.exchange.Json
+import com.treinopersonalizado.core.exchange.Tree
 import com.treinopersonalizado.core.records.ExerciseName
 import com.treinopersonalizado.core.training.Action
 import com.treinopersonalizado.core.training.ActivityLevel
 import com.treinopersonalizado.core.training.Alternative
 import com.treinopersonalizado.core.training.Backoff
 import com.treinopersonalizado.core.training.BarKind
-import com.treinopersonalizado.core.training.Cardio
 import com.treinopersonalizado.core.training.CheckinXp
-import com.treinopersonalizado.core.training.DailyForm
 import com.treinopersonalizado.core.training.DateExtra
 import com.treinopersonalizado.core.training.DayMove
 import com.treinopersonalizado.core.training.Decision
 import com.treinopersonalizado.core.training.DecisionText
 import com.treinopersonalizado.core.training.Deload
-import com.treinopersonalizado.core.training.Entry
 import com.treinopersonalizado.core.training.FailurePlan
 import com.treinopersonalizado.core.training.Finisher
 import com.treinopersonalizado.core.training.Game
 import com.treinopersonalizado.core.training.LightKind
 import com.treinopersonalizado.core.training.LoadSource
 import com.treinopersonalizado.core.training.Metrics
-import com.treinopersonalizado.core.training.Mode
 import com.treinopersonalizado.core.training.Moment
 import com.treinopersonalizado.core.training.Opening
 import com.treinopersonalizado.core.training.Plan
+import com.treinopersonalizado.core.training.PlanAsk
 import com.treinopersonalizado.core.training.PlanExercise
+import com.treinopersonalizado.core.training.PlanScript
 import com.treinopersonalizado.core.training.QueryAnswers
 import com.treinopersonalizado.core.training.QueryData
 import com.treinopersonalizado.core.training.RampStep
@@ -36,19 +41,15 @@ import com.treinopersonalizado.core.training.Rotation
 import com.treinopersonalizado.core.training.RpgState
 import com.treinopersonalizado.core.training.SessionAsk
 import com.treinopersonalizado.core.training.SessionScript
-import com.treinopersonalizado.core.training.SetKind
 import com.treinopersonalizado.core.training.SetRange
 import com.treinopersonalizado.core.training.Sex
-import com.treinopersonalizado.core.training.Technique
 import com.treinopersonalizado.core.training.TrainingData
 import com.treinopersonalizado.core.training.TrainingSet
 import com.treinopersonalizado.core.training.TrainingSettings
 import com.treinopersonalizado.core.training.VolumeOptions
 import com.treinopersonalizado.core.training.WeekStart
 import com.treinopersonalizado.core.training.Weekday
-import com.treinopersonalizado.core.training.WeighIn
 import com.treinopersonalizado.core.training.WeightGoal
-import com.treinopersonalizado.core.training.Workout
 import java.util.TimeZone
 import org.json.JSONArray
 import org.json.JSONObject
@@ -93,18 +94,25 @@ object EngineCompare {
             .put("rewards", RewardScript(rewards(json, data), zone).let { script ->
                 list(ask.objects("rewards").map { JSONObject.wrap(script.run(RewardAsk(it.getLong("now"), actions(it.getJSONArray("actions")), it.text("from"))))!! })
             })
+            .put("plans", PlanScript(data, zone) { ExerciseName.key(it) in cardio }.let { script ->
+                list(ask.objects("plans").map { JSONObject.wrap(script.run(PlanAsk(it.getLong("now"), it.text("plan"), actions(it.getJSONArray("actions")))))!! })
+            })
+            .put("exchange", ExchangeScript(zone).let { script -> list(ask.objects("exchange").map { Json.write(script.run(tree(it))) }) })
     }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun tree(o: JSONObject) = plain(o) as Tree
 
     private fun actions(list: JSONArray): List<Action> = List(list.length()) { i ->
         val a = list.getJSONArray(i)
-        Action(a.getString(0), List(a.length() - 1) { j ->
-            when (val v = a.get(j + 1)) {
-                JSONObject.NULL -> null
-                is JSONObject -> v.fieldNames().associateWith(v::get)
-                is JSONArray -> List(v.length(), v::get)
-                else -> v
-            }
-        })
+        Action(a.getString(0), List(a.length() - 1) { j -> plain(a.get(j + 1)) })
+    }
+
+    private fun plain(v: Any?): Any? = when (v) {
+        JSONObject.NULL -> null
+        is JSONObject -> v.fieldNames().associateWith { plain(v.get(it)) }
+        is JSONArray -> List(v.length()) { plain(v.get(it)) }
+        else -> v
     }
 
     private fun list(items: List<Any>) = JSONArray(items)
@@ -121,36 +129,8 @@ object EngineCompare {
 
     // ---------- os dados do app, só o que o motor lê ----------
 
-    private fun JSONObject.objects(key: String): List<JSONObject> = optJSONArray(key)?.let { a -> List(a.length()) { a.getJSONObject(it) } }.orEmpty()
     private fun JSONObject.numbers(key: String): List<Double> = optJSONArray(key)?.let { a -> List(a.length()) { a.getDouble(it) } }.orEmpty()
-    private fun JSONObject.text(key: String): String? = if (isNull(key)) null else getString(key)
-    private fun JSONObject.number(key: String): Double? = if (isNull(key)) null else getDouble(key)
-    private fun JSONObject.whole(key: String): Int? = if (isNull(key)) null else getInt(key)
     private fun JSONObject.fieldNames(): List<String> = keys().asSequence().toList()
-
-    private fun day(wire: String) = Weekday.entries.first { it.wire == wire }
-    private fun mode(o: JSONObject) = o.getString("mode").let { m -> Mode.entries.first { it.wire == m } }
-    private fun technique(wire: String) = Technique.entries.first { it.wire == wire }
-
-    private fun set(o: JSONObject) = TrainingSet(
-        reps = o.getInt("reps"), weight = o.getDouble("weight"), kind = if (o.getString("kind") == SetKind.WARMUP.wire) SetKind.WARMUP else SetKind.WORK,
-        failure = o.optBoolean("failure"), amrap = o.optBoolean("amrap"), backoff = o.optBoolean("backoff"), technique = o.text("technique")?.let(::technique), rpe = o.number("rpe"), at = o.text("at"), note = o.text("note"),
-    )
-
-    private fun entry(o: JSONObject) = Entry(
-        name = o.getString("name"), mode = mode(o), sets = o.objects("sets").map(::set), key = o.getString("key"), perSide = o.optBoolean("perSide"),
-        aggregated = o.optBoolean("aggregated"), added = o.optBoolean("added"), slot = o.text("slot"), slotDay = o.text("slotDay")?.let(::day), slotPlan = o.text("slotPlan"),
-        cardio = o.optJSONObject("cardio")?.let { Cardio(it.number("minutes") ?: 0.0, it.number("km") ?: 0.0, it.whole("level")) }, note = o.text("note"),
-    )
-
-    private fun workout(o: JSONObject) = Workout(
-        id = o.getString("id"), date = o.getString("date"), entries = o.objects("entries").map(::entry), startedAt = o.text("startedAt"),
-        endedAt = o.text("endedAt"), durationMin = o.number("durationMin"),
-        planId = o.text("planId"), day = o.text("dayKey")?.let(::day), deload = o.optBoolean("deload"),
-        light = o.text("light")?.let { l -> LightKind.entries.first { it.wire == l } },
-        form = o.optJSONObject("form")?.let { DailyForm(it.whole("sono"), it.whole("energia"), it.whole("dor"), it.whole("estresse")) },
-        dayName = o.text("dayName"), autoFinished = o.optBoolean("autoFinished"), skipped = o.optJSONArray("skipped")?.let { a -> List(a.length()) { a.getString(it) } }.orEmpty(),
-    )
 
     private fun exercise(o: JSONObject) = PlanExercise(
         id = o.getString("id"), name = o.getString("name"), mode = mode(o), sets = o.getInt("sets"), reps = o.getInt("reps"), weight = o.getDouble("weight"),
@@ -176,8 +156,12 @@ object EngineCompare {
         return Plan(o.getString("id"), days.fieldNames().associate { day(it) to days.getJSONObject(it).objects("exercises").map(::exercise) }, o.text("progression") == "linear",
             days.fieldNames().associate { day(it) to days.getJSONObject(it).getString("name") }, days.fieldNames().associate { day(it) to days.getJSONObject(it).getString("focus") },
             days.fieldNames().filter { days.getJSONObject(it).getBoolean("optional") }.map(::day).toSet(),
-            o.optJSONObject("rotation")?.let { r -> Rotation(r.getJSONArray("order").let { a -> List(a.length()) { i -> a.getString(i).let { if (it == "rest") null else day(it) } } }, r.getInt("perWeek"), r.text("restartAt"), r.whole("startIndex")) })
+            o.optJSONObject("rotation")?.let { r -> Rotation(r.getJSONArray("order").let { a -> List(a.length()) { i -> a.getString(i).let { if (it == "rest") null else day(it) } } }, r.getInt("perWeek"), r.text("restartAt"), r.whole("startIndex")) },
+            days.mapNotNullDays { it.text("note")?.ifEmpty { null } }, days.mapNotNullDays { it.text("second")?.let(::day) },
+            o.text("name").orEmpty(), o.text("description").orEmpty(), o.text("trainingTime").orEmpty(), o.text("createdAt").orEmpty(), o.text("updatedAt").orEmpty())
     }
+
+    private fun <T : Any> JSONObject.mapNotNullDays(read: (JSONObject) -> T?): Map<Weekday, T> = fieldNames().mapNotNull { k -> read(getJSONObject(k))?.let { day(k) to it } }.toMap()
 
     private fun settings(o: JSONObject): TrainingSettings {
         fun bar(wire: String) = BarKind.entries.first { it.wire == wire }
@@ -195,7 +179,7 @@ object EngineCompare {
         )
     }
 
-    private fun weighIns(data: JSONObject) = data.objects("weighIns").map { WeighIn(it.getString("date"), it.getDouble("weight")) }
+    private fun weighIns(data: JSONObject) = data.objects("weighIns").map(TrainingJson::weighIn)
 
     private fun queries(json: JSONObject, data: TrainingData, volume: VolumeOptions): QueryData {
         val settings = json.getJSONObject("settings")
@@ -234,11 +218,5 @@ object EngineCompare {
         )
     }
 
-    /** As opções de volume escolhidas em Perfil. */
-    private fun body(data: JSONObject): VolumeOptions {
-        val settings = data.getJSONObject("settings")
-        val weighIns = weighIns(data)
-        val profile = data.number("weightKg")
-        return VolumeOptions(settings.optBoolean("volumeWarmup"), if (settings.optBoolean("volumeBodyweight")) { date -> Metrics.bodyWeightAt(weighIns, profile, date) } else null)
-    }
+    private fun body(data: JSONObject) = TrainingJson.volume(data.getJSONObject("settings"), weighIns(data), data.number("weightKg"))
 }

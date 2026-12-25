@@ -198,7 +198,8 @@ class AppBaseTest {
         assertEquals(2, File(root, "room/fotos").listFiles()!!.size)
         reopen()
         assertEquals("room done", state())
-        assertEquals(1, File(root, "room/fotos").listFiles()!!.size)
+        // o Windows ainda lista por um instante o nome do que já apagou
+        assertEquals(1, File(root, "room/fotos").listFiles()!!.count { it.exists() })
         assertEquals(sha(image), sha(read("f2", 0)))
         assertThrows(IOException::class.java) { read("f1", 0) }
     }

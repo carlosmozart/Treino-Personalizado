@@ -26,6 +26,7 @@ import com.treinopersonalizado.core.records.HistoryPage
 import com.treinopersonalizado.core.records.PLANS
 import com.treinopersonalizado.core.records.Place
 import com.treinopersonalizado.core.records.PreviousPage
+import com.treinopersonalizado.core.records.RecordAt
 import com.treinopersonalizado.core.records.RecordChange
 import com.treinopersonalizado.core.records.RecordPage
 import com.treinopersonalizado.core.records.WORKOUTS
@@ -248,6 +249,12 @@ class RoomDataRepository(private val db: TrainingDatabase) : DataRepository {
             after = -1
         }
         return RecordPage(revision(), records, null)
+    }
+
+    override fun record(category: String, id: String): RecordAt = reading {
+        if (category !in DataContract.CATEGORIES) throw BadInput("categoria desconhecida")
+        val table = tableOf(category)
+        RecordAt(revision(), table.position(id)?.let { table.read(it - 1, 1).single().json })
     }
 
     override fun draft(): Draft = reading { Draft(revision(), dao.draft()?.json) }

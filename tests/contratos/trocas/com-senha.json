@@ -1,0 +1,21 @@
+{
+ "about": "Dados e senha inventados; sal e iv fixos só para o teste.",
+ "password": "Coração de aço 7",
+ "content": "{\"app\":\"treino-personalizado\",\"texto\":\"ação 😀\",\"n\":42.5}",
+ "file": {
+  "app": "treino-personalizado",
+  "backupVersion": 2,
+  "encrypted": true,
+  "appVersion": "3.43.0",
+  "exportedAt": "2026-10-15T12:00:00.000Z",
+  "algorithm": "AES-GCM",
+  "kdf": {
+   "name": "PBKDF2",
+   "hash": "SHA-256",
+   "iterations": 100000
+  },
+  "salt": "AAcOFRwjKjE4P0ZNVFtiaQ==",
+  "iv": "AAsWISw3Qk1YY255",
+  "ciphertext": "AOKQyVNch6biMZv1v/zoLbpWkOfCQqdDdU2lWyUkBeZLW/Rlx68zxw7WDncHmkZ3G8e2wzaY3/Yd3Yc9Q9Hh4BBFJCiyyTte9iEbT0A="
+ }
+}

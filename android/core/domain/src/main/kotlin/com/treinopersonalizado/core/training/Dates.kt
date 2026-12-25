@@ -54,13 +54,18 @@ object Dates {
         }
     }
 
+    /** Na hora que se repete ou que não existe (horário de verão), vale o fuso de antes da mudança, como no JavaScript. */
     private fun fromLocal(local: Long, zone: TimeZone): Long {
-        val guess = local - zone.getOffset(local - zone.rawOffset)
-        return local - zone.getOffset(guess)
+        val before = zone.getOffset(local - DAY_MS)
+        val after = zone.getOffset(local + DAY_MS)
+        return local - if (zone.getOffset(local - before) != before && zone.getOffset(local - after) == after) after else before
     }
 
     /** O instante de uma hora do dia, no fuso dado. */
     fun at(key: String, hour: Int, zone: TimeZone, minute: Int = 0): Long = fromLocal(toEpochDay(key) * DAY_MS + hour * 3_600_000L + minute * 60_000L, zone)
+
+    /** O dia existe no calendário ("2026-02-30" tem o formato certo e não existe)? */
+    fun exists(key: String): Boolean = runCatching { fromEpochDay(toEpochDay(key)) == key }.getOrDefault(false)
 
     /** "2026-10-15T13:00:00.000Z", como o app grava. */
     fun iso(epochMs: Long): String {

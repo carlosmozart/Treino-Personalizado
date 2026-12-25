@@ -4,6 +4,7 @@ import android.content.Context
 import com.treinopersonalizado.core.bridge.ActiveBase
 import com.treinopersonalizado.core.bridge.MigrationState
 import com.treinopersonalizado.core.records.BadInput
+import com.treinopersonalizado.core.records.DataRepository
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -87,6 +88,12 @@ class AppBase(
         // recuperar uma base que já valia não depende da liberação
         if (!maySwitch && !lost) throw BadInput("a troca não está liberada neste app")
         return if (method == "promote") promote(input.need("generation"), input.need("at"), lost) else copy.call(method, input)
+    }
+
+    /** Para as telas em Kotlin (KT16): o mesmo banco que a página usa. Null enquanto a base for outra ou não abrir. */
+    fun <T : Any> withData(work: (DataRepository) -> T): T? {
+        val now = status()
+        return if (now.base == ActiveBase.ROOM && now.migration == MigrationState.DONE) work(copy.repository()) else null
     }
 
     private fun promote(generation: String, at: String, replacing: Boolean): JSONObject {

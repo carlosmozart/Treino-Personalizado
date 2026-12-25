@@ -82,7 +82,7 @@ it('toda marca do roteiro é gravada em algum lugar: página ou Android', () => 
   const page = Object.values(import.meta.glob<string>(['../**/*.ts', '../**/*.tsx', '!../**/*.test.*', '!../domain/test-checklist.ts'], { query: '?raw', import: 'default', eager: true })).join('\n');
   // mark('x'), mark(cond ? 'x' : 'y') e { mark: 'x' }
   const known = new Set([...page.matchAll(/\bmark(?:\(|: )[^;\n]*/g)].flatMap(m => [...m[0].matchAll(/'([a-z.-]+)'/g)].map(q => q[1])));
-  const dynamic = /^font\./;
+  const dynamic = /^(font\.|screen\.(sobre|historico))/;
   const missing = CHECKLIST.flatMap(c => c.needs).filter(k => !known.has(k) && !dynamic.test(k) && !nativeCore.journalMarks.includes(k));
   expect(missing).toEqual([]);
 });

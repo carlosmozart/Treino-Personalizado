@@ -16,6 +16,7 @@ import { rehearsalLines } from '../../storage/rehearsal';
 import { readEvents, readMarks } from '../../platform/event-log';
 import { hcStatus, healthConnectExists } from '../../platform/health-connect';
 import { describeCore, engineBridge, parseDescription } from '../../platform/native-core';
+import { takeAction, useNativeScreens } from '../../platform/native-screens';
 import { restTimerPlugin } from '../../platform/rest-timer';
 import { isNative } from '../../platform/platform';
 import { deviceFrom } from '../../platform/problem-report';
@@ -141,6 +142,9 @@ async function gather(): Promise<Gathered | null> {
 /** Relatório de conferência: a pessoa vê o texto inteiro antes de salvar; nada é enviado. */
 export function TestReportButton() {
   const [open, setOpen] = useState(false);
+  // KT16: pedido pela tela Sobre em Kotlin
+  const asked = useNativeScreens(s => s.action === 'relatorio');
+  useEffect(() => { if (asked) { takeAction(); setOpen(true); } }, [asked]);
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className="h-11 font-semibold text-primary">Gerar relatório</button>

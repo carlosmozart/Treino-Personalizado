@@ -16,7 +16,7 @@ object Challenges {
         return "${total / 12}-${(total % 12 + 1).toString().padStart(2, '0')}"
     }
 
-    private fun thousands(n: Int) = n.toString().reversed().chunked(3).joinToString(".").reversed()
+    internal fun thousands(n: Long) = n.toString().reversed().chunked(3).joinToString(".").reversed()
 
     fun of(data: RewardData, month: String): List<Challenge> {
         fun workouts(m: String) = data.workouts.filter { it.date.startsWith("$m-") }
@@ -34,7 +34,7 @@ object Challenges {
         val usual = average(::volume)
         if (usual > 0) {
             val kg = maxOf(1000, Math.ceil(usual * 1.05 / 500).toInt() * 500)
-            add("volume", "Volume", "${thousands(kg)} kg levantados em $name", kg, Math.round(volume(here)).toInt())
+            add("volume", "Volume", "${thousands(kg.toLong())} kg levantados em $name", kg, Math.round(volume(here)).toInt())
         }
         // o terceiro muda a cada mês
         val third = listOf("recordes", "pesagens", "grupos")[month.drop(5).toInt() % 3]

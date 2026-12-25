@@ -1,5 +1,7 @@
 package com.treinopersonalizado.core.training
 
+import java.util.Locale
+
 /** Onde a pessoa está na volta. */
 data class RotationState(
     /** Treinos distintos, na ordem das letras. */
@@ -107,4 +109,22 @@ object Rotations {
 
     fun restart(plan: Plan, now: Long): Plan = plan.rotation?.let { plan.with(it.order, null, Dates.iso(now)) } ?: plan
     fun perWeek(plan: Plan, n: Int): Plan = plan.rotation?.let { plan.copy(rotation = it.copy(perWeek = n.coerceIn(1, 7))) } ?: plan
+
+    /** Começa pela ordem da semana, com a meta igual ao número de treinos obrigatórios. */
+    fun enable(plan: Plan): Plan {
+        if (plan.rotation != null) return plan
+        val order = Weekday.entries.filter(plan::has)
+        val required = order.count { it !in plan.optionalDays }
+        return plan.copy(rotation = Rotation(order, (if (required > 0) required else order.size).coerceIn(1, 7)))
+    }
+
+    fun disable(plan: Plan): Plan = if (plan.rotation == null) plan else plan.copy(rotation = null)
+
+    /** Tira os dias que repetem o treino de um anterior (A, B, A na semana), senão a volta o teria duas vezes. */
+    fun withoutRepeats(plan: Plan): Plan {
+        val seen = mutableSetOf<List<String>>()
+        return Weekday.entries.filter(plan::has).fold(plan.copy()) { p, day ->
+            if (seen.add(plan.days.getValue(day).map { it.name.trim().lowercase(Locale.ROOT) })) p else p.with(day, PlanDay())
+        }
+    }
 }

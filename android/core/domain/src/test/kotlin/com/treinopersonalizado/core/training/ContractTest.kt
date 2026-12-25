@@ -70,6 +70,7 @@ class ContractTest {
     private fun entry(o: JSONObject, name: String) = Entry(
         o.text("exercise") ?: name, mode(o), sets(o.getJSONArray("sets").strings()),
         perSide = o.optBoolean("perSide"), aggregated = o.optBoolean("aggregated"), slot = o.text("slot"),
+        added = o.optBoolean("added"), slotDay = o.text("slotDay")?.let(::day), slotPlan = o.text("slotPlan"),
         cardio = o.optJSONObject("cardio")?.let { Cardio(it.getDouble("minutes"), it.getDouble("km"), it.whole("level")) },
     )
 
@@ -78,7 +79,7 @@ class ContractTest {
         entries = (o.optJSONArray("entries")?.objects() ?: listOf(o)).map { entry(it, name) },
         day = o.text("day")?.let(::day), light = light(o), deload = o.optBoolean("deload"),
         form = o.optJSONObject("form")?.let { DailyForm(it.whole("sono"), it.whole("energia"), it.whole("dor"), it.whole("estresse")) },
-        durationMin = o.number("durationMin"),
+        durationMin = o.number("durationMin"), dayName = o.text("dayName"),
     )
 
     private fun workouts(list: JSONArray?, name: String) = list?.objects().orEmpty().mapIndexed { i, o -> workout(o, i, name) }
@@ -288,6 +289,26 @@ class ContractTest {
         return if (want == null) all - "catalogo" else all.filterKeys { want.has(it) }
     }
 
+    private fun plans(c: JSONObject, want: JSONObject?): Any {
+        val plans = c.getJSONArray("plans").objects().map { o ->
+            val days = o.getJSONObject("days")
+            val about = o.optJSONObject("about") ?: JSONObject()
+            val base = Plan(
+                o.getString("id"), emptyMap(), o.optBoolean("linear"),
+                rotation = o.optJSONObject("rotation")?.let { r -> Rotation(r.getJSONArray("order").strings().map { s -> if (s == "rest") null else day(s) }, r.getInt("perWeek"), r.text("restartAt"), r.whole("startIndex")) },
+                name = o.text("name") ?: "Plano", createdAt = "2026-10-01", updatedAt = "2026-10-01",
+            )
+            Weekday.entries.fold(base) { p, d ->
+                val a = about.optJSONObject(d.wire) ?: JSONObject()
+                p.with(d, PlanDay(a.text("name").orEmpty(), a.text("focus").orEmpty(), a.optBoolean("optional"), days.optJSONArray(d.wire)?.objects().orEmpty().mapIndexed { i, x -> exercise(x, "${d.wire}-$i") }, a.text("note"), a.text("second")?.let(::day)))
+            }
+        }
+        val zone = TimeZone.getTimeZone(c.text("timeZone") ?: "America/Sao_Paulo")
+        val all = PlanScript(TrainingData(workouts(c.optJSONArray("history"), ""), plans, activePlanId = plans.firstOrNull()?.id), zone) { groups[ExerciseName.key(it)] == "Cardio" }
+            .run(PlanAsk(Dates.instant(c.getString("now"), zone)!!, c.text("open") ?: plans.firstOrNull()?.id, c.getJSONArray("do").map { a -> (a as JSONArray).toList().let { Action(it[0] as String, it.drop(1)) } }))
+        return if (want == null) all else all.filterKeys { want.has(it) }
+    }
+
     private val weekdays = listOf("segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo")
 
     private fun dates(c: JSONObject): Map<String, Any?> {
@@ -321,6 +342,7 @@ class ContractTest {
             "consulta" -> show(query(c)) to show(want)
             "sessao" -> show(session(c, want as? JSONObject)) to show(want)
             "recompensas" -> show(rewards(c, want as? JSONObject)) to show(want)
+            "planos" -> show(plans(c, want as? JSONObject)) to show(want)
             "datas" -> show(dates(c)) to show(want)
             "deload" -> show(deload(c)) to show(want)
             else -> error("tipo de caso desconhecido: $kind")
@@ -349,7 +371,7 @@ class ContractTest {
 
     @Test
     fun casosSorteadosIguaisAosDoTypeScript() {
-        for (name in listOf("aberturas", "medidas", "saude", "consultas", "sessoes", "recompensas")) check(read(File(folder, "gerados/$name.json")).also { assertTrue(it.size >= 150) })
+        for (name in listOf("aberturas", "medidas", "saude", "consultas", "sessoes", "recompensas", "planos")) check(read(File(folder, "gerados/$name.json")).also { assertTrue(it.size >= 150) })
     }
 
     @Test

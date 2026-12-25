@@ -4,7 +4,8 @@ import { ErrorBoundary } from './ui/ErrorBoundary';
 import { App } from './App';
 import { isNative } from './platform/platform';
 import { flushOnHide, repo, useAppStore } from './store';
-import { listenBack } from './store/ui-store';
+import { listenBack, useUiStore } from './store/ui-store';
+import { startNativeScreens } from './platform/native-screens';
 import { installGlobalErrorHandlers, useErrorLog } from './platform/error-log';
 import { logEvent, startEventLog } from './platform/event-log';
 import { startTrace } from './features/diagnostics/trace';
@@ -66,6 +67,10 @@ void useAppStore.getState().init().then(() => {
     ['Lembretes', startDoseRemindersSync],
     ['Descanso na notificação', startRestNativeSync],
     ['Relógio', startWatchSync],
+    ['Telas em Kotlin', () => {
+      const { flush, adopt } = useAppStore.getState();
+      startNativeScreens({ flush, adopt, show: () => useUiStore.getState().setTab('perfil') }).catch(e => useErrorLog.getState().report(e, 'Telas em Kotlin'));
+    }],
     ['Virada do dia', () => startDayWatcher(() => useAppStore.getState().run(dailyCheck))]
   ];
   for (const [where, start] of starts) {

@@ -10,6 +10,7 @@ import type { RewardEvent } from '../domain/rewards';
 import { repeatSession, startSession, type ActiveSession } from '../domain/session';
 import { createPersister, type Persister } from '../storage/persister';
 import { SessionConflictError } from '../storage/app-db';
+import { mergeData } from '../storage/records';
 import type { Repository } from '../storage/repository';
 import type { StartupResult } from '../storage/startup';
 
@@ -63,6 +64,8 @@ export interface AppState {
   /** `at`: a hora do fim (W4: o treino esquecido acaba na última série mais o descanso). */
   finishWorkout(at?: Date, auto?: boolean): Promise<FinishOutcome>;
   takeEvents(): RewardEvent[];
+  /** KT16: traz para a tela o que uma tela em Kotlin gravou, sem perder o que mudou aqui. */
+  adopt(): Promise<void>;
   /** Grava o que estiver pendente (ao sair do app, antes de exportar). */
   flush(): Promise<void>;
 }
@@ -272,6 +275,17 @@ export function createAppStore(deps: AppStoreDeps) {
         const { events } = get();
         if (events.length) set({ events: [] });
         return events;
+      },
+
+      adopt() {
+        return dataPersister.exclusive(async () => {
+          const news = await deps.repo.refresh?.();
+          const mine = get().data;
+          if (!news || !mine) return;
+          const data = mergeData(news.from, mine, news.to);
+          set({ data });
+          if (data !== news.to || dataPersister.pending) dataPersister.schedule(data);
+        });
       },
 
       async flush() {

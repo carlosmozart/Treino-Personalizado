@@ -9,6 +9,7 @@ import type { AppData, UserProfile } from './model';
 export function ageFrom(birthdate: string, now: Date): number | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(birthdate)) return null;
   const born = fromDateKey(birthdate);
+  if (toDateKey(born) !== birthdate) return null;
   let age = now.getFullYear() - born.getFullYear();
   if (toDateKey(now).slice(5) < birthdate.slice(5)) age--;
   return age >= 0 && age < 130 ? age : null;

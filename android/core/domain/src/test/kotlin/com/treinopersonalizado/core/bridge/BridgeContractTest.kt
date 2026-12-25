@@ -20,6 +20,8 @@ class BridgeContractTest {
         assertEquals(names("migrations"), MigrationState.entries.map { it.wire }.toSet())
         assertEquals(names("features"), Feature.entries.map { it.wire }.toSet())
         assertEquals(names("errorCodes"), ErrorCode.entries.map { it.name }.toSet())
+        assertEquals(names("nativeRoutes"), NativeRoute.entries.map { it.wire }.toSet())
+        assertEquals(names("returnActions"), ReturnAction.entries.map { it.wire }.toSet())
     }
 
     @Test

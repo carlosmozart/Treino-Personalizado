@@ -145,11 +145,15 @@ export function parseTypedLine(text: string, pool: NamePool): TypedLine | null {
     timed = true;
   }
   if (reps === undefined || !reps.length) return fail('Faltam as séries e as repetições (ex.: 3x10).');
-  const count = p.sets !== undefined && reps.length === 1 ? p.sets : reps.length;
+  // "3x8-12" é uma faixa: o app não sabe quantas saíram em cada série, e adivinhar estragaria o histórico
+  if (p.sets !== undefined && reps.length > 1 && reps.length !== p.sets) return fail('Diga as repetições de cada série (ex.: 3x12-10-8).');
+  const count = p.sets ?? reps.length;
+  // antes de montar a lista: "99999999999x10" travaria a tela enquanto a pessoa digita
+  if (!(count >= 1 && count <= 20)) return fail('Algum número está fora do normal.');
   const repsOf = fill(reps, count);
   const weights = p.bodyweight || !p.weights?.length ? fill([0], count) : fill(p.weights, count);
   const maxReps = timed ? 3600 : 100;
-  if (count < 1 || count > 20 || repsOf.some(r => !(r >= 1) || r > maxReps || !Number.isInteger(r)) || weights.some(w => !(w >= 0) || w > 600)) {
+  if (repsOf.some(r => !(r >= 1) || r > maxReps || !Number.isInteger(r)) || weights.some(w => !(w >= 0) || w > 600)) {
     return fail('Algum número está fora do normal.');
   }
   const kind: SetKind = p.warmup ? 'warmup' : 'work';

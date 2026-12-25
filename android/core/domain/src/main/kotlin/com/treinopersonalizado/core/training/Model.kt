@@ -74,6 +74,23 @@ data class Workout(
     val skipped: List<String> = emptyList(),
     /** Salvo sozinho, depois de esquecido aberto. */
     val autoFinished: Boolean = false,
+    /** De onde veio: do app, de um registro antigo ou de outro aplicativo. */
+    val source: String? = null,
+    val importedFrom: String? = null,
+    val heart: Heart? = null,
+    /** A pessoa disse que os batimentos não são deste treino: o app não os busca de novo. */
+    val heartOff: Boolean = false,
+)
+
+/** Batimentos de um treino, do relógio. */
+data class Heart(
+    val avg: Int, val max: Int, val min: Int,
+    /** Quantas medidas: com poucas, a média vale menos. */
+    val count: Int,
+    /** Duração da sessão gravada no relógio, quando os batimentos vieram dela. */
+    val watchMin: Int? = null,
+    /** O aplicativo que gravou as medidas. */
+    val origin: String? = null,
 )
 
 data class Finisher(val technique: Technique, val sets: Int)
@@ -127,9 +144,26 @@ data class Plan(
     val optionalDays: Set<Weekday> = emptySet(),
     /** Rotação A/B/C; nula na semana fixa. */
     val rotation: Rotation? = null,
+    /** Observação do treino inteiro, por dia. */
+    val notes: Map<Weekday, String> = emptyMap(),
+    /** O segundo treino fixo do dia: outro dia deste plano, feito depois. */
+    val second: Map<Weekday, Weekday> = emptyMap(),
+    val name: String = "", val description: String = "", val trainingTime: String = "", val createdAt: String = "", val updatedAt: String = "",
 ) {
     fun has(day: Weekday) = !days[day].isNullOrEmpty()
+
+    fun day(day: Weekday) = PlanDay(names[day].orEmpty(), focus[day].orEmpty(), day in optionalDays, days[day].orEmpty(), notes[day], second[day])
+
+    fun with(day: Weekday, value: PlanDay) = copy(
+        days = days + (day to value.exercises), names = names + (day to value.name), focus = focus + (day to value.focus), optionalDays = if (value.optional) optionalDays + day else optionalDays - day,
+        notes = if (value.note.isNullOrEmpty()) notes - day else notes + (day to value.note), second = if (value.second == null) second - day else second + (day to value.second),
+    )
 }
+
+/** Um dia do plano, com tudo o que é dele; vazio é descanso. */
+data class PlanDay(
+    val name: String = "", val focus: String = "", val optional: Boolean = false, val exercises: List<PlanExercise> = emptyList(), val note: String? = null, val second: Weekday? = null,
+)
 
 /** A volta: treinos, que podem se repetir, e descansos (nulos). */
 data class Rotation(

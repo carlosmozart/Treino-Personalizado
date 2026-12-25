@@ -55,11 +55,14 @@ test('o pedido e as respostas que o Android repete', async () => {
   const data = appOf(3), ask = engineAsk(data, NOW);
   // ações com lista e com nulo atravessam a ponte
   ask.rewards.push({ now: NOW.getTime(), actions: [['a mais', '2026-10-15', ['TER', 'SEX']], ['falta', '2026-10-13', null], ['classe', 'bruxo']] });
+  ask.plans.push({ now: NOW.getTime(), plan: null, actions: [['do zero', 'Novo', ['TER', 'SEX'], false], ['por', 'TER', 'Remo', null, 12], ['mudar', 'TER', 'n1', { finisher: { technique: 'drop', sets: 1 }, toFailure: [1, 2], backoff: { percent: 70 }, stack: [10, 17.5], tip: null }], ['abrir', 'p1'], ['dia', 'SEG', { note: 'com calma', second: 'QUA' }]] });
   const answers = engineAnswers(data, ask);
   expect(ask.openings.length).toBeGreaterThan(30);
   expect(data.workouts.length).toBeGreaterThan(60);
   expect(JSON.stringify(ask)).not.toContain('não sai da página');
   expect(answers.rewards[2]!.passos.filter(p => p.startsWith('salvar')).length).toBeGreaterThan(9);
+  expect(answers.plans.at(-1)!.passos).toEqual(['do zero: feito', 'por: feito', 'mudar: feito', 'dia: feito']);
+  expect(answers.plans.flatMap(p => p.passos).some(p => p.startsWith('levar: feito'))).toBe(true);
   await expect(`${JSON.stringify({ ask, answers })}\n`).toMatchFileSnapshot('../../../tests/contratos/treino/gerados/motor.json');
 });
 
@@ -77,6 +80,8 @@ test('igual, nada a dizer; diferente, o tipo e onde', () => {
   (theirs.queries.mapa as string[]).pop();
   theirs.rewards[0]!.inicio[2] = 'outra sequência';
   theirs.rewards[1]!.saldo.pop();
+  theirs.plans[0]!.planos[0] = 'outro plano';
+  theirs.exchange[0] = theirs.exchange[0]!.replace('"loads":true', '"loads":false');
   const diff = compareEngines(data, ask, ours, theirs);
   expect(diff.kinds).toMatchObject({ séries: 1 });
   expect(diff.kinds.volume).toBe(2);
@@ -85,6 +90,8 @@ test('igual, nada a dizer; diferente, o tipo e onde', () => {
   expect(diff.kinds.mapa).toBe(2);
   expect(diff.kinds['recompensas: inicio']).toBe(1);
   expect(diff.kinds['recompensas: saldo']).toBe(2);
+  expect(diff.kinds['planos: planos']).toBe(1);
+  expect(diff.kinds['arquivos: plano sai']).toBe(1);
   expect(diff.details[0]).toContain('Kotlin: [1x1');
   // as linhas de sempre não citam exercício nem carga
   expect(engineLines(diff)[0]).toMatch(/^\d+ respostas comparadas, \d+ diferentes: séries 1, volume 2/);

@@ -1,23 +1,21 @@
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
-import { withoutWeekday } from '../../domain/text';
-import { heartText, setHeartOff } from '../../domain/watch';
-import { originName } from '../watch/origin';
+import { setHeartOff } from '../../domain/watch';
+import { entryText, historyMonths, monthTitle, setLines, setNotes, watchHeartText, workoutMeta, workoutTitle } from '../../domain/history-view';
+import { NativeHistoryButton } from './NativeHistory';
 import { visibleCards, type ProgressCardId } from '../../domain/progress-layout';
 import { ProgressLayoutSheet, useProgressLayout } from './ProgressLayoutSheet';
 import { WeeklySetsCard } from './WeeklySetsCard';
 import { ReopenButton } from '../workout/WorkoutExtras';
-import { bestsBefore, recordLabel, trophiesFor } from '../../domain/set-records';
 import { ChallengesCard } from './ChallengesCard';
-import { previousWorkSets, setTrends, TREND_ARROW } from '../../domain/set-compare';
+import { TREND_ARROW } from '../../domain/set-compare';
 import { YearReviewLinks } from '../year-review/YearReview';
 import { deleteWorkout, restoreWorkout } from '../../domain/actions';
 import { SwipeRow } from '../../ui/SwipeRow';
-import { isAssisted } from '../../domain/assisted';
 import { fromDateKey } from '../../domain/dates';
 import type { Workout, WorkoutEntry } from '../../domain/model';
-import { heatmap, historyByMonth, muscleBalance, statsSummary, untrainedGroups, weeklyVolume, type HeatLevel } from '../../domain/stats';
+import { heatmap, muscleBalance, statsSummary, untrainedGroups, weeklyVolume, type HeatLevel } from '../../domain/stats';
 import { LibrarySheet } from '../plan/LibrarySheet';
-import { describeEntry, entryMinutes, volumeBasis, volumeOptions, workoutVolume } from '../../domain/workouts';
+import { volumeBasis, volumeOptions, workoutVolume } from '../../domain/workouts';
 import { useVolumeOptions } from '../../hooks/use-volume-options';
 import { useAppStore } from '../../store';
 import { useUiStore, type ProgressView } from '../../store/ui-store';
@@ -31,7 +29,6 @@ import { PastWorkoutButton } from './PastWorkoutSheet';
 import { HistoryCalendar } from './HistoryCalendar';
 import { toDateKey, type DateKey } from '../../domain/dates';
 import { ActivityButton, ActivityItem } from './ActivitySheet';
-import { activitiesByMonth } from '../../domain/activities';
 import { CopyTextButton } from './CopyTextButton';
 import { ShareImageButton } from './ShareImageButton';
 import { RecoveryCard } from './RecoveryCard';
@@ -42,8 +39,6 @@ import { ProtocolView } from '../protocol/ProtocolView';
 import { ScreenTitle } from '../help/HelpButton';
 import { WatchTrendsCard } from '../watch/WatchTrendsCard';
 
-const MONTH_NAMES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-const monthTitle = (ym: string) => `${MONTH_NAMES[Number(ym.slice(5, 7)) - 1]} de ${ym.slice(0, 4)}`;
 const LOOK_KEY = 'tp-historico-vista';
 const WEEKDAYS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 
@@ -235,10 +230,8 @@ function History() {
       <button type="button" onClick={undo} className="h-11 px-2 font-bold">Desfazer</button>
     </div>
   );
-  // W10: as atividades entram no mês delas, depois dos treinos (um mês pode ter só atividades)
-  const activities = activitiesByMonth({ ...(allActivities ? { activities: allActivities } : {}) });
-  const byMonth = new Map(historyByMonth(workouts).map(g => [g.month, g.workouts]));
-  const months = [...new Set([...byMonth.keys(), ...activities.keys()])].sort().reverse();
+  // W10: as atividades entram no mês delas, depois dos treinos
+  const months = historyMonths({ workouts, ...(allActivities ? { activities: allActivities } : {}) });
   // Y22: lista por mês ou calendário; a escolha fica guardada
   const [look, setLookState] = useState<'lista' | 'calendario'>(() => (localStorage.getItem(LOOK_KEY) === 'calendario' ? 'calendario' : 'lista'));
   const setLook = (v: 'lista' | 'calendario') => { setLookState(v); try { localStorage.setItem(LOOK_KEY, v); } catch { /* só não lembra */ } };
@@ -264,6 +257,7 @@ function History() {
     <div className="mt-4 space-y-5">
       {undoBar}
       <div className="space-y-2">
+        <NativeHistoryButton />
         <PastWorkoutButton />
         <ActivityButton />
       </div>
@@ -290,14 +284,9 @@ function History() {
             </section>
           ) : <p className="text-center text-sm text-muted">Toque num dia para ver o treino ou registrar um.</p>}
         </>
-      ) : months.map(month => {
-        const ws = byMonth.get(month) ?? [];
-        const acts = activities.get(month) ?? [];
-        return (
+      ) : months.map(({ month, heading, workouts: ws, activities: acts }) => (
           <section key={month}>
-            <h2 className="text-sm font-bold text-muted">
-              {monthTitle(month)} · {plural(ws.length, 'treino', 'treinos')}{acts.length ? ` · ${plural(acts.length, 'atividade', 'atividades')}` : ''}
-            </h2>
+            <h2 className="text-sm font-bold text-muted">{heading}</h2>
             {ws.length > 0 && (
               <ul className="mt-2 space-y-2">
                 {ws.map(item)}
@@ -309,8 +298,7 @@ function History() {
               </ul>
             )}
           </section>
-        );
-      })}
+        ))}
     </div>
   );
 }
@@ -322,35 +310,30 @@ function History() {
 function SetDetails({ w, entry }: { w: Workout; entry: WorkoutEntry }) {
   const workouts = useAppStore(s => s.data?.workouts);
   const compare = useAppStore(s => s.data?.settings.compareSets ?? true);
-  if (entry.mode === 'cardio' || !workouts) return null;
-  const trends = compare ? setTrends(previousWorkSets(workouts, entry.key, w, entry.mode), entry.sets, entry.mode, isAssisted(entry.name)) : [];
-  // W8: o troféu de cada série, como apareceu no treino
-  const trophies = trophiesFor(entry.sets.map(s => ({ ...s, done: true })), bestsBefore(workouts, entry.key, { id: w.id, date: w.date, ...(w.startedAt ? { startedAt: w.startedAt } : {}) }), entry.mode).kinds;
-  const notes = entry.sets.map((s, i) => ({ i, note: s.note })).filter(n => n.note);
-  if (!trends.some(Boolean) && !notes.length && !trophies.some(k => k.length)) return null;
-  const unit = entry.mode === 'time' ? 's' : '';
+  if (!workouts) return null;
+  const sets = setLines(workouts, w, entry, compare), notes = setNotes(entry);
+  if (!sets.length && !notes.length) return null;
   return (
     <div className="-mt-1 mb-1 text-xs text-muted">
-      {(trends.some(Boolean) || trophies.some(k => k.length)) && (
+      {sets.length > 0 && (
         <p className="flex flex-wrap gap-x-2 gap-y-0.5">
-          {entry.sets.map((s, i) => (
-            <span key={i} className={s.kind === 'warmup' ? 'text-faint' : ''}>
-              {formatNumber(s.weight)}×{s.reps}{unit}
-              {trends[i] && <span className={`ml-0.5 font-black ${trends[i] === 'up' ? 'text-success' : trends[i] === 'down' ? 'text-warning' : 'text-faint'}`}>{TREND_ARROW[trends[i]]}</span>}
-              {!!trophies[i]?.length && <span role="img" aria-label={`recorde: ${recordLabel(trophies[i]!)}`} className="ml-0.5 inline-flex align-[-2px] text-warning"><Icon name="trofeu" className="size-3.5" /></span>}
+          {sets.map(({ text, warmup, trend, record }, i) => (
+            <span key={i} className={warmup ? 'text-faint' : ''}>
+              {text}
+              {trend && <span className={`ml-0.5 font-black ${trend === 'up' ? 'text-success' : trend === 'down' ? 'text-warning' : 'text-faint'}`}>{TREND_ARROW[trend]}</span>}
+              {record && <span role="img" aria-label={`recorde: ${record}`} className="ml-0.5 inline-flex align-[-2px] text-warning"><Icon name="trofeu" className="size-3.5" /></span>}
             </span>
           ))}
         </p>
       )}
-      {notes.map(n => <p key={n.i} className="italic">✎ Série {n.i + 1}: {n.note}</p>)}
+      {notes.map(n => <p key={n} className="italic">✎ {n}</p>)}
     </div>
   );
 }
 
 function WorkoutItem({ w, open, onToggle, onDelete, swipe, onSwipeDelete }: { w: Workout; open: boolean; onToggle: () => void; onDelete: () => void; swipe: boolean; onSwipeDelete: () => void }) {
   const [editing, setEditing] = useState<number | null>(null);
-  const volume = workoutVolume(w, useVolumeOptions());
-  const meta = [plural(w.entries.length, 'exercício', 'exercícios'), w.durationMin ? `${w.durationMin} min` : '', w.heart ? `${w.heart.avg} bpm de média` : '', volume ? `${formatNumber(volume)} kg` : '', w.deload ? 'deload' : '', w.light ? 'mais leve' : ''].filter(Boolean).join(' · ');
+  const meta = workoutMeta(w, useVolumeOptions());
   return (
     // N15: deslizar o treino para a esquerda apaga (com Desfazer); aberto, o gesto fica com o conteúdo
     <SwipeRow enabled={swipe && !open} onDelete={onSwipeDelete} outerClassName="rounded-2xl" className="rounded-2xl border border-line bg-surface">
@@ -360,7 +343,7 @@ function WorkoutItem({ w, open, onToggle, onDelete, swipe, onSwipeDelete }: { w:
           <span className="text-xs text-muted">{WEEKDAYS[fromDateKey(w.date).getDay()]}</span>
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-semibold">{withoutWeekday(w.dayName ?? '') || 'Treino'}</span>
+          <span className="block truncate font-semibold">{workoutTitle(w)}</span>
           <span className="block text-sm text-muted">{meta}</span>
         </span>
         <Icon name={open ? 'subir' : 'descer'} className="size-5 shrink-0 text-faint" />
@@ -373,7 +356,7 @@ function WorkoutItem({ w, open, onToggle, onDelete, swipe, onSwipeDelete }: { w:
                 <button type="button" onClick={() => setEditing(i)} aria-label={`Corrigir ${e.name}`}
                   className="flex min-h-11 w-full items-center justify-between gap-3 text-left text-sm">
                   <span className="min-w-0 truncate">{e.name}</span>
-                  <span className="flex shrink-0 items-center gap-2 text-muted">{describeEntry(e)}{entryMinutes(e) ? ` · ${entryMinutes(e)} min` : ''}<Icon name="editar" className="size-4" /></span>
+                  <span className="flex shrink-0 items-center gap-2 text-muted">{entryText(e)}<Icon name="editar" className="size-4" /></span>
                 </button>
                 <SetDetails w={w} entry={e} />
               </li>
@@ -404,7 +387,7 @@ function WatchHeart({ w }: { w: Workout }) {
   const watching = useAppStore(s => !!s.data?.settings.watch?.read);
   if (w.heart) return (
     <div className="mt-2 text-sm text-muted">
-      <p data-testid="batimentos-do-treino">Relógio: {heartText(w.heart)} (mín. {w.heart.min}, {w.heart.n} medidas{w.heart.origin ? `, de ${originName(w.heart.origin)}` : ''})</p>
+      <p data-testid="batimentos-do-treino">{watchHeartText(w.heart)}</p>
       <button type="button" onClick={() => run((d, t) => setHeartOff(d, w.id, true, t))} className="min-h-11 font-semibold text-primary">Não são deste treino</button>
     </div>
   );

@@ -141,6 +141,7 @@ export function activeBase(deps: ActiveBaseDeps) {
       saveSession: s => current.saveSession(s),
       finishSession: (d, id) => current.finishSession(d, id),
       replaceData: (d, p) => current.replaceData(d, p),
+      refresh: async () => (await current.refresh?.()) ?? null,
       loadPrevious: () => current.loadPrevious(),
       dropPrevious: () => current.dropPrevious(),
       loadAutoBackupKey: () => idb.loadAutoBackupKey(),

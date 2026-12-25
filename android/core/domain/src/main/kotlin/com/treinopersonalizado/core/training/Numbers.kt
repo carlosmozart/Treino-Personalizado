@@ -15,4 +15,7 @@ internal fun decimal(n: Double): String {
     return (if (thousandths < 0) "-" else "") + abs / 1000 + (if (rest.isEmpty()) "" else ",$rest")
 }
 
+/** O número como está, sem arredondar: "33,333". */
+internal fun comma(n: Double): String = if (n % 1.0 == 0.0 && Math.abs(n) < 1e15) n.toLong().toString() else n.toString().replace('.', ',')
+
 internal fun kg(n: Double): String = "${decimal(roundKg(n))} kg"

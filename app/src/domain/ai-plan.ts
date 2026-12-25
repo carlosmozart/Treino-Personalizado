@@ -88,14 +88,15 @@ export function parsePlanBlock(block: string): AiPlan {
       avisos.push(`Tipo desconhecido em "${nome}" (${fields[1] || 'vazio'}) — tratado como força.`);
       tipo = 'forca';
     }
-    const num = (index: number, fallback: number) => {
+    const num = (index: number, fallback: number, digits = 0) => {
       if (fields.length <= index) return fallback;
       // o primeiro número do campo ("40kg", "30-45"): juntar todos os dígitos faria "30-45" virar 3045
       const n = Number.parseFloat((/\d+(?:[.,]\d+)?/.exec(String(fields[index]))?.[0] ?? '').replace(',', '.'));
-      return Number.isFinite(n) && n > 0 ? Math.round(n) : fallback;
+      const rounded = Math.round(n * 10 ** digits) / 10 ** digits;
+      return Number.isFinite(rounded) && rounded > 0 ? rounded : fallback;
     };
     const exercise: AiExercise = {
-      nome, tipo, series: num(2, 3), valor: num(3, 10), carga: num(4, 0), alternativa: (fields[5] ?? '').trim()
+      nome, tipo, series: num(2, 3), valor: num(3, 10), carga: num(4, 0, 2), alternativa: (fields[5] ?? '').trim()
     };
     if (fields[6]?.trim()) exercise.motivo = fields[6].trim();
     // faixa "8-12", "8–12" ou "8 a 12" (o pedido de conversão aceita); sem isso o "8-12" viraria 812

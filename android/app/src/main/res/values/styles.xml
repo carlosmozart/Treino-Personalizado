@@ -16,6 +16,9 @@
     </style>
 
 
+    <!-- KT16: telas em Compose, que pintam o próprio fundo. -->
+    <style name="AppTheme.Screen" parent="Theme.AppCompat.DayNight.NoActionBar" />
+
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
     </style>

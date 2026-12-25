@@ -34,6 +34,14 @@
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
 
+        <!-- KT16: as telas em Kotlin, abertas pela página por cima dela. Só o próprio app chama. -->
+        <activity
+            android:name=".ScreenActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/AppTheme.Screen" />
+
         <!-- Relógio (Health Connect): a explicação dos dados que ele abre pela tela de permissões. -->
         <activity
             android:name=".HealthRationaleActivity"

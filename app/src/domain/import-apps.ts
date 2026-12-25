@@ -51,23 +51,29 @@ const MONTHS: Record<string, number> = {
   sep: 9, set: 9, oct: 10, out: 10, nov: 11, dec: 12, dez: 12
 };
 
+/** A data só vale se existe: "31/02" e o mês 15 de uma data americana virariam outro dia, sem aviso. */
+function real(y: number, month: number, day: number, h: number, min: number, s = 0): Date | null {
+  const d = new Date(y, month - 1, day, h, min, s);
+  return d.getFullYear() === y && d.getMonth() === month - 1 && d.getDate() === day ? d : null;
+}
+
 /** "2024-01-15 08:30:00", "2024-01-15T08:30", "15 Jan 2024, 08:30", "Jan 15, 2024 8:30 PM", "15/01/2024 08:30". */
 export function parseWhen(text: string): Date | null {
   const s = text.trim();
   if (!s) return null;
   let m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/.exec(s);
-  if (m) return new Date(+m[1]!, +m[2]! - 1, +m[3]!, +(m[4] ?? 12), +(m[5] ?? 0), +(m[6] ?? 0));
+  if (m) return real(+m[1]!, +m[2]!, +m[3]!, +(m[4] ?? 12), +(m[5] ?? 0), +(m[6] ?? 0));
   const time = (h?: string, min?: string, ap?: string) => {
     let hh = +(h ?? 12);
     if (ap) { const pm = /p/i.test(ap); if (pm && hh < 12) hh += 12; if (!pm && hh === 12) hh = 0; }
     return [hh, +(min ?? 0)] as const;
   };
   m = /^(\d{1,2})\s+([a-zç]{3})[a-zç.]*\s+(\d{4}),?\s*(?:(\d{1,2}):(\d{2})\s*([ap]\.?m\.?)?)?/i.exec(s);
-  if (m && MONTHS[m[2]!.toLowerCase()]) { const [h, mi] = time(m[4], m[5], m[6]); return new Date(+m[3]!, MONTHS[m[2]!.toLowerCase()]! - 1, +m[1]!, h, mi); }
+  if (m && MONTHS[m[2]!.toLowerCase()]) { const [h, mi] = time(m[4], m[5], m[6]); return real(+m[3]!, MONTHS[m[2]!.toLowerCase()]!, +m[1]!, h, mi); }
   m = /^([a-z]{3})[a-z.]*\s+(\d{1,2}),?\s+(\d{4}),?\s*(?:(\d{1,2}):(\d{2})\s*([ap]\.?m\.?)?)?/i.exec(s);
-  if (m && MONTHS[m[1]!.toLowerCase()]) { const [h, mi] = time(m[4], m[5], m[6]); return new Date(+m[3]!, MONTHS[m[1]!.toLowerCase()]! - 1, +m[2]!, h, mi); }
+  if (m && MONTHS[m[1]!.toLowerCase()]) { const [h, mi] = time(m[4], m[5], m[6]); return real(+m[3]!, MONTHS[m[1]!.toLowerCase()]!, +m[2]!, h, mi); }
   m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(s);
-  if (m) return new Date(+m[3]!, +m[2]! - 1, +m[1]!, +(m[4] ?? 12), +(m[5] ?? 0));
+  if (m) return real(+m[3]!, +m[2]!, +m[1]!, +(m[4] ?? 12), +(m[5] ?? 0));
   return null;
 }
 
@@ -176,6 +182,7 @@ export function readImportFile(text: string, unit: WeightUnit = 'kg'): ImportPre
   }
   const names = new Map<string, { source: string; name: string; matched: boolean; count: number }>();
   const workouts: Workout[] = [];
+  const ids = new Set<string>();
   for (const rowsOf of groups.values()) {
     const first = rowsOf[0]!;
     const entries: WorkoutEntry[] = [];
@@ -203,9 +210,13 @@ export function readImportFile(text: string, unit: WeightUnit = 'kg'): ImportPre
     const date: DateKey = toDateKey(first.when);
     const durationMin = first.durationMin ?? (first.end ? Math.max(1, Math.round((first.end.getTime() - first.when.getTime()) / 60_000)) : undefined);
     const startedAt = first.when.toISOString();
+    // o id é o mesmo a cada importação, para não duplicar; dois treinos no mesmo minuto não podem repeti-lo
+    const base = `imp-${app}-${startedAt.slice(0, 16).replace(/[:T]/g, '-')}-${normalizeExerciseName(first.title || 'treino').replace(/\s+/g, '-').slice(0, 24)}`;
+    let id = base;
+    for (let n = 2; ids.has(id); n++) id = `${base}-${n}`;
+    ids.add(id);
     workouts.push({
-      id: `imp-${app}-${startedAt.slice(0, 16).replace(/[:T]/g, '-')}-${normalizeExerciseName(first.title || 'treino').replace(/\s+/g, '-').slice(0, 24)}`,
-      date, startedAt, ...(durationMin ? { durationMin, endedAt: new Date(first.when.getTime() + durationMin * 60_000).toISOString() } : {}),
+      id, date, startedAt, ...(durationMin ? { durationMin, endedAt: new Date(first.when.getTime() + durationMin * 60_000).toISOString() } : {}),
       ...(first.title ? { dayName: first.title } : {}), source: 'import', importedFrom: app, entries
     });
   }

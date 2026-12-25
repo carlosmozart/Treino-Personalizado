@@ -61,6 +61,7 @@ class DataCopy(
         return open().dao().activation()?.generation
     }
     internal fun activate(row: ActivationRow) = open().dao().put(row)
+    internal fun repository() = RoomDataRepository(open())
     /** Já foi base, ou não dá para saber. */
     internal fun wasActive(): Boolean = try { activation() != null } catch (e: Exception) { true } finally { close() }
 

@@ -95,6 +95,16 @@ Usar [migração incremental para Compose](https://developer.android.com/develop
 3. Migrar um ajuste reversível, como tema. Ler e escrever pelo repositório ativo, verificar que React retoma a revisão nova e que um estado antigo não sobrescreve o ajuste. Usar ViewModel, estado observável e comandos explícitos.
 4. Generalizar um registro único de rotas com destino React ou Compose, seleção local por versão e retorno seguro. Não renderizar dois donos da barra de abas, eventos ou cronômetros. Deixar o app abrir direto na tela correta após notificação.
 
+**Situação em 24/12/2026.** Pronto no código, só no APK de teste, sem teste em aparelho.
+
+- **A tela.** Perfil › Sobre ganhou o botão "Abrir a tela Sobre nova (em teste)". Ela abre em `ScreenActivity`, por cima da página: versão, tema, novidades, créditos, relatório, relatar problema e registro de erros. Os botões da página continuam. Os textos e a aparência vêm da página (`aboutInput`), numa fonte só; as cores são conferidas com o `index.css`.
+- **O tema.** `SettingsEdit` troca só esse campo no registro de ajustes, pela revisão que leu. Só funciona com o banco novo em uso; antes disso, a tela diz onde mudar.
+- **Dois donos do mesmo banco.** Quando a revisão mudou por fora, a página relê e junta registro a registro e, no mesmo registro, campo a campo (`mergeData`). No mesmo campo, vale o que a página mudou por último. Antes, a gravação falhava até reabrir o app.
+- **Rotas.** O registro é `NativeRoute`, igual nos dois lados pelo `native-bridge.json`. Tela que não abre volta a ser a da página até reabrir o app. Se fechar o app antes de aparecer, até instalar outra versão.
+- **Volta.** Por botão, gesto ou ícone do app, a página busca o que mudou e só então atende o pedido da tela, como abrir o relatório. Avisos abrem a página, que é onde estão os destinos deles hoje.
+- **Falta para fechar.** Testar num celular: treino aberto com descanso contando, teclado, gesto de voltar, TalkBack, fonte ampliada e processo encerrado com a tela aberta.
+- **Tamanho.** O APK de teste foi de 13,0 para 20,1 MB, por causa do Compose. Sem mudar nada, o oficial também cresceria. Antes da próxima versão, ligar a redução de código (R8) com testes, ou deixar o Compose fora do pacote oficial.
+
 **Aceite.** Ida e volta durante treino aberto preserva rascunho, rolagem, teclado, descanso e sessão. A configuração permanece após reinício. Se falhar, direcionar a rota para React com o mesmo repositório. O teste de retorno inclui processo encerrado em segundo plano.
 
 ## KT17 — perfil, histórico e progresso
@@ -108,6 +118,13 @@ Migrar uma rota por entrega. Confirmar o mesmo conteúdo com o mesmo conjunto de
 | 17.3 | Histórico, calendário, busca, edição e treino passado | Alterar data, corrigir série, excluir e desfazer. Conferir sequência, duas sessões no dia e próximo treino. |
 | 17.4 | Progresso, estatísticas, recordes, gráficos, balanço, recuperação e retrospectiva | Casos A–C, histórico longo, gráfico acessível em texto, resumo semanal e imagem compartilhada. |
 | 17.5 | Ajuda, atividades, conquistas, RPG, temas sazonais e protocolo opcional | Preservar preferências, registros e exportação. Revisar recursos opcionais com o responsável pelo produto. Uma decisão de retirada exige caminho para dados existentes. |
+
+**Situação do 17.3 em 25/12/2026.** Só a leitura, só no APK de teste, sem teste em aparelho.
+
+- **A tela.** Progresso › Histórico ganhou o botão "Abrir o Histórico novo (em teste)". Mostra a lista por mês, com treinos e atividades. Cada treino abre com séries, setas, recordes, notas e batimentos. Não grava nada.
+- **Os textos.** Saíram do componente React para `history-view.ts`; `History.kt` diz o mesmo. O arquivo `history-view.json` leva os registros e os textos esperados: o teste grava no Room, lê de volta e compara. O relatório do aparelho também compara, na consulta "historico".
+- **A leitura.** `HistoryReader` lê todos os treinos, porque setas e recordes dependem do histórico inteiro. O detalhe só é calculado no treino aberto.
+- **Falta.** Calendário, corrigir, repetir, reabrir, compartilhar, apagar com desfazer, registrar treino passado e atividade. Medir a abertura com histórico longo num celular.
 
 ## KT18 — plano, início e treino
 

@@ -7,6 +7,7 @@ import { Icon } from '../../ui/Icon';
 import { NumberField } from '../../ui/NumberField';
 import { Sheet } from '../../ui/Sheet';
 import { shortDate } from '../../ui/format';
+import { activityTitle, activityWhen } from '../../domain/history-view';
 
 const QUICK_MINUTES = [15, 30, 45, 60, 90];
 
@@ -82,8 +83,8 @@ export function ActivityItem({ a }: { a: Activity }) {
   return (
     <li className="flex min-h-12 items-center gap-2 rounded-2xl border border-line bg-surface px-4 py-2">
       <div className="min-w-0 flex-1">
-        <p className="truncate font-semibold">{label} · {durationText(a.minutes)}</p>
-        <p className="truncate text-sm text-muted">{shortDate(a.date)}{a.note && a.kind !== 'outra' ? ` · ${a.note}` : ''}</p>
+        <p className="truncate font-semibold">{activityTitle(a)}</p>
+        <p className="truncate text-sm text-muted">{activityWhen(a)}</p>
       </div>
       <button type="button" aria-label={`Apagar ${label} de ${shortDate(a.date)}`}
         onClick={() => { if (confirm(`Apagar ${label} de ${shortDate(a.date)}?`)) run((d, now) => deleteActivity(d, a.id, now)); }}

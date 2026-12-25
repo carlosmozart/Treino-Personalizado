@@ -18,7 +18,7 @@ function lastWorkWeight(data: Pick<AppData, 'workouts'>, name: string): number {
 /**
  * O exercício do plano com outro nome. Fica o que é do lugar no treino (séries, repetições,
  * descanso, superset, opcional, subida da carga); sai o que era do exercício antigo (carga, carga
- * travada, dica, por lado, pilha da máquina). A carga vem da última vez que o novo foi feito. O
+ * travada, dica, por lado, pilha da máquina e o ciclo 5/3/1 com a carga máxima dele). A carga vem da última vez que o novo foi feito. O
  * antigo vira reserva, para voltar a ele no treino com um toque.
  */
 export function replacePlanExercise(ex: PlanExercise, name: string, data: Pick<AppData, 'workouts'>): PlanExercise {
@@ -26,7 +26,7 @@ export function replacePlanExercise(ex: PlanExercise, name: string, data: Pick<A
   const key = normalizeExerciseName(clean);
   if (!clean || key === normalizeExerciseName(ex.name)) return ex;
   const mode = isCardioName(clean) ? 'cardio' : ex.mode === 'cardio' ? 'reps' : ex.mode;
-  const { lockWeight: _l, tip: _t, perSide: _p, sideRestSeconds: _s, stack: _st, ...rest } = ex;
+  const { lockWeight: _l, tip: _t, perSide: _p, sideRestSeconds: _s, stack: _st, wendler: _w, tm: _tm, tmSince: _ts, ...rest } = ex;
   const alternatives = [{ name: ex.name, mode: ex.mode }, ...ex.alternatives]
     .filter((a, i, all) => normalizeExerciseName(a.name) !== key && all.findIndex(b => normalizeExerciseName(b.name) === normalizeExerciseName(a.name)) === i);
   return {

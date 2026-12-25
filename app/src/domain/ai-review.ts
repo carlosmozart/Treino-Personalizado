@@ -106,7 +106,7 @@ export interface Review {
 
 /** "4 × 8–12 · 40 kg", "3 × 30 s", "20 min". */
 export function targetText(ex: PlanExercise): string {
-  if (ex.mode === 'cardio') return `${ex.minutes} min`;
+  if (ex.mode === 'cardio') return `${fmt(ex.minutes)} min`;
   if (ex.mode === 'time') return `${ex.sets} × ${ex.seconds ?? 30} s${ex.weight ? ` · ${fmt(ex.weight)} kg` : ''}`;
   const { min, max } = repRange(ex);
   return `${ex.sets} × ${min === max ? max : `${min}–${max}`}${ex.weight ? ` · ${fmt(ex.weight)} kg` : ''}`;
@@ -124,7 +124,7 @@ function diff(a: PlanExercise, b: PlanExercise): string[] {
     if (a.mode === 'reps' && (ra.min !== rb.min || ra.max !== rb.max)) out.push(`Repetições: ${t(ra)} → ${t(rb)}`);
   }
   if (b.mode === 'time' && a.mode === 'time' && (a.seconds ?? 30) !== (b.seconds ?? 30)) out.push(`Segundos: ${a.seconds ?? 30} → ${b.seconds ?? 30}`);
-  if (b.mode === 'cardio' && a.mode === 'cardio' && a.minutes !== b.minutes) out.push(`Minutos: ${a.minutes} → ${b.minutes}`);
+  if (b.mode === 'cardio' && a.mode === 'cardio' && a.minutes !== b.minutes) out.push(`Minutos: ${fmt(a.minutes)} → ${fmt(b.minutes)}`);
   // carga vazia na resposta = manter a atual
   if (b.mode !== 'cardio' && b.weight > 0 && a.weight !== b.weight) out.push(`Carga: ${a.weight ? `${fmt(a.weight)} kg` : 'sem carga'} → ${fmt(b.weight)} kg`);
   return out;
@@ -141,8 +141,9 @@ export function reviewChanges(plan: Plan, ai: AiPlan, opts: { makeId: () => stri
   for (const k of DAY_KEYS) {
     const old = plan.days[k].exercises;
     const neu = proposed.days[k].exercises;
-    const aiDay = ai.dias.find(d => d.dia === k);
-    const reasonAt = (i: number) => aiDay?.exercicios[i]?.motivo;
+    // o mesmo dia duas vezes na resposta: os exercícios vêm juntados, na ordem
+    const answered = ai.dias.filter(d => d.dia === k).flatMap(d => d.exercicios);
+    const reasonAt = (i: number) => answered[i]?.motivo;
     if (neu.length) dayNames[k] = { name: proposed.days[k].name, focus: proposed.days[k].focus };
 
     const used = new Set<string>();

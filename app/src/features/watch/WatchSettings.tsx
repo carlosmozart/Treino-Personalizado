@@ -9,7 +9,7 @@ import { useAppStore } from '../../store';
 import { SettingsGroup, Toggle } from '../profile/SettingsSection';
 import { HelpTopicLink } from '../help/HelpButton';
 import { formatNumber } from '../../ui/format';
-import { originName } from './origin';
+import { originName } from '../../domain/watch-origin';
 import { AHEAD_MS, errorText, kindsFor, useWatch } from './watch-store';
 
 const KIND_LABEL: Record<HcKind, string> = {

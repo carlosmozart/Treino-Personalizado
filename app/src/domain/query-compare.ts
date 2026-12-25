@@ -3,6 +3,7 @@
 import { groupOf } from '../data/exercise-library';
 import { goalProgress, weightTrend } from './body-goal';
 import { toDateKey } from './dates';
+import { historyLines } from './history-view';
 import { exerciseOutlook } from './exercise-outlook';
 import { liftBalance, bestLifts } from './lift-balance';
 import type { AppData, WorkoutSet } from './model';
@@ -60,6 +61,7 @@ export function queryAnswers(data: AppData, now: Date): QueryAnswers {
         weight: r.weight && [r.weight.from, r.weight.to, r.weight.change], title: r.personality.title, text: r.personality.text
       };
     }),
+    historico: historyLines(data),
     recordes: workouts.map(w => w.entries.map(e => records(w, e).join('+')).join('|')),
     repeticoes: keys.map(key => ({ key, marks: repRecords(workouts, key) })),
     exercicio: keys.map(key => {

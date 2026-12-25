@@ -15,6 +15,7 @@ public class MainActivity extends BridgeActivity {
         NativeJournal.catchCrashes(this);
         if (savedInstanceState != null) NativeJournal.add(this, "tela recriada pelo Android", "app.recreated");
         registerPlugin(NativeCorePlugin.class);
+        registerPlugin(NativeScreensPlugin.class);
         registerPlugin(DataCopyPlugin.class);
         registerPlugin(AppUpdatePlugin.class);
         registerPlugin(BackupFilePlugin.class);

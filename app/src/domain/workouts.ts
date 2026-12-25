@@ -116,9 +116,10 @@ export function bestSet(entry: WorkoutEntry): WorkoutSet | null {
  * Registros reconstruídos do formato antigo são identificados para não fingir precisão.
  */
 export function describeEntry(entry: WorkoutEntry): string {
+  const kg = (n: number) => String(n).replace('.', ',');
   if (entry.mode === 'cardio') {
     const c = entry.cardio;
-    return c ? `${c.minutes}min${c.km ? ` · ${c.km}km` : ''}${c.level ? ` · nível ${c.level}` : ''}` : '--';
+    return c ? `${kg(c.minutes)}min${c.km ? ` · ${kg(c.km)}km` : ''}${c.level ? ` · nível ${c.level}` : ''}` : '--';
   }
   const sets = workSets(entry);
   if (!sets.length) return '--';
@@ -127,7 +128,6 @@ export function describeEntry(entry: WorkoutEntry): string {
   const sameReps = reps.every(r => r === reps[0]);
   const sameWeight = weights.every(w => w === weights[0]);
   const repsPart = `${sameReps ? `${sets.length}x${reps[0]}` : reps.join('/')}${entry.mode === 'time' ? 's' : ''}${entry.perSide ? ' por lado' : ''}`;
-  const kg = (n: number) => String(n).replace('.', ',');
   const weightPart = sameWeight ? `${kg(weights[0]!)}kg` : `${kg(Math.max(...weights))}-${kg(Math.min(...weights))}kg`;
   const help = isAssisted(entry.name) && weights.some(w => w > 0) ? ' de ajuda' : '';
   const failure = sets.some(x => x.failure) ? ' · até a falha' : '';

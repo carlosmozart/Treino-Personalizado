@@ -28,5 +28,6 @@ test {
     inputs.file(contract)
     systemProperty 'bridge.contract', contract.absolutePath
     inputs.dir(trainingCases)
+    inputs.dir(rootProject.file('../tests/contratos/trocas'))
     systemProperty 'training.cases', trainingCases.absolutePath
 }
