@@ -51,6 +51,7 @@ const NO_WORKOUTS: Workout[] = [];
 
 type View = ProgressView;
 const VIEW_LABEL: Record<View, string> = { stats: 'Estatísticas', goals: 'Metas', history: 'Histórico', protocol: 'Protocolo' };
+const VIEW_TEXT: Record<View, string> = { ...VIEW_LABEL, stats: 'Estatís\u00adticas', history: 'Histó\u00adrico', protocol: 'Proto\u00adcolo' };
 
 /** Estatísticas (N9, M16, M28) e histórico dos treinos. */
 export function ProgressScreen() {
@@ -73,8 +74,8 @@ export function ProgressScreen() {
         {views.map(v => (
           <button key={v} type="button" role="tab" aria-selected={view === v} aria-label={VIEW_LABEL[v]} onClick={() => setView(v)}
             className={`min-h-11 min-w-0 rounded-lg px-0.5 font-semibold leading-tight ${protocol ? 'text-sm' : ''} ${view === v ? 'bg-surface text-ink' : 'text-muted'}`}>
-            {/* sem espaço (quatro abas ou texto grande), "Estatísticas" quebra com hífen ("Estatís-ticas") */}
-            {v === 'stats' ? 'Estatís­ticas' : VIEW_LABEL[v]}
+            {/* sem espaço (quatro abas, texto grande ou fonte larga), o nome quebra com hífen ("Estatís-ticas") */}
+            {VIEW_TEXT[v]}
           </button>
         ))}
       </div>

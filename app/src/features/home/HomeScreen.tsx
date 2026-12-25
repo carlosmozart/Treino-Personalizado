@@ -124,8 +124,8 @@ function PlanSection({ onChoose }: { onChoose: (m: ChooserMode) => void }) {
       <h2 className="truncate text-lg font-bold">{plan.name}</h2>
       <p className="text-sm text-muted">{plural(trainingDaysPerWeek(plan), 'dia', 'dias')} por semana</p>
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => setTab('plano')} className="h-11 rounded-xl bg-surface-2 font-bold">Editar plano</button>
-        <button type="button" onClick={() => onChoose('menu')} className="h-11 rounded-xl bg-surface-2 font-bold">Novo plano</button>
+        <button type="button" onClick={() => setTab('plano')} className="min-h-11 rounded-xl bg-surface-2 px-1 py-1 font-bold leading-tight">Editar plano</button>
+        <button type="button" onClick={() => onChoose('menu')} className="min-h-11 rounded-xl bg-surface-2 px-1 py-1 font-bold leading-tight">Novo plano</button>
       </div>
       {/* M32: semana leve para recuperar, fora da base da progressão */}
       {deload && (

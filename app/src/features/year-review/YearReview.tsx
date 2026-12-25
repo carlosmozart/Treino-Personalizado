@@ -118,7 +118,7 @@ export function YearReviewCard() {
       <p className="text-xs font-bold uppercase tracking-widest opacity-80">Retrospectiva</p>
       <h2 className="text-xl font-black">Seu {year} está pronto</h2>
       <p className="mt-1 pr-8 text-sm opacity-90">Treinos, toneladas, recordes e o seu jeito de treinar, em telas para ver e compartilhar.</p>
-      <button type="button" onClick={() => setOpen(true)} className="mt-3 h-11 rounded-xl bg-white px-4 font-bold text-slate-900">Ver a retrospectiva</button>
+      <button type="button" onClick={() => setOpen(true)} className="mt-3 min-h-11 rounded-xl bg-white px-4 py-1 font-bold leading-tight text-slate-900">Ver a retrospectiva</button>
       {open && <YearReviewViewer year={year} onClose={() => setOpen(false)} />}
     </section>
   );

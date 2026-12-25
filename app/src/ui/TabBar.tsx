@@ -23,7 +23,7 @@ export function TabBar() {
   return (
     <nav aria-label="Navegação principal"
       className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-page/95 backdrop-blur">
-      <ul className="mx-auto grid max-w-xl grid-cols-5">
+      <ul className="mx-auto grid max-w-xl grid-cols-[repeat(5,minmax(min-content,1fr))]">
         {(Object.keys(LABELS) as Tab[]).map(key => {
           const active = key === tab;
           const central = key === 'treino';

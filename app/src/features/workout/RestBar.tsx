@@ -70,9 +70,9 @@ export function RestBar() {
         <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-x-1">
           <p className="min-w-min flex-1 text-sm font-semibold text-muted">Descanso</p>
           <div className="flex flex-auto justify-end gap-1">
-            <button type="button" onClick={() => add(-15)} aria-label="−15 segundos" className="h-11 min-w-12 flex-auto rounded-xl px-2 font-bold text-muted">−15</button>
-            <button type="button" onClick={() => add(15)} aria-label="+15 segundos" className="h-11 min-w-12 flex-auto rounded-xl px-2 font-bold text-muted">+15</button>
-            <button type="button" onClick={() => finish()} className="h-11 flex-auto rounded-xl bg-page px-3 font-bold">Pular</button>
+            <button type="button" onClick={() => add(-15)} aria-label="−15 segundos" className="h-11 min-w-11 flex-auto rounded-xl px-1 font-bold text-muted">−15</button>
+            <button type="button" onClick={() => add(15)} aria-label="+15 segundos" className="h-11 min-w-11 flex-auto rounded-xl px-1 font-bold text-muted">+15</button>
+            <button type="button" onClick={() => finish()} className="h-11 flex-auto rounded-xl bg-page px-2 font-bold">Pular</button>
           </div>
         </div>
       </div>

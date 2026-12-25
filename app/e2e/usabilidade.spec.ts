@@ -1,11 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 import v3 from '../src/domain/fixtures/backup-v3.json' with { type: 'json' };
 
+/** Uma fonte bem mais larga que a Roboto, como a que alguns aparelhos deixam escolher: Verdana no Windows, DejaVu no Linux. */
+const WIDE = 'Verdana, "DejaVu Sans"';
 /** KT09: tela estreita e texto ampliado. Alvos de toque de 44 px, nada cortado, nada sobreposto. */
 const SIZES = [
   { name: '320-120', width: 320, height: 640, scale: 'grande' },
   { name: '360-120', width: 360, height: 740, scale: 'grande' },
-  { name: '360-100', width: 360, height: 740, scale: 'padrao' }
+  { name: '360-100', width: 360, height: 740, scale: 'padrao' },
+  { name: '320-120-larga', width: 320, height: 640, scale: 'grande', font: WIDE },
+  { name: '360-120-larga', width: 360, height: 740, scale: 'grande', font: WIDE }
 ] as const;
 
 const sets = (weight: number, reps: number) => Array(3).fill({ reps, weight, kind: 'work' });
@@ -26,6 +30,7 @@ async function restore(page: Page, size: (typeof SIZES)[number], theme: 'light' 
   file.data.meta = { ...file.data.meta, lastSeenVersion: '99.0.0', hintsSeen: { progressao: true, tour: true } };
   await page.clock.setFixedTime(new Date(2026, 11, 22, 18)); // terça
   await page.goto('/');
+  if ('font' in size) await page.addStyleTag({ content: `body { font-family: ${size.font} !important }` });
   await page.getByRole('button', { name: 'Perfil', exact: true }).click();
   await page.getByLabel('Arquivo de backup').evaluate((input: HTMLInputElement, content) => {
     const files = new DataTransfer();
@@ -102,7 +107,10 @@ for (const size of SIZES) {
       if (b.x < box.x - 1 || b.x + b.width > box.x + box.width + 1) found.push(`descanso: peça ${i} fora da barra`);
       boxes.slice(i + 1).forEach((c, j) => { if (overlaps(b, c)) found.push(`descanso: ${i} sobre ${i + 1 + j}`); });
     });
-    const next = (await page.getByRole('button', { name: 'Série 2 feita' }).first().boundingBox())!;
+    // com a fonte larga as dicas ocupam mais linhas: basta rolar para a próxima série aparecer inteira
+    const second = page.getByRole('button', { name: 'Série 2 feita' }).first();
+    if ('font' in size) await second.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const next = (await second.boundingBox())!;
     if (next.y + next.height > box.y) found.push('a próxima série fica atrás do descanso');
     expect(found).toEqual([]);
   });
@@ -123,7 +131,7 @@ for (const size of SIZES) {
   });
 }
 
-for (const theme of ['light', 'dark'] as const) for (const size of [SIZES[0], SIZES[2]]) {
+for (const theme of ['light', 'dark'] as const) for (const size of [SIZES[0], SIZES[2], SIZES[3]]) {
   test(`com a decoração de Natal, nada cortado em ${size.name} (${theme === 'light' ? 'claro' : 'escuro'})`, async ({ page }) => {
     await restore(page, size, theme, 'auto');
     const found: string[] = [];

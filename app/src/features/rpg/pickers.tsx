@@ -27,7 +27,7 @@ export function SexPicker({ value, onChange }: { value: RpgSex; onChange: (s: Rp
         const on = value === id;
         return (
           <button key={id} type="button" role="radio" aria-checked={on} onClick={() => onChange(id)}
-            className={`min-h-11 rounded-lg text-sm font-semibold ${on ? 'bg-primary text-white' : 'text-muted'}`}>Personagem {label.toLowerCase()}</button>
+            className={`min-h-11 rounded-lg text-sm font-semibold ${on ? 'bg-primary text-white' : 'text-muted'}`} aria-label={`Personagem ${label.toLowerCase()}`}>{'Perso\u00adnagem '}{label.toLowerCase()}</button>
         );
       })}
     </div>
