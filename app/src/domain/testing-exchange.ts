@@ -147,6 +147,20 @@ export function exchangeCases(seed: number): ExchangeCase[] {
   add('entra-antigo-sem-cargas', entra(JSON.stringify(old)));
   for (const [i, text] of ['', '{', '[]', 'null', '{"kind":"treino-personalizado/plano","version":2,"plan":{"days":{}}}', '{"kind":"treino-personalizado/plano","plan":{"days":{}}}', `${BASES.plano} x`, BASES.plano.replace('"loads":true', '"loads":true,')].entries()) add(`entra-ruim-${i}`, entra(text));
 
+  // assistido não leva 5/3/1, e uma volta só de descansos não serve
+  const assisted = richPlan();
+  Object.assign(assisted.days.SEG.exercises[0]!, { name: 'Barra Fixa Assistida (Gravitron)', tm: 40, tmSince: '2026-10-01', wendler: true });
+  for (const loads of [true, false]) add(`sai-assistido-${loads}`, { do: 'plano sai', plan: JSON.stringify(assisted), loads, notes: true });
+  const received = (change: (p: Plan) => void) => { const f = exportPlan(richPlan(), true); change(f.plan as unknown as Plan); return JSON.stringify(f); };
+  for (const [i, over] of [{ tm: 40, wendler: true }, { tm: 40 }, { wendler: true }].entries()) add(`entra-assistido-${i}`, entra(received(p => Object.assign(p.days.SEG.exercises[0]!, { tm: undefined, wendler: undefined, name: 'Paralela Assistida', ...over }))));
+  for (const n of [13, 14, 15]) {
+    const order = [...Array.from({ length: n }, () => 'rest' as const), ...(n > 14 ? ['SEG' as const] : [])];
+    add(`entra-descansos-${n}`, entra(received(p => { p.rotation = { order, perWeek: 3 }; })));
+    const data = richData();
+    data.plans.p1!.rotation = { order, perWeek: 3, startIndex: 2 };
+    add(`backup-descansos-${n}`, backup(wrap(data)));
+  }
+
   // ---------- IA ----------
   const field = (list: readonly string[]) => pick(list);
   many('ia', 160, () => {

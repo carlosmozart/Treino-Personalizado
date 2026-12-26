@@ -1,12 +1,18 @@
 // KT17: as Estatísticas da tela em Kotlin dizem o mesmo que as da página. O Kotlin grava estes registros no Room, lê
 // de volta e compara com `views` (StatsReaderTest). Mudou de propósito? `npx vitest run src/storage/stats-view -u`.
-import { expect, test } from 'vitest';
+import { afterAll, beforeAll, expect, test } from 'vitest';
 import { groupsOf } from '../domain/query-compare';
 import { normalizeExerciseName } from '../domain/text';
 import { statsLines, statsView } from '../domain/stats-view';
 import type { AppData, Workout } from '../domain/model';
 import { splitData } from './records';
 import { richData } from './testing-data';
+
+// as horas dos textos são locais: o mesmo fuso em qualquer computador
+const env = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env;
+const zone = env.TZ;
+beforeAll(() => { env.TZ = 'America/Sao_Paulo'; });
+afterAll(() => { if (zone === undefined) delete env.TZ; else env.TZ = zone; });
 
 const lift = (name: string, sets: number, weight: number) => ({ key: normalizeExerciseName(name), name, mode: 'reps' as const, sets: Array.from({ length: sets }, () => ({ reps: 8, weight, kind: 'work' as const })) });
 const workout = (id: string, at: string, entries: Workout['entries']): Workout => ({ id, date: at.slice(0, 10), source: 'app', startedAt: at, endedAt: at, dayName: 'Treino', planId: 'p1', dayKey: 'SEG', entries });
@@ -56,5 +62,5 @@ test('o exemplo que o Kotlin lê', async () => {
   expect(others[0]!.views[0]!.volume.foot).toContain('usa o peso do Perfil');
   expect(others[0]!.views[0]!.blocks[2]).toEqual({ label: 'Sequência', value: '1', hint: 'recorde 1' });
   expect(others[1]!.views[0]!.volume.foot).not.toContain('primeira pesagem');
-  await expect(`${JSON.stringify({ timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, groups: groupsOf(d), records: recordsOf(d), views, others }, null, 1)}\n`).toMatchFileSnapshot('fixtures/stats-view.json');
+  await expect(`${JSON.stringify({ timeZone: env.TZ, groups: groupsOf(d), records: recordsOf(d), views, others }, null, 1)}\n`).toMatchFileSnapshot('fixtures/stats-view.json');
 });

@@ -1,6 +1,7 @@
 package com.treinopersonalizado.core.exchange
 
 import com.treinopersonalizado.core.training.Dates
+import com.treinopersonalizado.core.training.Weekday
 import java.util.TimeZone
 
 sealed interface BackupRead {
@@ -93,13 +94,23 @@ class BackupFile(private val zone: TimeZone) {
         }
         val plans = tree(data["plans"])!!.mapValues { (_, p) ->
             val plan = tree(p)!!
-            plan.or("description" to "", "trainingTime" to "") + ("days" to tree(plan["days"])!!.mapValues { (_, d) ->
+            recovered(plan).or("description" to "", "trainingTime" to "") + ("days" to tree(plan["days"])!!.mapValues { (_, d) ->
                 val day = tree(d)!!
                 day.or("focus" to "", "optional" to false) + ("exercises" to (day["exercises"] as List<*>).map { tree(it)!!.or("minutes" to 0.0, "km" to 0.0, "optional" to false, "alternatives" to emptyList<Any>()) })
             })
         }
         val active = data["activePlanId"] as String?
         return Sync.normalize(data + mapOf("plans" to plans, "workouts" to workouts, "activePlanId" to if (!active.isNullOrEmpty() && active !in plans) plans.keys.firstOrNull() else active), now)
+    }
+
+    /** Uma volta só de descansos não abre treino nenhum: volta a ser os dias com exercícios. */
+    private fun recovered(plan: Tree): Tree {
+        val rotation = tree(plan["rotation"]) ?: return plan
+        val order = rotation["order"] as List<*>
+        if (order.size < PlanFile.MAX_SLOTS || order.take(PlanFile.MAX_SLOTS).any { it != Trees.REST }) return plan
+        val days = tree(plan["days"])!!
+        val trained = Weekday.entries.map { it.wire }.filter { (tree(days[it])!!["exercises"] as List<*>).isNotEmpty() }
+        return plan + ("rotation" to rotation + mapOf("order" to trained, "startIndex" to 0.0))
     }
 
     private fun Tree.or(vararg defaults: Pair<String, Any?>): Tree = this + defaults.filter { this[it.first] == null }

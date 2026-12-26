@@ -4,6 +4,7 @@ import com.treinopersonalizado.core.training.Alternative
 import com.treinopersonalizado.core.training.Backoff
 import com.treinopersonalizado.core.training.FailurePlan
 import com.treinopersonalizado.core.training.Finisher
+import com.treinopersonalizado.core.training.Load
 import com.treinopersonalizado.core.training.Mode
 import com.treinopersonalizado.core.training.Plan
 import com.treinopersonalizado.core.training.PlanDay
@@ -26,7 +27,7 @@ object PlanFile {
     const val KIND = "treino-personalizado/plano"
     const val VERSION = 1
     private const val MAX_EXERCISES = 10
-    private const val MAX_SLOTS = 14
+    const val MAX_SLOTS = 14
     private const val MAX_STEP = 50.0
     private const val MAX_STACK = 60
 
@@ -59,8 +60,10 @@ object PlanFile {
             val d = tree(tree(source["days"])!![k.wire])!!
             k.wire to pick(d, day) + ("exercises" to (d["exercises"] as List<*>).map { item ->
                 val e = tree(item)!!
-                val follows531 = e["wendler"] == true || (e["tm"] as? Double ?: 0.0) != 0.0
-                mapOf("weight" to 0.0) + pick(e, exercise) + (if (follows531) mapOf("wendler" to true) else emptyMap())
+                // no assistido os quilos são ajuda: o 5/3/1 não vale e não vai no arquivo
+                val assisted = Load.isAssisted(e["name"] as String)
+                val follows531 = !assisted && (e["wendler"] == true || (e["tm"] as? Double ?: 0.0) != 0.0)
+                mapOf("weight" to 0.0) + pick(if (assisted) e - "tm" - "wendler" else e, exercise) + (if (follows531) mapOf("wendler" to true) else emptyMap())
             })
         }
         // o "recomeçar do A" é da história de quem manda
@@ -112,10 +115,12 @@ object PlanFile {
                 ))
             }
             if (plan.days.values.all { it.isEmpty() }) return PlanRead.Refused("O plano do arquivo não tem nenhum exercício.")
+            val rotation = rotation(tree(p["rotation"]))
+            if (rotation != null && rotation.order.size == MAX_SLOTS && rotation.order.all { it == null }) return PlanRead.Refused("A rotação precisa incluir um treino.")
             val time = text(p["trainingTime"], 5)
             plan = plan.copy(
                 id = makeId("plano"), name = text(p["name"], 80).clean().ifEmpty { "Plano compartilhado" }, description = text(p["description"], 500),
-                trainingTime = if (clock.matches(time)) time else "", createdAt = today, updatedAt = today, linear = p["progression"] == "linear", rotation = rotation(tree(p["rotation"])),
+                trainingTime = if (clock.matches(time)) time else "", createdAt = today, updatedAt = today, linear = p["progression"] == "linear", rotation = rotation,
             )
             fun some(n: Int, one: String, many: String) = "$n ${if (n == 1) one else many}"
             return PlanRead.Ready(plan, listOfNotNull(
@@ -160,7 +165,8 @@ object PlanFile {
             if (mode == Mode.REPS) {
                 val finisher = tree(e["finisher"])
                 val technique = Technique.entries.find { it.wire == finisher?.get("technique") }
-                val max531 = above("tm", 0.0)
+                val assisted = Load.isAssisted(name)
+                val max531 = !assisted && above("tm", 0.0)
                 ex = ex.copy(
                     toFailure = failure(e["toFailure"], sets),
                     backoff = tree(e["backoff"])?.takeIf { it["percent"] is Double && sets > 1 }?.let { b ->
@@ -171,7 +177,7 @@ object PlanFile {
                     warmupSets = if (above("warmupSets", 1.0)) whole(e["warmupSets"], 1, 5, 1) else 0,
                     // a primeira série nunca é da técnica
                     finisher = if (technique != null && (finisher!!["sets"] as? Double ?: 0.0) >= 1 && sets > 1) Finisher(technique, whole(finisher["sets"], 1, minOf(3, sets - 1), 1)) else null,
-                    follows531 = e["wendler"] == true || max531,
+                    follows531 = !assisted && e["wendler"] == true || max531,
                 )
                 if (withLoads && max531) ex = ex.copy(trainingMax = real("tm", 1.0, 500.0, 0.0), trainingMaxSince = today) else if (ex.follows531) needMax += name
             }
