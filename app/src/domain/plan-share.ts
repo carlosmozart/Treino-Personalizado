@@ -6,6 +6,7 @@ import type { DateKey } from './dates';
 import { MAX_ROTATION_SLOTS, REST_SLOT, type RotationSlot } from './rotation';
 import { MAX_EXERCISES_PER_DAY, type ExerciseMode, type Plan, type PlanDay, type PlanExercise } from './model';
 import { FINISHER_MAX } from './finisher';
+import { isAssisted } from './assisted';
 import { uses531 } from './wendler';
 import { BACKOFF_DEFAULT, BACKOFF_MAX, BACKOFF_MIN, normalizeFailure, REP_HOLD_MAX } from './set-schemes';
 
@@ -48,12 +49,18 @@ function pick<T extends object>(v: T, fields: Record<keyof T, Share>, o: ShareOp
   return Object.fromEntries(Object.entries(v).filter(([k, x]) => x !== undefined && goes(fields[k as keyof T]))) as Partial<T>;
 }
 
+function sharedExercise(ex: PlanExercise): Partial<PlanExercise> {
+  if (!isAssisted(ex.name)) return ex;
+  const { tm: _tm, wendler: _method, tmSince: _since, ...rest } = ex;
+  return rest;
+}
+
 /** O plano como pode sair do aparelho, no arquivo ou no PDF. Os ids e as datas ficam para a tela usar. */
 export function planForSharing(plan: Plan, o: ShareOptions): Plan {
   const days = Object.fromEntries(DAY_KEYS.map(k => [k, {
     ...pick(plan.days[k], DAY_FIELDS, o),
     exercises: plan.days[k].exercises.map(e => ({
-      weight: 0, ...pick(e, EXERCISE_FIELDS, o), id: e.id, ...(uses531(e) ? { wendler: true } : {})
+      weight: 0, ...pick(sharedExercise(e), EXERCISE_FIELDS, o), id: e.id, ...(uses531(e) ? { wendler: true } : {})
     }))
   }])) as unknown as Record<DayKey, PlanDay>;
   return {
@@ -194,7 +201,7 @@ export function readPlanFile(text: string, today: DateKey, makeId: (prefix: stri
           ex.finisher = { technique: f.technique, sets: Math.round(num(f.sets, 1, Math.min(FINISHER_MAX, ex.sets - 1), 1)) };
         }
         // Y36: o método vem sempre; a TM, só com as cargas
-        if (e.wendler === true || (typeof e.tm === 'number' && e.tm > 0)) {
+        if (!isAssisted(name) && (e.wendler === true || (typeof e.tm === 'number' && e.tm > 0))) {
           ex.wendler = true;
           if (withLoads && typeof e.tm === 'number' && e.tm > 0) { ex.tm = num(e.tm, 1, 500, 0); ex.tmSince = today; } else needTm.push(name);
         }
@@ -224,6 +231,7 @@ export function readPlanFile(text: string, today: DateKey, makeId: (prefix: stri
   if (isObj(p.rotation) && Array.isArray(p.rotation.order)) {
     // T14: treinos podem se repetir e "rest" é um dia de descanso da volta
     const order = p.rotation.order.filter((k): k is RotationSlot => k === REST_SLOT || DAY_KEYS.includes(k as DayKey)).slice(0, MAX_ROTATION_SLOTS);
+    if (order.length === MAX_ROTATION_SLOTS && order.every(k => k === REST_SLOT)) return { error: 'A rotação precisa incluir um treino.' };
     const perWeek = typeof p.rotation.perWeek === 'number' ? p.rotation.perWeek : NaN;
     plan.rotation = { order, perWeek: Number.isFinite(perWeek) ? Math.round(Math.min(7, Math.max(1, perWeek))) : Math.max(1, new Set(order.filter(k => k !== REST_SLOT)).size) };
   }

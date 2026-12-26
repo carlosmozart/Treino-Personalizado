@@ -109,6 +109,12 @@ export function ReopenButton({ w, className = '' }: { w: Workout; className?: st
 
 /** KT01: concluir falhou; o treino continua aberto, com tudo marcado. */
 export function FinishFailed({ reason }: { reason: string }) {
+  const uncertain = useAppStore(s => s.finishUncertain);
+  if (uncertain) return (
+    <p role="alert" className="mt-3 rounded-xl border border-danger/60 p-3 text-sm">
+      <strong>Confira o histórico antes de repetir o treino.</strong> {reason}
+    </p>
+  );
   return (
     <p role="alert" className="mt-3 rounded-xl border border-danger/60 p-3 text-sm">
       <strong>O treino ainda não foi salvo.</strong> Ele continua aberto, com tudo o que você marcou. Libere espaço no aparelho e tente de novo. ({reason})

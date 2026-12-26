@@ -74,13 +74,13 @@ export function initialSets(data: AppData, name: string, mode: ExerciseMode, pla
     if (mode === 'reps') reps = planReps ?? reps;
   }
   // Y36: 5/3/1: as séries da semana do ciclo, calculadas da TM; a progressão é a do método
-  if (plan?.cycle) {
+  if (plan?.cycle && !isAssisted(name)) {
     const { sets, reason } = plan.cycle;
     const top = sets[sets.length - 1]!;
     return { sets, progression: { kind: 'keep', weight: top.weight, reps: top.reps, reason } };
   }
   // KT04: 5/3/1 sem a TM (plano recebido sem cargas): nada de cargas do ciclo até a pessoa dizer a dela
-  if (plan && uses531(plan) && mode === 'reps') {
+  if (plan && uses531({ ...plan, name }) && mode === 'reps') {
     const sets = Array.from({ length: count }, () => ({ reps, weight, kind: 'work' as const, done: false }));
     return { sets, progression: { kind: 'keep', weight, reps, reason: '5/3/1 · defina a sua carga máxima de treino (TM) no Plano para abrir com as séries do ciclo' } };
   }
@@ -124,7 +124,7 @@ function positionIn(data: AppData, ex: PlanExercise): PositionOf | undefined {
 
 /** KT07: o treino do ciclo 5/3/1 para um exercício com TM (fora de um plano, o primeiro). */
 function cycleIn(data: AppData, ex: PlanExercise, date: DateKey) {
-  if (!ex.tm || ex.mode !== 'reps') return undefined;
+  if (!ex.tm || !uses531(ex) || ex.mode !== 'reps') return undefined;
   for (const plan of Object.values(data.plans)) {
     const day = DAY_KEYS.find(k => plan.days[k].exercises.includes(ex));
     if (day) return wendlerToday(data, plan, day, ex, date);

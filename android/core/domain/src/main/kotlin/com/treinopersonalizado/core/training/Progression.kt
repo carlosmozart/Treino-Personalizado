@@ -164,7 +164,7 @@ object Progression {
         fun harder(steps: Int) = Load.fit(key, ref.weight, ref.weight + (if (assisted) -1 else 1) * steps * step, Intent.HARDER, target.stack)
 
         // depois de uma pausa nada muda sozinho; o dia leve também é prática
-        val away = Dates.between(Metrics.lastBefore(workouts, key, date)!!.workout.date, date)
+        val away = Dates.between(Metrics.lastBefore(workouts, key, date, Mode.REPS)!!.workout.date, date)
         if (away >= RETURN_DAYS) {
             val up = harder(1).takeIf { !body && ready && !it.limit }
             val down = lighter(key, ref.weight, target).takeIf { !body && !it.limit && it.weight > 0 }

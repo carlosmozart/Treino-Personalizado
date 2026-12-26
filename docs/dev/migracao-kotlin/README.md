@@ -2,6 +2,8 @@
 
 Plano de execução · base 3.43.0 (`c857b0e`) · 22/12/2026
 
+**Antes do piloto, leia [Continuidade para Claude e regressões da revisão](continuidade.md).** A revisão de `8d201d8` corrigiu seis cenários em KT01, KT03, KT05–07, KT11 e KT15. Ainda falta repetir a migração com fotos e treino aberto e exercitar a recuperação em aparelho. O Room continua restrito ao piloto e o motor Kotlin continua em comparação.
+
 **Próxima entrega — piloto do KT13 num celular, com a comparação do KT15.** Os dois estão no APK de teste: a troca para o banco novo e o motor em Kotlin respondendo ao lado do atual, sem decidir nada. KT14 foi concluído em 24/12/2026. KT01, KT04, KT05, KT06 e KT07 foram concluídos em 22/12/2026, e KT11 em 23/12/2026. KT08 está pronto no código e aberto até medir a velocidade num celular, pelo relatório do app. KT09 está pronto no código e aberto até conferir num celular a fonte ampliada do Android e o TalkBack. KT10 está pronto no código e aberto até testar num celular os avisos, o alarme e o relógio. KT12 passou no primeiro celular em 24/12/2026, sem diferenças; falta repetir com foto e treino aberto. KT02 e KT03 estão prontos no código e abertos por falta de prova externa: ensaiar o workflow de release sem publicar, atualizar por cima da versão oficial num aparelho, e conferir a cópia automática num celular. Os itens abaixo representam trabalho planejado. A auditoria, o plugin Kotlin do Health Connect e a compilação de referência já existem. As telas Compose ainda estão por fazer.
 
 [Dados e recuperação](dados.md) · [Motor e critérios numéricos](motor.md) · [Android, telas e publicação](android.md) · [Auditoria](../../auditoria-3.43.0/README.md) · [Histórico do projeto](../../../TODO.txt)

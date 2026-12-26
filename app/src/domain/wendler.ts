@@ -2,6 +2,7 @@
 // o treino abre com as três séries da semana do ciclo, calculadas dela; a última é "até onde der"
 // (a série + do método, marcada como a falha do plano, Y34). O ciclo tem 4 semanas: 5s, 3s, 5/3/1 e
 // deload. KT07: o ciclo é desta posição do plano e anda um treino por vez (regras em `wendlerPosition`).
+import { isAssisted } from './assisted';
 import type { DayKey } from './ai-plan';
 import { isDeloadDate } from './deload';
 import { loadStep } from './load-step';
@@ -22,7 +23,7 @@ export const WENDLER_WEEKS: readonly WendlerWeek[] = [
 ];
 
 /** O exercício segue o 5/3/1 (com a TM ou ainda esperando por ela). */
-export const uses531 = (ex: Pick<PlanExercise, 'tm' | 'wendler'>): boolean => !!ex.tm || ex.wendler === true;
+export const uses531 = (ex: Pick<PlanExercise, 'name' | 'tm' | 'wendler'>): boolean => !isAssisted(ex.name) && (!!ex.tm || ex.wendler === true);
 
 /** O registro é desta posição do plano: mesmo exercício, no lugar dele (ou no antigo, se mudou de dia). */
 function isHere(w: Workout, e: WorkoutEntry, plan: Plan, day: DayKey, ex: PlanExercise): boolean {
@@ -85,6 +86,7 @@ export function tmStep(name: string): number {
 
 /** TM sugerida ao ligar o 5/3/1: 90% do melhor 1RM estimado; sem histórico, a carga do plano; sem nenhum dos dois, 0. */
 export function suggestTm(workouts: readonly Workout[], ex: Pick<PlanExercise, 'name' | 'weight'>): number {
+  if (isAssisted(ex.name)) return 0;
   const key = normalizeExerciseName(ex.name);
   let best = 0;
   for (const w of workouts) for (const e of w.entries) if (e.key === key) best = Math.max(best, bestE1rm(e)?.value ?? 0);

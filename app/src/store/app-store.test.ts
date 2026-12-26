@@ -183,6 +183,7 @@ test('o que muda enquanto o treino é salvo não se perde nem apaga o treino', a
   void store.getState().flush();
   held.release();
   expect(await finishing).toBe('saved');
+  expect((await savedData(idb))!.workouts[0]!.entries[0]!.sets[0]!.reps).toBe(7);
   await store.getState().flush();
   const saved = (await savedData(idb))!;
   expect(saved.water['2026-10-05']).toBe(500);
@@ -243,4 +244,15 @@ test('restaurar troca os dados de uma vez, mantém o treino aberto e dá para vo
   expect((await savedData(idb))!).toEqual(before);
   await deps.repo.dropPrevious();
   expect(await deps.repo.loadPrevious()).toBeNull();
+});
+
+test('o flush de uma edição pendente não substitui o rascunho de outra janela', async () => {
+  const { store, deps } = await readyToFinish();
+  await deps.repo.saveSession({ ...store.getState().session!, id: 'outra' });
+  store.getState().updateSession(s => ({ ...s }));
+  expect(await store.getState().finishWorkout()).toBe('conflict');
+  expect((await deps.repo.loadSession())?.id).toBe('outra');
+  store.getState().discardWorkout();
+  await store.getState().flush();
+  expect((await deps.repo.loadSession())?.id).toBe('outra');
 });

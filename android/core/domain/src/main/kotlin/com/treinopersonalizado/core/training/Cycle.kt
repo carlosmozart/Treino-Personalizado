@@ -16,7 +16,7 @@ object Cycle {
         Week(listOf(RampStep(40.0, 5), RampStep(50.0, 5), RampStep(60.0, 5)), deload = true),
     )
 
-    fun follows(ex: PlanExercise): Boolean = ex.follows531 || (ex.trainingMax ?: 0.0) != 0.0
+    fun follows(ex: PlanExercise): Boolean = !Load.isAssisted(ex.name) && (ex.follows531 || (ex.trainingMax ?: 0.0) != 0.0)
 
     private fun isHere(w: Workout, e: Entry, plan: Plan, day: Weekday, ex: PlanExercise): Boolean {
         if (e.added || (e.slotPlan ?: w.planId) != plan.id) return false

@@ -8,7 +8,7 @@ import { idbConnection } from './idb';
 export interface Repository {
   saveData(data: AppData): Promise<void>;
   loadSession(): Promise<ActiveSession | null>;
-  saveSession(session: ActiveSession | null): Promise<void>;
+  saveSession(session: ActiveSession | null, expectedId?: string | null): Promise<void>;
   /** Grava os dados com o treino concluído e apaga o rascunho dele, juntos ou nada. */
   finishSession(data: AppData, sessionId: string): Promise<void>;
   /** Troca os dados pelos restaurados, guardando os de antes. */
@@ -26,7 +26,7 @@ export function idbRepository(factory?: IDBFactory): Repository {
   return {
     saveData: data => run(db => saveAppData(db, data)),
     loadSession: async () => (await run(loadSession)) ?? null,
-    saveSession: session => run(db => saveSession(db, session)),
+    saveSession: (session, expectedId) => run(db => saveSession(db, session, expectedId)),
     finishSession: (data, sessionId) => run(db => finishSession(db, data, sessionId)),
     replaceData: (data, previous) => run(db => replaceAppData(db, data, previous)),
     loadPrevious: () => run(loadPrevious),

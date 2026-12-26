@@ -22,7 +22,8 @@ export const isWorkoutSlot = (s: RotationSlot): s is DayKey => s !== REST_SLOT;
 export function rotationSlots(plan: Plan): RotationSlot[] {
   const saved = (plan.rotation?.order ?? []).filter(s => s === REST_SLOT || (DAY_KEYS.includes(s) && hasExercises(plan, s)));
   const all = [...saved, ...DAY_KEYS.filter(k => hasExercises(plan, k) && !saved.includes(k))];
-  return all.some(isWorkoutSlot) ? all.slice(0, MAX_ROTATION_SLOTS) : [];
+  const slots = all.slice(0, MAX_ROTATION_SLOTS);
+  return slots.some(isWorkoutSlot) ? slots : DAY_KEYS.filter(k => hasExercises(plan, k));
 }
 
 /** Treinos da rotação, cada um uma vez, na ordem em que aparecem na volta (dá a letra). */
@@ -101,7 +102,8 @@ export function rotationState(plan: Plan, workouts: readonly Workout[], today?: 
 
   let nextIndex = (pos + 1) % slots.length;
   let restDays = 0;
-  while (slots[nextIndex] === REST_SLOT) { restDays++; nextIndex = (nextIndex + 1) % slots.length; }
+  while (restDays < slots.length && slots[nextIndex] === REST_SLOT) { restDays++; nextIndex = (nextIndex + 1) % slots.length; }
+  if (restDays === slots.length) return null;
   // antes do primeiro treino, um descanso no começo da volta não segura ninguém
   if (!lastW) restDays = 0;
   const restUntil = lastW && restDays ? addDays(lastW.date, restDays) : null;

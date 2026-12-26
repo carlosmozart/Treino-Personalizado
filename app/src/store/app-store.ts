@@ -9,6 +9,7 @@ import type { MigrationReport } from '../domain/legacy/migrate';
 import type { RewardEvent } from '../domain/rewards';
 import { repeatSession, startSession, type ActiveSession } from '../domain/session';
 import { createPersister, type Persister } from '../storage/persister';
+import { RevisionConflictError, UnconfirmedOperationError } from '../storage/room-repository';
 import { SessionConflictError } from '../storage/app-db';
 import type { Repository } from '../storage/repository';
 import type { StartupResult } from '../storage/startup';
@@ -32,12 +33,14 @@ export interface AppState {
   error: string | null;
   /** Última falha ao gravar; a interface avisa e sugere exportar o backup. */
   saveError: string | null;
+  saveConflict: boolean;
   data: AppData | null;
   session: ActiveSession | null;
   /** O id do treino que está sendo salvo no histórico agora. */
   finishing: string | null;
   /** Por que a última tentativa de concluir falhou; some ao tentar de novo. */
   finishError: string | null;
+  finishUncertain: boolean;
   startup: { kind: StartupResult['kind']; report?: MigrationReport } | null;
   /** Recompensas ainda não mostradas, em ordem. */
   events: RewardEvent[];
@@ -77,12 +80,16 @@ export function createAppStore(deps: AppStoreDeps) {
   let initializing: Promise<void> | null = null;
 
   const store = create<AppState>()((set, get) => {
-    const onError = (error: unknown) => set({ saveError: message(error) });
+    const onError = (error: unknown) => set({ saveError: message(error), saveConflict: error instanceof RevisionConflictError || error instanceof SessionConflictError });
     // o aviso só some quando nem os dados nem o treino em andamento têm falha pendente
-    const onSaved = () => { if (get().saveError && !dataPersister.failure && !sessionPersister.failure) set({ saveError: null }); };
+    const onSaved = () => { if (get().saveError && !dataPersister.failure && !sessionPersister.failure) set({ saveError: null, saveConflict: false }); };
     const options = { delay: deps.saveDelay ?? 250, onError, onSaved };
     dataPersister = createPersister(value => deps.repo.saveData(value), options);
-    sessionPersister = createPersister(value => deps.repo.saveSession(value), options);
+    let draftId: string | null = null;
+    sessionPersister = createPersister(async value => {
+      await deps.repo.saveSession(value, draftId);
+      draftId = value?.id ?? null;
+    }, options);
 
     /** Os dados com o treino concluído, sem publicar nada. */
     function conclude(data: AppData, open: ActiveSession, t: Date, auto: boolean | undefined) {
@@ -98,17 +105,22 @@ export function createAppStore(deps: AppStoreDeps) {
     async function saveFinished(id: string, t: Date, auto: boolean | undefined): Promise<FinishOutcome> {
       const { data, session } = get();
       if (!data || session?.id !== id) return 'no-session';
-      const saved = conclude(data, session, t, auto);
+      let snapshot = { data, session };
+      let saved = conclude(data, session, t, auto);
       if (!saved) return 'empty';
-      await deps.repo.finishSession(saved.data, id);
-      // uma pesagem, o relógio ou uma série mexida durante a gravação: refaz a conclusão por cima
-      // (o treino é o mesmo, pelo id) e grava de novo
-      const latest = get();
-      const changed = latest.data !== data || latest.session !== session;
-      const final = (changed && (conclude(latest.data!, latest.session!, t, auto) ?? conclude(latest.data!, session, t, auto))) || saved;
-      // o que ficou na fila é de antes da conclusão: não pode ser gravado por cima dela
-      if (changed || dataPersister.pending) dataPersister.schedule(final.data);
-      if (sessionPersister.pending) sessionPersister.schedule(null);
+      // A sessão pode mudar durante a transação. Só publicar a versão que o banco confirmou.
+      for (;;) {
+        await deps.repo.finishSession(saved.data, id);
+        draftId = null;
+        const latest = get();
+        if (latest.session === snapshot.session && latest.data === snapshot.data) break;
+        snapshot = { data: latest.data!, session: latest.session! };
+        saved = conclude(snapshot.data, snapshot.session, t, auto) ?? conclude(snapshot.data, session, t, auto)!;
+      }
+      // Descarta apenas os valores antigos das filas paradas. A transação já gravou o resultado.
+      dataPersister.clearPending();
+      sessionPersister.clearPending();
+      const final = saved;
       set(state => ({ data: final.data, session: null, events: [...state.events, ...final.events] }));
       return 'saved';
     }
@@ -140,10 +152,12 @@ export function createAppStore(deps: AppStoreDeps) {
       status: 'loading',
       error: null,
       saveError: null,
+      saveConflict: false,
       data: null,
       session: null,
       finishing: null,
       finishError: null,
+      finishUncertain: false,
       startup: null,
       events: [],
 
@@ -153,6 +167,7 @@ export function createAppStore(deps: AppStoreDeps) {
           try {
             const result = await deps.load();
             const session = await deps.repo.loadSession();
+            draftId = session?.id ?? null;
             set({
               status: 'ready',
               data: result.data,
@@ -253,7 +268,7 @@ export function createAppStore(deps: AppStoreDeps) {
         if (!data || !open) return 'no-session';
         const t = at ?? now();
         if (!conclude(data, open, t, auto)) return 'empty';
-        set({ finishing: open.id, finishError: null });
+        set({ finishing: open.id, finishError: null, finishUncertain: false });
         try {
           // o último rascunho primeiro: se a conclusão falhar, é ele que sobra
           await get().flush();
@@ -261,7 +276,7 @@ export function createAppStore(deps: AppStoreDeps) {
           if (unsaved) throw unsaved.error;
           return await dataPersister.exclusive(() => sessionPersister.exclusive(() => saveFinished(open.id, t, auto)));
         } catch (error) {
-          set({ finishError: message(error) });
+          set({ finishError: message(error), finishUncertain: error instanceof RevisionConflictError || error instanceof UnconfirmedOperationError });
           return error instanceof SessionConflictError ? 'conflict' : 'failed';
         } finally {
           set({ finishing: null });

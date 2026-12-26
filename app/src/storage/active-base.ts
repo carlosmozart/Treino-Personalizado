@@ -138,7 +138,7 @@ export function activeBase(deps: ActiveBaseDeps) {
     repo: {
       saveData: d => current.saveData(d),
       loadSession: () => current.loadSession(),
-      saveSession: s => current.saveSession(s),
+      saveSession: (s, expectedId) => current.saveSession(s, expectedId),
       finishSession: (d, id) => current.finishSession(d, id),
       replaceData: (d, p) => current.replaceData(d, p),
       loadPrevious: () => current.loadPrevious(),

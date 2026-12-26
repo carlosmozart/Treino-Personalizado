@@ -4,6 +4,7 @@ import { decryptBackup, isEncryptedBackup } from './backup-crypto';
 import { appDataProblem, isObj, isStr } from './backup-validate';
 import { isLegacyBackupEnvelope, parseLegacyData } from './legacy/validate';
 import { migrateLegacy, type MigrationReport } from './legacy/migrate';
+import { MAX_ROTATION_SLOTS, REST_SLOT, rotationSlots } from './rotation';
 import { normalizeAppData } from './sync';
 
 export const BACKUP_VERSION = 3;
@@ -61,6 +62,12 @@ function complete(data: AppData): AppData {
       exercises: d.exercises.map(ex => ({ ...ex, minutes: ex.minutes ?? 0, km: ex.km ?? 0, optional: ex.optional ?? false, alternatives: ex.alternatives ?? [] }))
     }])) as AppData['plans'][string]['days']
   }]));
+  for (const plan of Object.values(plans)) {
+    const r = plan.rotation;
+    if (r && r.order.length >= MAX_ROTATION_SLOTS && r.order.slice(0, MAX_ROTATION_SLOTS).every(s => s === REST_SLOT)) {
+      plan.rotation = { ...r, order: rotationSlots(plan), startIndex: 0 };
+    }
+  }
   const activePlanId = data.activePlanId && !plans[data.activePlanId] ? Object.keys(plans)[0] ?? null : data.activePlanId;
   return normalizeAppData({ ...data, plans, workouts, activePlanId }, new Date());
 }

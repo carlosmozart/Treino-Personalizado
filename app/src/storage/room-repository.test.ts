@@ -206,3 +206,45 @@ test('leitura que muda no meio recomeça; se não para de mudar, falha', async (
   n = 0;
   await expect(roomRepository(moving(99), noKeys, undefined, 20).load()).rejects.toThrow('não pararam');
 });
+
+test.each(['concluir', 'restaurar'])('confirmação tardia ao %s impede que o estado antigo reverta a gravação', async action => {
+  const side = await roomSide(sampleData());
+  const { repo, native, faults } = side;
+  const before = await side.load();
+  const after = sampleData({ workouts: [workout('2026-10-10', 'Supino', [[8, 40]], 'feito')] });
+  const find = native.find;
+  faults.push('lost');
+  native.find = async () => { throw new Error('ponte caiu'); };
+  const op = action === 'concluir' ? repo.finishSession(after, 'feito') : repo.replaceData(after, { data: before, at: START.toISOString() });
+  await expect(op).rejects.toThrow('não confirmou');
+  native.find = find;
+  const stale = addWater(before, 500, START).data;
+  await expect(repo.saveData(stale)).rejects.toThrow('Reabra');
+  await expect(repo.saveData(stale)).rejects.toThrow('Reabra');
+  expect((await side.reopen().load()).workouts[0]?.id).toBe('feito');
+  const current = await side.load();
+  await repo.saveData(addWater(current, 500, START).data);
+  expect((await side.reopen().load()).workouts[0]?.id).toBe('feito');
+});
+
+test('a store preserva o treino confirmado mesmo após registrar água com a tela desatualizada', async () => {
+  const side = await roomSide(sampleData());
+  const store = createAppStore({ load: async () => ({ kind: 'existing', data: await side.load() }), repo: side.repo, now: () => START, makeId: () => 'feito' });
+  const get = store.getState;
+  await get().init();
+  get().startWorkout('p1', 'SEG');
+  get().updateSession(s => completeExercise(s, 0));
+  await get().flush();
+  const find = side.native.find;
+  side.faults.push('lost');
+  side.native.find = async () => { throw new Error('ponte caiu'); };
+  expect(await get().finishWorkout()).toBe('failed');
+  expect(get().finishUncertain).toBe(true);
+  side.native.find = find;
+  get().run((data, t) => addWater(data, 500, t));
+  await get().flush();
+  expect(get().saveConflict).toBe(true);
+  const reopened = side.reopen();
+  expect((await reopened.load()).workouts.map(w => w.id)).toEqual(['feito']);
+  expect(await reopened.repo.loadSession()).toBeNull();
+});

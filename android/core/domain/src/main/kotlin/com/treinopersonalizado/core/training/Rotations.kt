@@ -20,7 +20,7 @@ object Rotations {
     fun slots(plan: Plan): List<Weekday?> {
         val saved = plan.rotation?.order.orEmpty().filter { it == null || plan.has(it) }
         val all = saved + Weekday.entries.filter { plan.has(it) && it !in saved }
-        return if (all.any { it != null }) all.take(MAX_SLOTS) else emptyList()
+        return all.take(MAX_SLOTS).takeIf { slots -> slots.any { it != null } } ?: Weekday.entries.filter(plan::has)
     }
 
     fun order(plan: Plan): List<Weekday> = slots(plan).filterNotNull().distinct()
@@ -45,10 +45,11 @@ object Rotations {
         val last = counted.lastOrNull()
         var next = (at + 1) % slots.size
         var rest = 0
-        while (slots[next] == null) {
+        while (rest < slots.size && slots[next] == null) {
             rest++
             next = (next + 1) % slots.size
         }
+        if (rest == slots.size) return null
         // antes do primeiro treino, o descanso do começo da volta não segura ninguém
         if (last == null) rest = 0
         val until = last?.takeIf { rest > 0 }?.let { Dates.addDays(it.date, rest) }
