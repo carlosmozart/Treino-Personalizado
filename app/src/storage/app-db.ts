@@ -70,7 +70,26 @@ export function loadSession(db: IDBDatabase): Promise<ActiveSession | undefined>
   return idbGet<ActiveSession>(db, STORE, SESSION_KEY);
 }
 
-export function saveSession(db: IDBDatabase, session: ActiveSession | null): Promise<void> {
+export function saveSession(db: IDBDatabase, session: ActiveSession | null, expectedId?: string | null): Promise<void> {
+  if (expectedId !== undefined) return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    const store = tx.objectStore(STORE);
+    const draft = store.get(SESSION_KEY) as IDBRequest<ActiveSession | undefined>;
+    let cause: unknown;
+    draft.onsuccess = () => {
+      if ((draft.result?.id ?? null) !== expectedId) {
+        cause = new SessionConflictError();
+        tx.abort();
+        return;
+      }
+      try {
+        if (session) store.put(session, SESSION_KEY);
+        else store.delete(SESSION_KEY);
+      } catch (error) { cause = error; tx.abort(); }
+    };
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(cause ?? tx.error ?? new Error('A gravação foi interrompida.'));
+  });
   return session ? idbPut(db, STORE, SESSION_KEY, session) : idbDelete(db, STORE, SESSION_KEY);
 }
 

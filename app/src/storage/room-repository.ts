@@ -29,10 +29,13 @@ export interface NativeData extends OperationTransport {
   exercise(o: { key: string; before: HistoryCursor | null; limit: number }): Promise<{ items: ExerciseSession[]; next: HistoryCursor | null }>;
 }
 
-/** Outra tela mudou os dados, e reler e juntar não bastou. Nunca grava por cima. */
+/** A ponte perdeu tanto a resposta quanto a consulta pelo id da tentativa. */
+export class UnconfirmedOperationError extends Error {}
+
+/** Outra tela mudou os dados; é preciso reler. Nunca grava por cima. */
 export class RevisionConflictError extends Error {
-  constructor() {
-    super('Os dados mudaram em outra tela. Reabra o app para continuar.');
+  constructor(message = 'Os dados mudaram em outra tela. Reabra o app para continuar.') {
+    super(message);
     this.name = 'RevisionConflictError';
   }
 }
@@ -63,6 +66,7 @@ export function roomRepository(native: NativeData, keys: KeyStore, makeId: () =>
   let base: AppData | null = null, revision = 0, loaded = false;
   /** De onde partem os dados que a store manda. Diferente de `base` só enquanto ela não viu o que mudou por fora. */
   let view: AppData | null = null;
+  let needsReload: RevisionConflictError | null = null;
   /** Pedido sem resposta: antes do próximo, pergunta se ele chegou a ser gravado. */
   let unsure: { attemptId: string; confirm: (revision: number) => void } | null = null;
   let queue: Promise<unknown> = Promise.resolve();
@@ -74,10 +78,12 @@ export function roomRepository(native: NativeData, keys: KeyStore, makeId: () =>
   };
 
   async function settle() {
+    if (needsReload) throw needsReload;
     if (!unsure) return;
     const done = await native.find(unsure.attemptId);
-    if (done?.ok) unsure.confirm(done.revision);
+    const pending = unsure;
     unsure = null;
+    if (done?.ok) pending.confirm(done.revision);
   }
 
   async function send(name: string, input: object, changes: RecordChange[], onDone: () => void): Promise<void> {
@@ -91,7 +97,17 @@ export function roomRepository(native: NativeData, keys: KeyStore, makeId: () =>
     const confirm = (at: number) => { revision = at; onDone(); };
     const result = await sendOperation(native, request);
     if (result.ok) { confirm(result.revision); return; }
-    if (result.code === 'unknown') unsure = { attemptId, confirm };
+    if (result.code === 'unknown') {
+      unsure = { attemptId, confirm: at => {
+        confirm(at);
+        // A store recebeu falha e ainda contém o estado anterior. Um diff agora desfaria a transação.
+        if (name === 'workout.finish' || name === 'data.replace') {
+          needsReload = new RevisionConflictError('O Android confirmou a gravação anterior. Reabra o app e confira os dados antes de repetir as mudanças pendentes.');
+          throw needsReload;
+        }
+      } };
+      throw new UnconfirmedOperationError(MESSAGES.unknown);
+    }
     if (result.code === 'DRAFT_CONFLICT') throw new SessionConflictError();
     if (result.code === 'CONFLICT') throw new RevisionConflictError();
     throw new Error(MESSAGES[result.code] ?? `O Android recusou a gravação (${result.code}).`);
@@ -136,7 +152,7 @@ export function roomRepository(native: NativeData, keys: KeyStore, makeId: () =>
       if (!steady) continue;
       const data = joinRecords(records);
       if (data && data.schemaVersion !== SCHEMA_VERSION) throw new Error(`Versão de dados desconhecida: ${String(data.schemaVersion)}`);
-      base = view = data; revision = first; loaded = true; unsure = null;
+      base = view = data; revision = first; loaded = true; unsure = null; needsReload = null;
       return data;
     }
     throw new Error('Os dados não pararam de mudar durante a leitura.');

@@ -230,7 +230,7 @@ export function decideProgression(workouts: readonly Workout[], key: string, tar
   const harder = (steps: number) => fitLoad(key, ref.weight, ref.weight + (assisted ? -1 : 1) * steps * inc, 'mais', target.stack);
 
   // B5: depois de uma pausa nada muda sozinho (o dia leve também é prática: conta como ter treinado)
-  const done = sessionsOf(workouts, key).filter(s => s.workout.date < date);
+  const done = sessionsOf(workouts, key).filter(s => s.workout.date < date && s.entry.mode === 'reps');
   const away = daysBetween(done[done.length - 1]!.workout.date, date);
   if (away >= RETURN_DAYS) {
     const pause: NonNullable<Progression['pause']> = { days: away };

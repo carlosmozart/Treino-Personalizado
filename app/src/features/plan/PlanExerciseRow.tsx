@@ -14,6 +14,7 @@ import { RestSheet, restLabel } from '../../ui/RestSheet';
 import { LoadStepSheet } from '../../ui/LoadStepSheet';
 import { loadStep } from '../../domain/load-step';
 import { StackField } from './StackField';
+import { isAssisted } from '../../domain/assisted';
 import { uses531 } from '../../domain/wendler';
 import { WendlerField } from './WendlerField';
 import { FINISHER_MAX, finisherSummary } from '../../domain/finisher';
@@ -33,8 +34,8 @@ export function summary(ex: PlanExercise, defaultRest: number): string {
   if (ex.mode === 'time') return `${ex.sets} × ${ex.seconds ?? 30} s${rest}`;
   const { min, max } = repRange(ex);
   const warm = `${ex.warmupSets ? ` · ${ex.warmupSets} aquec.` : ''}${ex.stack?.length ? ' · pilha' : ''}`;
-  if (ex.tm) return `5/3/1 · TM ${formatNumber(ex.tm)} kg${rest}`;
-  if (ex.wendler) return `5/3/1 · falta a sua TM${rest}`;
+  if (uses531(ex) && ex.tm) return `5/3/1 · TM ${formatNumber(ex.tm)} kg${rest}`;
+  if (uses531(ex) && ex.wendler) return `5/3/1 · falta a sua TM${rest}`;
   const fin = finisherSummary(ex.sets, ex.finisher);
   const range = min === max ? String(max) : `${min}–${max}`;
   // Y40: "1 × 5 + 2 × 8 a 85%"; Y41: quais vão até a falha; Y42: segurar cada repetição
@@ -149,7 +150,7 @@ export function ExerciseRow({ plan, dayKey, ex, open, first, last, swipe, supers
             </div>
           )}
           {/* Y36: 5/3/1 pela carga máxima de treino */}
-          {ex.mode === 'reps' && <WendlerField ex={ex} plan={plan} dayKey={dayKey} onChange={onChange} />}
+          {ex.mode === 'reps' && !isAssisted(ex.name) && <WendlerField ex={ex} plan={plan} dayKey={dayKey} onChange={onChange} />}
           {/* Y40, Y41 e Y42: back-off, séries até a falha e segurar cada repetição */}
           {ex.mode === 'reps' && !uses531(ex) && <SetSchemeFields ex={ex} onChange={onChange} />}
           <label className="flex min-h-11 items-center gap-3">

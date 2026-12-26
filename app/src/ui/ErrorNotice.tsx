@@ -6,6 +6,7 @@ import { useAppStore } from '../store';
 /** Aviso discreto de erro inesperado, com cópia dos detalhes para relatar (O12). */
 export function ErrorNotice() {
   const notice = useErrorLog(s => s.notice);
+  const conflict = useAppStore(s => s.saveConflict);
   const saveError = useAppStore(s => s.saveError);
   const dismiss = useErrorLog(s => s.dismiss);
   const [copied, setCopied] = useState(false);
@@ -14,7 +15,9 @@ export function ErrorNotice() {
     return (
       <div role="alert" className="fixed inset-x-0 bottom-36 z-50 mx-auto max-w-xl px-4">
         <p className="rounded-2xl border border-danger/60 bg-surface px-4 py-3 text-sm shadow-lg">
-          <strong>Não foi possível salvar no aparelho.</strong> Libere espaço e não feche o app; ele continua tentando sozinho. ({saveError})
+          <strong>Não foi possível salvar no aparelho.</strong> {conflict
+            ? <>Anote as alterações pendentes. {saveError}</>
+            : <>Libere espaço e mantenha o app aberto. Ele continua tentando sozinho. ({saveError})</>}
         </p>
       </div>
     );

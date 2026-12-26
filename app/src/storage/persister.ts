@@ -11,6 +11,8 @@ export interface Persister<T> {
    * for agendado enquanto isso é gravado depois, na última versão. Não chamar `flush` dentro.
    */
   exclusive<R>(work: () => Promise<R>): Promise<R>;
+  /** Só dentro de exclusive, quando a transação já incluiu o valor pendente. */
+  clearPending(): void;
   readonly pending: boolean;
   /** O erro da última tentativa; null quando ela deu certo. */
   readonly failure: { error: unknown } | null;
@@ -70,6 +72,11 @@ export function createPersister<T>(write: (value: T) => Promise<void>, options: 
       drainIn(delay);
     },
     flush: drain,
+    clearPending() {
+      next = null;
+      if (timer) clearTimeout(timer);
+      timer = null;
+    },
     exclusive(work) {
       const result = running.then(work);
       running = result.then(() => undefined, () => undefined);
